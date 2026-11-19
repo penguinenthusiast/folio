@@ -170,6 +170,69 @@ floating model is not frozen.
 Each entry is dated, states what changed and why, and is appended rather than
 replacing the rule above.
 
+### 19 November 2026 — section 7's coverage gate is replaced, because measurement refuted it
+
+**This is the project's first substantive deviation, and the rule it replaces is
+left standing above so the change is visible.**
+
+**What section 7 promised.** "Folio synthesises an answer only when at least one
+retrieved passage names both the disease and the variant." It also said the exact
+matching rule depended on audit question 5.
+
+**What refuted it.** Two measurements, both on the frozen corpus and both made
+before this entry was written.
+
+1. Expanding variant spellings to every standard surface form — `D770N`,
+   `p.D770N`, `Asp770Asn` — rescues **12 documents across the entire benchmark**.
+   The three-letter forms are essentially absent from this corpus, so a normalizer
+   is not what stands between the project and a working gate.
+
+2. **Low variant presence does not mean the corpus cannot answer.** Across the 15
+   topics naming a point mutation:
+
+   | Topic | Variant | Variant in relevant documents | Definitely-relevant documents |
+   | --- | --- | ---: | ---: |
+   | 6 | EGFR D770N | 0.0% | 0 |
+   | 1 | BRAF E586K | 0.3% | 1 |
+   | 5 | ERBB2 S310Y | 0.9% | 0 |
+   | **25** | **NRAS Q61H** | **1.2%** | **233** |
+   | **21** | **KIT V654A** | **4.5%** | **121** |
+
+   The promised gate would have declined topics 25 and 21, which hold **354
+   definitely-relevant documents between them** by independent assessors' judgment.
+   A refusal rule that turns away that much confirmed evidence is not conservative,
+   it is wrong — and it would have been hard to notice, because over-refusal is
+   silent: nobody reports an answer they were never shown.
+
+**What replaces it.** The gate stops trying to predict whether the corpus can
+answer, which it demonstrably cannot do from text, and instead reports what each
+retrieved passage is evidence **of**:
+
+* **variant-level** — the passage names the variant, in any recognised form;
+* **gene-level** — it names the gene but not the variant;
+* **neither**.
+
+**Folio declines the variant-specific *claim* when nothing retrieved is
+variant-level.** It does not go silent: it returns the gene-level evidence and
+states that the literature it found concerns the gene rather than this change in
+it. A reader is never shown a blank, and never shown a claim stronger than its
+source.
+
+**What is unchanged.** The gate still runs upstream of anything that writes, so a
+refusal arrives already decided and no wording can overturn it. Its one threshold
+is still calibrated on development topics only and frozen in a committed file
+before any held-out run. The degeneracy guard still applies: a gate that permits
+every topic, or declines every one, earns no credit.
+
+**What this costs.** The new gate is a weaker promise than the old one. It no
+longer claims to know when the corpus can answer a case — only what kind of
+evidence it retrieved. That is the honest limit of what text matching can
+establish, and claiming more was the error.
+
+**Recorded before any gate code existed.** Plan 04 was approved on 19 November
+2026 and this entry was committed in the same act, ahead of `variants.py`,
+`classify.py` and `gate.py`.
+
 ### 18 November 2026 — the development/held-out split is spent across two plans, not one
 
 Section 1 says held-out topics may be scored once per system, after that system
