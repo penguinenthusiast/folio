@@ -243,7 +243,7 @@ development request.
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
-169 tests, no dependencies, no network. The ones worth reading are the tests that
+213 tests, no dependencies, no network. The ones worth reading are the tests that
 must **fail**: a judgment labelled outside `{0, 1, 2}` raises and names the file and
 line; a topic missing its `<gene>` raises rather than defaulting to empty; a single
 changed byte — including one *inside* a gzipped raw response — fails the manifest; a
@@ -272,13 +272,17 @@ quietly delete the evidence of a limit.
 | `src/folio/retrieve.py` | Ranking → committed TREC run files |
 | `src/folio/metrics.py` | nDCG, precision, recall, bootstrap. Cannot open a file |
 | `src/folio/evaluate.py` | The only M2 module allowed to read the judgments |
+| `src/folio/fuse.py` | Reciprocal rank fusion. No model needed, and it runs today |
+| `src/folio/embed.py` | Vector cache and manifest. The encoder is injected |
+| `src/folio/dense.py` | Cosine ranking over the cached vectors |
+| `src/folio/rerank.py` | Cross-encoder reordering. The scorer is injected |
 | `runs/` | Six committed run files, so a score is recomputable from its ranking |
 | `reports/retrieval-baseline.md` | The keyword bar, with its floor, control and intervals |
 | `data/trec-pm-2019/raw/` | Every response as received, never edited. PubMed batches gzipped |
 | `data/trec-pm-2019/` | `topics.jsonl`, `judgments.jsonl`, `abstracts.jsonl`, `missing.json`, `manifest.json` |
 | `data/splits.json` | 20 development topics, 20 held-out, with the seed |
 | `reports/corpus-audit.md` | The audit. Every figure in this README comes from it |
-| `tests/` | 169 tests, including the leakage guard written before the code it guards |
+| `tests/` | 213 tests, including the leakage guard written before the code it guards |
 
 ## What this does not show
 
@@ -299,8 +303,11 @@ quietly delete the evidence of a limit.
 
 1. **Freeze the corpus.** Done: snapshot, audit, pre-registration, split. No model.
 2. **Benchmark retrieval.** Part one done: the evaluator, four query strategies,
-   the BM25 bar, a floor and the control. Part two adds embeddings, fusion and
-   reranking, reported as a difference with an interval.
+   the BM25 bar, a floor and the control. Part two is built and tested but not
+   yet run — the encoder and the pairwise scorer are injected, so fusion,
+   caching, dense ranking and the rerank invariant are all covered offline
+   against fakes. The arms that need a model wait on one install
+   (`uv add torch sentence-transformers`), which is the project owner's to run.
 3. **Add cited synthesis.** Structured evidence behind the coverage gate, every
    claim checked against a retrieved passage.
 4. **Deliver and inspect.** Held-out topics, a failure review, and the reading room.

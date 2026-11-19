@@ -15,7 +15,8 @@ import time
 from datetime import date
 from pathlib import Path
 
-from . import SNAPSHOT, evaluate as evaluate_mod, fetch, manifest as manifest_mod
+from . import SNAPSHOT, embed as embed_mod, evaluate as evaluate_mod, fetch, fuse as fuse_mod
+from . import manifest as manifest_mod
 from . import metrics, parse, query as query_mod, records, retrieve, splits
 from .audit import Audit, write_report
 from .index import Index
@@ -380,6 +381,103 @@ def cmd_evaluate(args) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Milestone 2, part two: the learned arms
+# ---------------------------------------------------------------------------
+
+
+def _require_install(what: str) -> None:
+    print(
+        f"{what} needs the models from decision D29, which is yours to run:\n"
+        "\n    uv add torch sentence-transformers\n\n"
+        "Then this command resolves each model's revision SHA, pins it, and "
+        "records it in the embedding manifest.",
+        file=sys.stderr,
+    )
+
+
+def cmd_encode(args) -> int:
+    root = _root(args)
+    _, documents, _ = _load_corpus(args)
+    spec = embed_mod.MODELS.get(args.model)
+    if spec is None:
+        print(f"unknown model {args.model!r}; expected one of "
+              f"{sorted(embed_mod.MODELS)}", file=sys.stderr)
+        return 1
+    if spec["revision"] is None:
+        _require_install(f"Encoding with the {args.model!r} model")
+        return 1
+
+    pmids = sorted(documents, key=int)
+    texts = [documents[p].text for p in pmids]
+    fingerprint = embed_mod.corpus_fingerprint(pmids, texts)
+    out = root / "data" / "embeddings" / args.model
+
+    try:
+        embed_mod.read_store(out, expect_fingerprint=fingerprint,
+                             expect_revision=spec["revision"])
+        print(f"cache at {out} is current; nothing to do")
+        return 0
+    except embed_mod.EmbeddingError as exc:
+        print(f"re-encoding: {exc}")
+
+    encoder = embed_mod.SentenceTransformerEncoder(
+        spec["repo"], spec["revision"], article_repo=spec.get("article_repo")
+    )
+    t0 = time.monotonic()
+    store = embed_mod.encode_corpus(pmids, texts, encoder)
+    elapsed = time.monotonic() - t0
+    path = embed_mod.write_store(out, store, fingerprint)
+    print(f"encoded {len(pmids):,} documents in {elapsed:.0f}s -> {path}")
+    return 0
+
+
+def cmd_dense(args) -> int:
+    spec = embed_mod.MODELS.get(args.model)
+    if spec is None or spec["revision"] is None:
+        _require_install(f"Dense retrieval with the {args.model!r} model")
+        return 1
+    print("not reachable until D29's install is run", file=sys.stderr)
+    return 1
+
+
+def cmd_rerank(args) -> int:
+    _require_install("Reranking")
+    return 1
+
+
+def cmd_fuse(args) -> int:
+    """Reciprocal rank fusion of two or more committed run files.
+
+    This is the one learned-arm command that needs no model at all.
+    """
+    root = _root(args)
+    names = [n.strip() for n in args.runs.split(",") if n.strip()]
+    if len(names) < 2:
+        print("fusion needs at least two runs, comma separated", file=sys.stderr)
+        return 1
+
+    runs = {}
+    for name in names:
+        path = root / "runs" / f"{name}.{args.split}.run"
+        if not path.exists():
+            print(f"missing run file {path}", file=sys.stderr)
+            return 1
+        runs[name] = {t: [p for p, _ in rows] for t, rows in retrieve.read_run(path).items()}
+
+    fused = fuse_mod.fuse_runs(runs, limit=retrieve.DEPTH)
+    ranked = [
+        retrieve.Ranked(topic=t, pmids=tuple(p for p, _ in rows),
+                        scores=tuple(s for _, s in rows))
+        for t, rows in sorted(fused.items())
+    ]
+    tag = args.out or ("hybrid-" + "-".join(names))
+    path = root / "runs" / f"{tag}.{args.split}.run"
+    n = retrieve.write_run(path, ranked, tag)
+    print(f"  {path.name:40s} {n:,} rows  (RRF k={fuse_mod.K}, {len(names)} runs)")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 
 
 def main(argv=None) -> int:
@@ -423,6 +521,28 @@ def main(argv=None) -> int:
     p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES),
                    help="which side of the committed split (default: dev)")
     p.set_defaults(func=cmd_evaluate)
+
+    p = sub.add_parser("encode", help="encode the corpus with a pinned model (needs D29)")
+    p.add_argument("--model", default="bio", choices=sorted(embed_mod.MODELS))
+    p.set_defaults(func=cmd_encode)
+
+    p = sub.add_parser("dense", help="dense retrieval run (needs D29)")
+    p.add_argument("--model", default="bio", choices=sorted(embed_mod.MODELS))
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
+    p.set_defaults(func=cmd_dense)
+
+    p = sub.add_parser("fuse", help="reciprocal rank fusion of committed runs (no model needed)")
+    p.add_argument("--runs", required=True,
+                   help="comma-separated run names, e.g. bm25-s2,dense-bio")
+    p.add_argument("--out", default=None, help="output run name")
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
+    p.set_defaults(func=cmd_fuse)
+
+    p = sub.add_parser("rerank", help="cross-encoder rerank of a run (needs D29)")
+    p.add_argument("--run", default="bm25-s2")
+    p.add_argument("--depth", type=int, default=100)
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
+    p.set_defaults(func=cmd_rerank)
 
     args = parser.parse_args(argv)
     return args.func(args)

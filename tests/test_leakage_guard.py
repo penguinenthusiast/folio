@@ -36,7 +36,11 @@ READERS = {
 #: The modules that produce a ranking. These may never join READERS, and the
 #: guard above already fails if one of them so much as mentions the judgments.
 #: This is the list the guard was written for, before any of them existed.
-RANKING_MODULES = {"query.py", "index.py", "retrieve.py", "tokenise.py", "metrics.py"}
+RANKING_MODULES = {
+    "query.py", "index.py", "retrieve.py", "tokenise.py", "metrics.py",
+    # milestone 2 part two
+    "embed.py", "dense.py", "fuse.py", "rerank.py",
+}
 
 #: Anything that reads the judgments must say so through one of these.
 JUDGMENT_MARKERS = ("judgments.jsonl", "load_judgments", "qrels")
@@ -126,9 +130,13 @@ class TestLeakageGuard(unittest.TestCase):
             )
 
     def test_milestone_two_contains_no_milestone_three_module(self):
-        """M3 is not approved. Plan 02, 'Not in this plan'."""
-        forbidden = {"embed.py", "dense.py", "rerank.py", "gate.py", "synthesise.py",
-                     "hybrid.py", "fusion.py"}
+        """M3 is not approved. Plan 03, 'Not in this plan'.
+
+        embed, dense, fuse and rerank left this list when Plan 03 was approved;
+        they are now in RANKING_MODULES above, where the guard watches them.
+        """
+        forbidden = {"gate.py", "synthesise.py", "synthesize.py", "answer.py",
+                     "claims.py", "cite.py"}
         present = sorted(forbidden & {p.name for p in _modules()})
         self.assertEqual(
             present,
