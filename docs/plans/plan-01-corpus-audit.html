@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Folio Plan 01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (220px) + one reading column with wide diagram panels.
+   Stacks to a single column under 960px, with the contents list moved above the page.
+   Palette follows Folio's roadmap colour, darkened to #8c4a2f so the accent cannot be confused
+   with the amber --warn token that marks decisions and pending status (decision D9). */
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --fg: #221f1d;
+  --muted: #6a6560;
+  --line: #dcd7d2;
+  --accent: #8c4a2f;
+  --accent-wash: #f0e3d3;
+  --done: #2f7a5b;
+  --done-wash: #e1f0e8;
+  --warn: #8a6508;
+  --warn-wash: #f6ecd8;
+  --learn: #6b4f8a;
+  --learn-wash: #efe9f6;
+  --code-bg: #f0eeeb;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171514; --surface: #201d1b; --fg: #ece7e2; --muted: #a9a29b; --line: #3b3632;
+    --accent: #e0a07c; --accent-wash: #3a2a1e; --done: #74c39e; --done-wash: #1d3329;
+    --warn: #e0b45e; --warn-wash: #3a2f1a; --learn: #c3a9e3; --learn-wash: #2b2337;
+    --code-bg: #262220; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171514; --surface: #201d1b; --fg: #ece7e2; --muted: #a9a29b; --line: #3b3632;
+  --accent: #e0a07c; --accent-wash: #3a2a1e; --done: #74c39e; --done-wash: #1d3329;
+  --warn: #e0b45e; --warn-wash: #3a2f1a; --learn: #c3a9e3; --learn-wash: #2b2337;
+  --code-bg: #262220; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 16px/1.6 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 80px;
+}
+.shell { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+.page { display: grid; gap: 64px; min-width: 0; }
+.prose { max-width: 70ch; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+.eyebrow { font: 500 0.75rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.term { color: inherit; text-decoration: underline dotted var(--learn); text-underline-offset: 3px; }
+a.term:hover { color: var(--learn); }
+
+section { display: grid; gap: 20px; }
+.section-head { display: grid; gap: 8px; }
+.lede { font-size: 1.1rem; color: var(--muted); max-width: 65ch; }
+
+/* Table of contents */
+nav.toc { position: sticky; top: max(24px, env(safe-area-inset-top, 0px)); align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; display: grid; gap: 14px; font-size: 0.9rem; }
+nav.toc .eyebrow { padding-left: 12px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc ol ol { padding-left: 14px; margin-top: 2px; }
+nav.toc a { display: block; padding: 5px 12px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; line-height: 1.35; }
+nav.toc a:hover { color: var(--fg); border-left-color: var(--muted); }
+nav.toc a.active { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+nav.toc .toc-status { margin-left: 12px; }
+@media (max-width: 960px) {
+  .shell { grid-template-columns: 1fr; gap: 32px; }
+  nav.toc { position: static; max-height: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 12px; }
+  nav.toc > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+}
+@media (max-width: 520px) { nav.toc > ol { grid-template-columns: 1fr; } }
+
+/* Header */
+header.top { display: grid; gap: 18px; border-bottom: 1px solid var(--line); padding-bottom: 32px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font: 400 0.85rem/1.4 var(--mono); color: var(--muted); align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 500 0.75rem/1 var(--mono); letter-spacing: 0.04em;
+  padding: 6px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.pill.wait { color: var(--warn); background: var(--warn-wash); }
+.pill.approved { color: var(--done); background: var(--done-wash); }
+.pill.later { color: var(--muted); border-style: dashed; }
+
+/* Reading guide */
+.guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.guide > div { display: grid; gap: 6px; align-content: start; padding: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.guide b { font-weight: 600; }
+.guide small { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+@media (max-width: 760px) { .guide { grid-template-columns: 1fr; } }
+
+/* Beginner callout */
+.basics { border: 1px solid var(--learn); background: var(--learn-wash); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; max-width: 78ch; }
+.basics .label { font: 500 0.72rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--learn); }
+.basics p { font-size: 0.95rem; }
+.basics p + p { margin-top: 2px; }
+
+/* Milestone track */
+.track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ms { border-top: 3px solid var(--line); padding-top: 12px; display: grid; gap: 6px; align-content: start; }
+.ms.now { border-color: var(--accent); }
+.ms b { font: 500 0.8rem/1.2 var(--mono); color: var(--muted); }
+.ms span { font-weight: 600; }
+.ms small { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+@media (max-width: 640px) { .track { grid-template-columns: 1fr 1fr; } }
+
+/* Diagram panels */
+figure { margin: 0; display: grid; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; overflow-x: auto; }
+.panel svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.panel.narrow svg { min-width: 520px; }
+figcaption { color: var(--muted); font-size: 0.9rem; max-width: 75ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 22px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; border: 1.5px solid var(--line); }
+.legend i.done { background: var(--done-wash); border-color: var(--done); }
+.legend i.now { background: var(--accent-wash); border-color: var(--accent); }
+.legend i.later { background: var(--surface); border-style: dashed; border-color: var(--muted); }
+.legend i.ext { background: var(--code-bg); border-color: var(--line); }
+
+/* SVG node styles: every colour comes from tokens */
+svg text { fill: var(--fg); font-family: var(--sans); font-size: 13px; }
+svg .t-title { font-weight: 600; font-size: 13.5px; }
+svg .t-sub { fill: var(--muted); font-size: 11.5px; }
+svg .t-tag { fill: var(--muted); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; }
+svg .t-edge { fill: var(--muted); font-size: 11.5px; font-style: italic; }
+svg .n rect { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .n.done rect { fill: var(--done-wash); stroke: var(--done); stroke-dasharray: none; }
+svg .n.now rect { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+svg .n.ext rect { fill: var(--code-bg); stroke: var(--line); stroke-dasharray: none; }
+svg .e { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg .e.dash { stroke-dasharray: 4 4; }
+svg .e.accent { stroke: var(--accent); stroke-width: 2; }
+svg .arrow { fill: var(--muted); }
+svg .arrow.accent { fill: var(--accent); }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+svg .badge circle { fill: var(--fg); }
+svg .badge text { fill: var(--bg); font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; }
+
+/* Step-by-step walkthrough under each diagram */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; }
+.steps .k { width: 22px; height: 22px; border-radius: 50%; background: var(--fg); color: var(--bg); font: 500 0.7rem/22px var(--mono); text-align: center; margin-top: 1px; }
+.steps b { font-weight: 600; }
+.steps p { font-size: 0.93rem; color: var(--fg); }
+.steps p span { color: var(--muted); }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+
+/* Two-column grid */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 1100px) { .grid2.eda { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.note { font-size: 0.9rem; color: var(--muted); }
+
+/* Promise box */
+.promise { border: 1px solid var(--accent); border-left: 4px solid var(--accent); background: var(--accent-wash); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; max-width: 78ch; }
+.promise .label { font: 500 0.72rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.promise p { font-size: 0.97rem; }
+
+/* Audit ladder */
+.ladder { display: grid; }
+.rung { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line); }
+.rung:last-child { border-bottom: 1px solid var(--line); }
+.rung .num { font: 500 1.6rem/1 var(--serif); color: var(--accent); }
+.rung.later .num { color: var(--muted); }
+.rung h3 { margin-bottom: 4px; }
+.rung p { color: var(--muted); font-size: 0.93rem; }
+.err { font: 400 0.8rem/1.5 var(--mono); background: var(--code-bg); border-radius: 6px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
+.err b { color: var(--warn); font-weight: 500; }
+@media (max-width: 720px) { .rung { grid-template-columns: 40px minmax(0, 1fr); } .rung .err { grid-column: 2; } }
+
+/* Tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.92rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 0.75rem/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); background: var(--code-bg); }
+tr:last-child td { border-bottom: none; }
+td.tag { white-space: nowrap; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+td.num { font-family: var(--mono); font-size: 0.86rem; white-space: nowrap; }
+
+pre { margin: 0; font: 400 0.84rem/1.6 var(--mono); background: var(--code-bg); border-radius: 10px; padding: 16px 18px; overflow-x: auto; color: var(--fg); }
+pre .c { color: var(--muted); }
+pre .new { color: var(--accent); font-weight: 500; }
+
+/* Decisions */
+.decisions { display: grid; gap: 12px; }
+.decision { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; background: var(--surface); }
+.decision .q { font-weight: 600; }
+.decision .rec { grid-column: 2; color: var(--muted); font-size: 0.93rem; }
+.decision .k { font: 500 0.8rem/1.6 var(--mono); color: var(--warn); }
+.decision.settled { border-left-color: var(--done); }
+.decision.settled .k { color: var(--done); }
+
+/* Glossary */
+dl.glossary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
+dl.glossary div { padding: 12px 0; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+dl.glossary div:target { background: var(--learn-wash); outline: 1px solid var(--learn); border-radius: 6px; padding-inline: 10px; }
+dl.glossary dt { font-weight: 600; }
+dl.glossary dd { margin: 2px 0 0; color: var(--muted); font-size: 0.93rem; }
+@media (max-width: 760px) { dl.glossary { grid-template-columns: 1fr; } }
+
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 20px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="arrow accent" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+</svg>
+
+<div class="shell">
+
+<nav class="toc" aria-label="Contents">
+  <div class="eyebrow">Contents</div>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#reading">How to read this plan</a></li>
+    <li><a href="#scope">Why Folio is project four</a></li>
+    <li><a href="#progress">Where this step sits</a></li>
+    <li><a href="#system">System at a glance</a></li>
+    <li><a href="#flows">The four flows</a>
+      <ol>
+        <li><a href="#data-processing">Data processing</a></li>
+        <li><a href="#eda">Exploratory analysis</a></li>
+        <li><a href="#ai-modeling">ML and AI modelling</a></li>
+        <li><a href="#backend-frontend">Backend and frontend</a></li>
+      </ol>
+    </li>
+    <li><a href="#build">What this step builds</a></li>
+    <li><a href="#audit">The eight audit questions</a></li>
+    <li><a href="#prereg">What gets fixed in advance</a></li>
+    <li><a href="#tests">Tests</a></li>
+    <li><a href="#decisions">Decisions for you</a></li>
+    <li><a href="#boundaries">Not in this plan</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+  </ol>
+  <span class="pill wait toc-status">Awaiting your approval</span>
+</nav>
+
+<main class="page">
+
+<header class="top" id="overview">
+  <div class="eyebrow">Folio · evidence-first research reading room · Plan 01</div>
+  <h1>Freezing the corpus and auditing the judgments</h1>
+  <p class="lede">Folio answers a precision-oncology question from published literature: given a disease, a gene variant and a patient's age and sex, what do the papers support, and where do they not? This first step writes no retrieval code at all. It freezes a benchmark of 40 such questions with <strong>18,316 relevance judgments made by independent human assessors</strong>, downloads the 14,103 abstracts those judgments cover, audits both for defects, and fixes the rules of the experiment in writing before any retrieval exists to be tuned.</p>
+  <div class="meta">
+    <span class="pill wait">Awaiting your approval</span>
+    <span>Revision 1 · 18 Nov 2026</span>
+    <span>Covers milestone 1 · Freeze the corpus</span>
+  </div>
+</header>
+
+<section id="reading">
+  <div class="section-head">
+    <div class="eyebrow">Orientation</div>
+    <h2>How to read this plan</h2>
+    <p class="prose">The page has two layers. The main text is the engineering plan: the decisions, their reasons, and what "done" means. Purple boxes explain the underlying ideas from first principles, so you can follow the plan without a computer-science background.</p>
+  </div>
+  <div class="guide">
+    <div><b>Numbered diagrams</b><small>Each node in a diagram has a number. The list under the diagram explains each numbered step in order.</small></div>
+    <div><b>Purple "In plain terms" boxes</b><small>Concept explanations for beginners. Experienced readers can skip them without missing a decision.</small></div>
+    <div><b>Dotted-underline terms</b><small>Link to the <a href="#glossary">glossary</a> at the end, which defines every technical term used here.</small></div>
+  </div>
+</section>
+
+<section id="scope">
+  <div class="section-head">
+    <div class="eyebrow">Scope</div>
+    <h2>Why Folio is project four, and what it must not repeat</h2>
+    <p class="prose">The roadmap holds seven concepts. Three are built. You narrowed project four to Folio or Bedline, and the choice was settled by measuring both data sources on 18 November 2026 rather than by arguing about them.</p>
+  </div>
+
+  <div class="promise">
+    <div class="label">What Folio will promise</div>
+    <p>Folio retrieves published abstracts for one precision-oncology case from a frozen, dated corpus and ranks them. It reports retrieval quality against relevance judgments <strong>it did not write</strong>, never against its own labels. Every claim it later states must point at a passage it actually retrieved, and it declines to synthesise at all when nothing it retrieved names both the disease and the variant. It reports recall beside the ceiling the judgments allow, never as though the ceiling were 100%.</p>
+  </div>
+
+  <h3>What the first three projects already cover</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Project</th><th>Data it reads</th><th>The claim it makes</th><th>When it refuses</th></tr></thead>
+      <tbody>
+        <tr><td><b>Variant</b></td><td>852 curated CIViC records, <a class="term" href="#g-structured">structured</a>, plus short case text</td><td>What the curated evidence says, and which records do not apply</td><td>Won't cite a record no tool returned; stops on doubted input</td></tr>
+        <tr><td><b>Ligand</b></td><td>82 measured compounds under one assay protocol</td><td>A potency estimate, or none at all</td><td>No close measured analogue — the compound is out of its chemical domain</td></tr>
+        <tr><td><b>Cohort Atlas</b></td><td>1,874 METABRIC patients, clinical plus 19,850 genes</td><td>Whether expression adds prognostic information beyond a published index</td><td>Too few observed deaths to estimate the difference</td></tr>
+        <tr><td><b>Folio</b> · proposed</td><td>14,103 <a class="term" href="#g-abstract">abstracts</a> of free <a class="term" href="#g-unstructured">unstructured</a> text</td><td>What the published literature supports for one case, with every claim traceable</td><td>Nothing retrieved names both the disease and the variant</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The three gaps Folio closes</h3>
+  <div class="grid2">
+    <div class="card">
+      <h3>1 · No retrieval anywhere in the portfolio</h3>
+      <p class="note">Variant's agent reaches <em>structured records</em> through typed tools. Nothing in the three projects does <a class="term" href="#g-ir">information retrieval</a>: no ranking a large body of free text by relevance to a query, no <a class="term" href="#g-recall">recall</a> measurement, no reranking. It is the single capability an interviewer is most likely to expect and the portfolio most plainly lacks.</p>
+    </div>
+    <div class="card">
+      <h3>2 · No ground truth we did not write ourselves</h3>
+      <p class="note">Variant's README discloses it plainly: its held-out labels "were written by a subagent of the same model family that built the system, so their errors could be correlated with its own." That caveat appears in every project. Folio is scored against <a class="term" href="#g-qrels">relevance judgments</a> made by NIST assessors years before this portfolio existed, which removes the caveat instead of restating it.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>3 · A refusal on a new axis</h3>
+    <p class="note">Ligand refuses because the <em>compound</em> is outside what it measured. Variant refuses because no <em>record</em> supports the claim. Folio refuses because the <em>corpus</em> holds nothing about this exact variant in this disease, even while it holds a great deal about the gene. The benchmark contains that case already — see topic 6 below — so the refusal is measurable against someone else's labels rather than our own judgment of when to keep quiet.</p>
+  </div>
+
+  <h3>Why not Bedline</h3>
+  <p class="prose">Bedline, the critical-care operations simulator, is blocked on data access rather than on design, and the block is calendar time that cannot be compressed. Both figures below were measured on 18 November 2026.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Route</th><th>What it gives</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td class="tag">Full MIMIC-IV v3.1</td><td>~94,000 ICU stays</td><td>PhysioNet states: "Only credentialed users who sign the DUA can access the files." That means an account, CITI human-subjects training and a signed data use agreement, reviewed over days to weeks. <strong>Yours to run, not mine.</strong></td></tr>
+        <tr><td class="tag">Open demo v2.2</td><td><b>140 ICU stays, 100 patients</b>; 117 still in the unit at hour 24; 15 in-hospital deaths</td><td>Downloads with no credentialing, and is far too small. Cohort Atlas <em>rejected</em> TCGA LUAD at 566 patients and 186 deaths because an underpowered null describes the sample rather than the biology. 117 stays is an order of magnitude below the cohort that was already judged too thin.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="prose">There is a second, independent problem: MIMIC shifts every patient's dates independently, so real ward occupancy cannot be reconstructed from it at any cohort size. The roadmap already concedes that Bedline's planner is a labelled simulation rather than a measured forecast. A portfolio whose signature is that measurements decide should not lead with its one project that cannot measure its headline output.</p>
+  <p class="prose">Nothing in Folio depends on MIMIC, so starting PhysioNet credentialing now costs this project nothing and makes Bedline real when you reach it. That is decision <a href="#decisions">D12</a>.</p>
+
+  <div class="basics">
+    <div class="label">In plain terms · why a project can be blocked by paperwork</div>
+    <p>Hospital records describe real people, so the people who hold them do not simply publish them. You apply, prove you have had ethics training, and sign a promise about what you will do with the data. Only then do you get the files. A small sample is usually released openly so you can write and test your code, but it is far too small to support a real finding. Choosing the project that can start today is not impatience: it is refusing to let a review queue decide whether the work gets done.</p>
+  </div>
+</section>
+
+<section id="progress">
+  <div class="section-head">
+    <div class="eyebrow">Progress</div>
+    <h2>Where this step sits</h2>
+  </div>
+  <div class="track" role="list">
+    <div class="ms now" role="listitem"><b>M1 · now</b><span>Freeze the corpus</span><small>Snapshot the 40 topics, the 18,316 judgments and the 14,103 abstracts with a checksum each. Audit both for defects. Fix the split, the metrics and the controls in writing. Nothing is fitted or retrieved.</small></div>
+    <div class="ms" role="listitem"><b>M2 · next</b><span>Benchmark retrieval</span><small>Keyword search first as the bar, then embeddings and reranking, measured as a difference against that bar with an interval.</small></div>
+    <div class="ms" role="listitem"><b>M3 · later</b><span>Add cited synthesis</span><small>Structured evidence extraction and a cited answer, behind a coverage gate, with every claim checked against a retrieved passage.</small></div>
+    <div class="ms" role="listitem"><b>M4 · later</b><span>Deliver and inspect</span><small>Held-out topics, a failure review, and the reading room: a researcher reads the answer beside the passages that license it.</small></div>
+  </div>
+  <div class="basics">
+    <div class="label">In plain terms · why the search comes before the writing</div>
+    <p>It is tempting to start with the part that produces sentences, because that is the part that looks clever. But a system that writes beautifully from the wrong five papers is worse than useless: it is convincingly wrong. So M2 measures only whether the right papers come back at all, scored against judgments made by strangers. Only once that is known does M3 let anything write prose. If retrieval is poor, no amount of careful writing on top can repair it, and you would never find out which half was broken.</p>
+  </div>
+</section>
+
+<section id="system">
+  <div class="section-head">
+    <div class="eyebrow">Architecture</div>
+    <h2>The whole system at a glance</h2>
+    <p class="prose">Two paths meet at the retriever. A <a class="term" href="#g-topic">topic</a> flows left to right toward a cited answer. Documents flow up from PubMed through a frozen snapshot. The judgments sit at the bottom and feed only the evaluator — they must never reach the retriever, which is the one leak that would make every number meaningless.</p>
+  </div>
+  <figure>
+    <div class="panel">
+      <svg viewBox="0 0 1000 360" role="img" aria-labelledby="sysmap-t">
+        <title id="sysmap-t">System map: a topic flows through a query builder, retriever, coverage gate and synthesiser to the reading room, fed by a frozen PubMed snapshot, with relevance judgments feeding only the evaluator</title>
+
+        <g class="n now"><rect x="20" y="28" width="142" height="56" rx="8"/><text class="t-title" x="34" y="52">Topic file</text><text class="t-sub" x="34" y="70">40 cases · this plan</text></g>
+        <g class="n"><rect x="196" y="28" width="142" height="56" rx="8"/><text class="t-title" x="210" y="52">Query builder</text><text class="t-sub" x="210" y="70">M2 · disease + variant</text></g>
+        <g class="n"><rect x="372" y="28" width="142" height="56" rx="8"/><text class="t-title" x="386" y="52">Retriever</text><text class="t-sub" x="386" y="70">M2 · rank the corpus</text></g>
+        <g class="n"><rect x="548" y="28" width="142" height="56" rx="8"/><text class="t-title" x="562" y="52">Coverage gate</text><text class="t-sub" x="562" y="70">M3 · answer or decline</text></g>
+        <g class="n"><rect x="724" y="28" width="142" height="56" rx="8"/><text class="t-title" x="738" y="52">Synthesiser</text><text class="t-sub" x="738" y="70">M3 · cited answer</text></g>
+
+        <path class="e accent" d="M162,56 H194" marker-end="url(#arrA)"/>
+        <path class="e" d="M338,56 H370" marker-end="url(#arr)"/>
+        <path class="e" d="M514,56 H546" marker-end="url(#arr)"/>
+        <path class="e" d="M690,56 H722" marker-end="url(#arr)"/>
+
+        <g class="n ext"><rect x="20" y="156" width="142" height="56" rx="8"/><text class="t-title" x="34" y="180">PubMed E-utilities</text><text class="t-sub" x="34" y="198">public · no key</text></g>
+        <g class="n now"><rect x="196" y="156" width="142" height="56" rx="8"/><text class="t-title" x="210" y="180">Frozen snapshot</text><text class="t-sub" x="210" y="198">14,103 · sha-256</text></g>
+        <g class="n now"><rect x="372" y="156" width="142" height="56" rx="8"/><text class="t-title" x="386" y="180">Corpus audit</text><text class="t-sub" x="386" y="198">8 questions · this plan</text></g>
+
+        <path class="e" d="M162,184 H194" marker-end="url(#arr)"/>
+        <path class="e accent" d="M338,184 H370" marker-end="url(#arrA)"/>
+        <path class="e" d="M267,156 V120 H443 V86" marker-end="url(#arr)"/>
+        <text class="t-edge" x="276" y="112">the corpus to rank</text>
+
+        <g class="n now"><rect x="196" y="282" width="142" height="56" rx="8"/><text class="t-title" x="210" y="306">Judgments</text><text class="t-sub" x="210" y="324">18,316 · NIST</text></g>
+        <g class="n"><rect x="724" y="156" width="142" height="56" rx="8"/><text class="t-title" x="738" y="180">Evaluator</text><text class="t-sub" x="738" y="198">M2–M4 · scores</text></g>
+        <g class="n"><rect x="880" y="28" width="100" height="56" rx="8"/><text class="t-title" x="894" y="52">Reading</text><text class="t-title" x="894" y="68">room</text></g>
+
+        <path class="e" d="M866,56 H878" marker-end="url(#arr)"/>
+        <path class="e" d="M338,310 H795 V214" marker-end="url(#arr)"/>
+        <text class="t-edge" x="420" y="302">read only by the evaluator, never by the retriever</text>
+        <path class="e" d="M514,70 H530 V130 H790 V154" marker-end="url(#arr)"/>
+        <text class="t-edge" x="560" y="124">rankings to score</text>
+
+        <rect class="zone" x="182" y="268" width="170" height="84" rx="10"/>
+        <text class="t-tag" x="188" y="262">HELD APART</text>
+
+        <g class="badge"><circle cx="20" cy="28" r="10"/><text x="20" y="28">1</text></g>
+        <g class="badge"><circle cx="20" cy="156" r="10"/><text x="20" y="156">2</text></g>
+        <g class="badge"><circle cx="196" cy="156" r="10"/><text x="196" y="156">3</text></g>
+        <g class="badge"><circle cx="372" cy="156" r="10"/><text x="372" y="156">4</text></g>
+        <g class="badge"><circle cx="196" cy="282" r="10"/><text x="196" y="282">5</text></g>
+        <g class="badge"><circle cx="196" cy="28" r="10"/><text x="196" y="28">6</text></g>
+        <g class="badge"><circle cx="372" cy="28" r="10"/><text x="372" y="28">7</text></g>
+        <g class="badge"><circle cx="548" cy="28" r="10"/><text x="548" y="28">8</text></g>
+        <g class="badge"><circle cx="724" cy="28" r="10"/><text x="724" y="28">9</text></g>
+        <g class="badge"><circle cx="724" cy="156" r="10"/><text x="724" y="156">10</text></g>
+        <g class="badge"><circle cx="880" cy="28" r="10"/><text x="880" y="28">11</text></g>
+      </svg>
+    </div>
+    <div class="legend"><span><i class="done"></i>Built</span><span><i class="now"></i>This plan</span><span><i class="later"></i>Planned</span><span><i class="ext"></i>External</span></div>
+    <ol class="steps">
+      <li><span class="k">1</span><p><b>Topic file.</b> 40 cases, each a disease, a gene variant and a demographic — for example <code>cervical cancer · ERBB2 (S310Y) · 45-year-old female</code>. <span>This plan freezes them.</span></p></li>
+      <li><span class="k">2</span><p><b>PubMed E-utilities.</b> The public NCBI <a class="term" href="#g-eutils">E-utilities</a> service that returns article records. No account and no key. <span>External.</span></p></li>
+      <li><span class="k">3</span><p><b>Frozen snapshot.</b> A dated copy of the 14,103 judged abstracts, each file checksummed, so a result cannot change because PubMed did. <span>This plan.</span></p></li>
+      <li><span class="k">4</span><p><b>Corpus audit.</b> The eight questions below, answered over the whole snapshot and written to a committed report. <span>This plan.</span></p></li>
+      <li><span class="k">5</span><p><b>Judgments.</b> 18,316 assessor verdicts on topic–document pairs: not relevant, partially relevant, definitely relevant. Inside the dashed zone, which only the evaluator may read. <span>This plan.</span></p></li>
+      <li><span class="k">6</span><p><b>Query builder.</b> Turns a topic into a query — which fields, which synonyms, whether the variant is required. <span>M2.</span></p></li>
+      <li><span class="k">7</span><p><b>Retriever.</b> Ranks the snapshot against the query. Keyword search first, as the bar that anything cleverer must beat. <span>M2.</span></p></li>
+      <li><span class="k">8</span><p><b>Coverage gate.</b> Decides whether an answer is written at all. If nothing retrieved names both the disease and the variant, the gate declines and the passages are returned bare. <span>M3.</span></p></li>
+      <li><span class="k">9</span><p><b>Synthesiser.</b> Writes the structured answer, every claim pointing at a retrieved passage. <span>M3.</span></p></li>
+      <li><span class="k">10</span><p><b>Evaluator.</b> The only component that opens the judgments. It scores whatever is handed to it, the same way for keyword search and for anything later. <span>M2 to M4.</span></p></li>
+      <li><span class="k">11</span><p><b>Reading room.</b> Where a researcher reads the answer beside the passages that license it, and sees plainly when Folio declined. <span>M4.</span></p></li>
+    </ol>
+  </figure>
+  <div class="basics">
+    <div class="label">In plain terms · what this diagram shows</div>
+    <p>Think of Folio as a research librarian. You describe a patient (1). It searches a library whose contents were photographed on a fixed date (2, 3) and brings back the most promising papers (7). Before writing anything it checks whether those papers are actually about your case (8) — and says so plainly if they are not. The grey box at the bottom holds the answer key (5), written by strangers who never saw this system. Only the marker (10) may open it. If the search itself could peek at the answer key, every score would be a lie, which is why the diagram keeps that box fenced off.</p>
+  </div>
+</section>
+
+<section id="flows">
+  <div class="section-head">
+    <div class="eyebrow">Flows</div>
+    <h2>How each part of Folio will flow</h2>
+    <p class="prose">Three of these four flows belong to later milestones. They are here so that this step's file formats fit what comes next — the snapshot record already carries the fields the retriever and the evaluator will need, so no later milestone has to rebuild it.</p>
+  </div>
+
+  <figure id="data-processing">
+    <h3>Data processing · M1</h3>
+    <div class="panel">
+      <svg viewBox="0 0 1000 200" role="img" aria-labelledby="dp-t">
+        <title id="dp-t">Data processing flow from NIST topic and judgment files plus PubMed E-utilities to a checksummed snapshot</title>
+        <g class="n ext"><rect x="10" y="20" width="140" height="56" rx="8"/><text class="t-title" x="24" y="44">NIST files</text><text class="t-sub" x="24" y="62">topics + qrels</text></g>
+        <g class="n ext"><rect x="10" y="104" width="140" height="56" rx="8"/><text class="t-title" x="24" y="128">E-utilities</text><text class="t-sub" x="24" y="146">efetch · 200/batch</text></g>
+        <g class="n now"><rect x="196" y="62" width="140" height="56" rx="8"/><text class="t-title" x="210" y="86">Raw store</text><text class="t-sub" x="210" y="104">bytes as received</text></g>
+        <g class="n now"><rect x="382" y="62" width="140" height="56" rx="8"/><text class="t-title" x="396" y="86">Parse</text><text class="t-sub" x="396" y="104">XML → records</text></g>
+        <g class="n now"><rect x="568" y="62" width="140" height="56" rx="8"/><text class="t-title" x="582" y="86">Normalise</text><text class="t-sub" x="582" y="104">one row per PMID</text></g>
+        <g class="n now"><rect x="754" y="62" width="140" height="56" rx="8"/><text class="t-title" x="768" y="86">Snapshot</text><text class="t-sub" x="768" y="104">+ manifest, sha-256</text></g>
+
+        <path class="e" d="M150,48 H173 V84 H194" marker-end="url(#arr)"/>
+        <path class="e" d="M150,132 H173 V96 H194" marker-end="url(#arr)"/>
+        <path class="e accent" d="M336,90 H380" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M522,90 H566" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M708,90 H752" marker-end="url(#arrA)"/>
+
+        <text class="t-tag" x="196" y="146">never edited</text>
+        <text class="t-tag" x="382" y="146">10 of 200 sampled</text>
+        <text class="t-tag" x="382" y="162">had no abstract</text>
+        <text class="t-tag" x="568" y="146">kept and flagged,</text>
+        <text class="t-tag" x="568" y="162">never dropped</text>
+        <text class="t-tag" x="754" y="146">read-only after M1</text>
+
+        <g class="badge"><circle cx="10" cy="20" r="10"/><text x="10" y="20">1</text></g>
+        <g class="badge"><circle cx="10" cy="104" r="10"/><text x="10" y="104">2</text></g>
+        <g class="badge"><circle cx="196" cy="62" r="10"/><text x="196" y="62">3</text></g>
+        <g class="badge"><circle cx="382" cy="62" r="10"/><text x="382" y="62">4</text></g>
+        <g class="badge"><circle cx="568" cy="62" r="10"/><text x="568" y="62">5</text></g>
+        <g class="badge"><circle cx="754" cy="62" r="10"/><text x="754" y="62">6</text></g>
+      </svg>
+    </div>
+    <ol class="steps">
+      <li><span class="k">1</span><p><b>NIST files.</b> Two small files from <code>trec.nist.gov</code>: the 40 topics (32 KB) and the judgments (281 KB). Measured reachable on 18 Nov 2026.</p></li>
+      <li><span class="k">2</span><p><b>E-utilities.</b> Fetch the judged abstracts 200 <a class="term" href="#g-pmid">PMIDs</a> per request. A 200-document test returned 200 of 200 in a 2.77 MB response.</p></li>
+      <li><span class="k">3</span><p><b>Raw store.</b> Save every response exactly as received, with the retrieval date. This copy is never edited, so the snapshot can always be rebuilt from it.</p></li>
+      <li><span class="k">4</span><p><b>Parse.</b> Pull title, abstract, journal, year, publication types and any retraction notice out of the PubMed XML.</p></li>
+      <li><span class="k">5</span><p><b>Normalise.</b> One row per PMID. A document with no abstract text keeps its row with an empty-text flag, because dropping it would silently shrink the denominator of every later recall figure.</p></li>
+      <li><span class="k">6</span><p><b>Snapshot.</b> <code>abstracts.jsonl</code> plus <code>manifest.json</code>: the queries, the retrieval date, the counts and a sha-256 for every file. Rerunning on the same snapshot gives byte-identical output.</p></li>
+    </ol>
+    <div class="basics">
+      <div class="label">In plain terms · snapshot and checksum</div>
+      <p>A <a class="term" href="#g-snapshot">snapshot</a> is a photograph of a data source on one date. PubMed changes daily, and if Folio searched the live site the same test could pass today and fail next week for reasons nobody could trace. A <a class="term" href="#g-checksum">checksum</a> is a short fingerprint computed from a file's bytes: change one character anywhere and the fingerprint changes completely. Storing one per file means that if the data ever shifts under us, the next run stops with an error rather than quietly reporting a different number.</p>
+    </div>
+  </figure>
+
+  <figure id="eda">
+    <h3>Exploratory analysis · M1</h3>
+    <div class="panel">
+      <svg viewBox="0 0 1000 340" role="img" aria-labelledby="eda-t">
+        <title id="eda-t">Audit flow from the frozen snapshot through six questions to a committed report and a pre-registration</title>
+        <g class="n now"><rect x="20" y="140" width="160" height="60" rx="8"/><text class="t-title" x="34" y="166">Snapshot</text><text class="t-sub" x="34" y="184">+ judgments</text></g>
+
+        <g class="n now"><rect x="250" y="20" width="250" height="40" rx="8"/><text class="t-title" x="264" y="45">Label spread</text></g>
+        <g class="n now"><rect x="250" y="72" width="250" height="40" rx="8"/><text class="t-title" x="264" y="97">Empty abstracts</text></g>
+        <g class="n now"><rect x="250" y="124" width="250" height="40" rx="8"/><text class="t-title" x="264" y="149">Retractions and errata</text></g>
+        <g class="n now"><rect x="250" y="176" width="250" height="40" rx="8"/><text class="t-title" x="264" y="201">Variant literacy</text></g>
+        <g class="n now"><rect x="250" y="228" width="250" height="40" rx="8"/><text class="t-title" x="264" y="253">Per-topic ceiling</text></g>
+        <g class="n now"><rect x="250" y="280" width="250" height="40" rx="8"/><text class="t-title" x="264" y="305">Shared documents</text></g>
+
+        <path class="e accent" d="M180,170 H215"/>
+        <path class="e accent" d="M215,40 V300"/>
+        <path class="e accent" d="M215,40 H248" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M215,92 H248" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M215,144 H248" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M215,196 H248" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M215,248 H248" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M215,300 H248" marker-end="url(#arrA)"/>
+
+        <path class="e accent" d="M500,40 H560"/>
+        <path class="e accent" d="M500,92 H560"/>
+        <path class="e accent" d="M500,144 H560"/>
+        <path class="e accent" d="M500,196 H560"/>
+        <path class="e accent" d="M500,248 H560"/>
+        <path class="e accent" d="M500,300 H560"/>
+        <path class="e accent" d="M560,40 V300"/>
+        <path class="e accent" d="M560,114 H638" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M560,226 H638" marker-end="url(#arrA)"/>
+
+        <g class="n now"><rect x="640" y="86" width="210" height="56" rx="8"/><text class="t-title" x="654" y="110">Audit report</text><text class="t-sub" x="654" y="128">committed Markdown</text></g>
+        <g class="n now"><rect x="640" y="198" width="210" height="56" rx="8"/><text class="t-title" x="654" y="222">Pre-registration</text><text class="t-sub" x="654" y="240">rules, before any model</text></g>
+
+        <text class="t-tag" x="640" y="284">every figure quoted elsewhere</text>
+        <text class="t-tag" x="640" y="300">in the project is parsed</text>
+        <text class="t-tag" x="640" y="316">back out of these two</text>
+
+        <g class="badge"><circle cx="20" cy="140" r="10"/><text x="20" y="140">1</text></g>
+        <g class="badge"><circle cx="250" cy="20" r="10"/><text x="250" y="20">2</text></g>
+        <g class="badge"><circle cx="250" cy="72" r="10"/><text x="250" y="72">3</text></g>
+        <g class="badge"><circle cx="250" cy="124" r="10"/><text x="250" y="124">4</text></g>
+        <g class="badge"><circle cx="250" cy="176" r="10"/><text x="250" y="176">5</text></g>
+        <g class="badge"><circle cx="250" cy="228" r="10"/><text x="250" y="228">6</text></g>
+        <g class="badge"><circle cx="250" cy="280" r="10"/><text x="250" y="280">7</text></g>
+        <g class="badge"><circle cx="640" cy="86" r="10"/><text x="640" y="86">8</text></g>
+        <g class="badge"><circle cx="640" cy="198" r="10"/><text x="640" y="198">9</text></g>
+      </svg>
+    </div>
+    <ol class="steps">
+      <li><span class="k">1</span><p><b>Snapshot and judgments.</b> The audit reads only the frozen files from data processing step 6. It never touches the live service.</p></li>
+      <li><span class="k">2</span><p><b>Label spread.</b> How the 18,316 judgments divide into not relevant, partially relevant and definitely relevant, overall and per topic.</p></li>
+      <li><span class="k">3</span><p><b>Empty abstracts.</b> Judged documents with no abstract text. An abstract-only retriever has nothing to match on, yet an assessor still ruled on them.</p></li>
+      <li><span class="k">4</span><p><b>Retractions.</b> Documents whose publication type marks them as a retraction, erratum or comment. A retraction notice is not evidence for a claim.</p></li>
+      <li><span class="k">5</span><p><b>Variant literacy.</b> Whether the topic's variant string ever appears in the documents judged relevant to it. This decides whether a gate built on a literal variant match can work at all.</p></li>
+      <li><span class="k">6</span><p><b>Per-topic ceiling.</b> How many relevant documents exist for each topic, so every recall figure can be reported beside the maximum the judgments allow.</p></li>
+      <li><span class="k">7</span><p><b>Shared documents.</b> Documents judged under several topics, and whether their labels differ between them — relevance is a property of the pair, not of the paper.</p></li>
+      <li><span class="k">8</span><p><b>Audit report.</b> One committed Markdown report. Every figure quoted anywhere else in the project is parsed back out of it by a test.</p></li>
+      <li><span class="k">9</span><p><b>Pre-registration.</b> The split, the metrics, the gate's shape and the controls, written down while no retrieval exists that could be tuned to them.</p></li>
+    </ol>
+    <div class="card">
+      <h3>Findings already measured, on 18 Nov 2026</h3>
+      <p class="note">These came from probing the real files before this plan was written. The sampled ones are marked; M1 recomputes every figure over the whole snapshot.</p>
+      <ul>
+        <li><b>2 of 40 topics have no definitely-relevant document at all.</b> Topic 5 (cervical cancer, ERBB2 S310Y) and topic 6 (NSCLC, EGFR D770N).</li>
+        <li>Topic 6 is judged against <b>734 documents, of which 385 are only partially relevant and none is definitely relevant.</b></li>
+        <li><b>12 of 40 topics</b> have fewer than 10 definitely-relevant documents, so recall at 10 is capped well below 1 for nearly a third of the benchmark.</li>
+        <li>Relevant documents per topic run from <b>5 to 422</b>, median 90.5 — a 84-fold spread.</li>
+        <li><b>10 of 200 sampled</b> judged documents have no abstract text whatsoever.</li>
+        <li><b>1,739 of 14,103</b> PMIDs are judged under more than one topic; four are judged under all 40.</li>
+        <li>Abstracts run to a median of 1,555 characters; the whole corpus is about <b>21.9 MB</b> of text.</li>
+        <li>Full text exists for only <b>15%</b> in the open-access subset (31% are in PMC at all).</li>
+      </ul>
+    </div>
+    <div class="basics">
+      <div class="label">In plain terms · why topic 6 is the most interesting row above</div>
+      <p>Topic 6 asks about EGFR D770N in lung cancer. Human assessors read 734 candidate papers and marked <em>none</em> as definitely relevant — 385 were merely partially relevant, meaning roughly "about this gene, but not about this change in this patient." Yet the literature on EGFR in lung cancer is enormous. So a search engine will happily return dozens of confident-looking papers, and almost every one will be about a different mutation. This is the exact failure Folio is being built to avoid, and the benchmark hands it to us pre-labelled by people with no stake in the outcome. That is worth more than any case we could write ourselves.</p>
+    </div>
+  </figure>
+
+  <figure id="ai-modeling">
+    <h3>ML and AI modelling · M2 and M3</h3>
+    <p class="prose"><strong>This step trains nothing and retrieves nothing.</strong> M1 ends with a frozen corpus, a committed audit report and a pre-registration file — no model, no index, no query. The flow below is what the later milestones will build, laid out now so this step's record format already carries the fields they need.</p>
+    <div class="panel">
+      <svg viewBox="0 0 1000 330" role="img" aria-labelledby="ai-t">
+        <title id="ai-t">Modelling flow: keyword baseline and a learned retriever both scored by the evaluator, then a coverage gate and a checked synthesiser</title>
+
+        <g class="n now"><rect x="14" y="128" width="138" height="56" rx="8"/><text class="t-title" x="27" y="152">Frozen corpus</text><text class="t-sub" x="27" y="170">this plan</text></g>
+
+        <g class="n"><rect x="206" y="34" width="150" height="56" rx="8"/><text class="t-title" x="220" y="58">Keyword search</text><text class="t-sub" x="220" y="76">M2 · no model, the bar</text></g>
+        <g class="n"><rect x="206" y="128" width="150" height="56" rx="8"/><text class="t-title" x="220" y="152">Embedding search</text><text class="t-sub" x="220" y="170">M2 · learned</text></g>
+        <g class="n"><rect x="206" y="222" width="150" height="56" rx="8"/><text class="t-title" x="220" y="246">Scrambled control</text><text class="t-sub" x="220" y="264">M2 · must collapse</text></g>
+
+        <path class="e accent" d="M152,156 H178 V62 H204" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M178,156 H204" marker-end="url(#arrA)"/>
+        <path class="e accent" d="M178,156 V250 H204" marker-end="url(#arrA)"/>
+
+        <g class="n"><rect x="412" y="128" width="138" height="56" rx="8"/><text class="t-title" x="426" y="152">Reranker</text><text class="t-sub" x="426" y="170">M2 · top-k reorder</text></g>
+        <path class="e" d="M356,156 H410" marker-end="url(#arr)"/>
+
+        <g class="n"><rect x="606" y="128" width="138" height="56" rx="8"/><text class="t-title" x="620" y="152">Evaluator</text><text class="t-sub" x="620" y="170">difference + interval</text></g>
+        <path class="e" d="M356,62 H578 V126" marker-end="url(#arr)"/>
+        <path class="e" d="M550,156 H604" marker-end="url(#arr)"/>
+        <path class="e" d="M356,250 H578 V186" marker-end="url(#arr)"/>
+
+        <g class="n"><rect x="800" y="34" width="138" height="56" rx="8"/><text class="t-title" x="814" y="58">Coverage gate</text><text class="t-sub" x="814" y="76">M3 · answer or not</text></g>
+        <g class="n"><rect x="800" y="222" width="138" height="56" rx="8"/><text class="t-title" x="814" y="246">Synthesiser</text><text class="t-sub" x="814" y="264">M3 · LLM, checked</text></g>
+        <path class="e" d="M481,128 V20 H869 V32" marker-end="url(#arr)"/>
+        <text class="t-edge" x="596" y="36">the ranking the gate reads</text>
+        <path class="e" d="M869,90 V220" marker-end="url(#arr)"/>
+        <text class="t-edge" x="878" y="158">only if it passes</text>
+
+        <path class="e dash" d="M869,278 V310 H481 V186" marker-end="url(#arr)"/>
+        <text class="t-edge" x="520" y="304">every claim checked against the passages actually retrieved</text>
+
+        <g class="badge"><circle cx="14" cy="128" r="10"/><text x="14" y="128">1</text></g>
+        <g class="badge"><circle cx="206" cy="34" r="10"/><text x="206" y="34">2</text></g>
+        <g class="badge"><circle cx="206" cy="128" r="10"/><text x="206" y="128">3</text></g>
+        <g class="badge"><circle cx="412" cy="128" r="10"/><text x="412" y="128">4</text></g>
+        <g class="badge"><circle cx="206" cy="222" r="10"/><text x="206" y="222">5</text></g>
+        <g class="badge"><circle cx="606" cy="128" r="10"/><text x="606" y="128">6</text></g>
+        <g class="badge"><circle cx="800" cy="34" r="10"/><text x="800" y="34">7</text></g>
+        <g class="badge"><circle cx="800" cy="222" r="10"/><text x="800" y="222">8</text></g>
+      </svg>
+    </div>
+    <ol class="steps">
+      <li><span class="k">1</span><p><b>Frozen corpus.</b> Everything downstream reads the snapshot this plan produces, and nothing re-downloads. <span>This plan.</span></p></li>
+      <li><span class="k">2</span><p><b>Keyword search.</b> <a class="term" href="#g-bm25">BM25</a> over titles and abstracts. No neural network, no training. This is the bar every later method must clear. <span>M2.</span></p></li>
+      <li><span class="k">3</span><p><b>Embedding search.</b> The learned component: documents and queries become <a class="term" href="#g-embedding">embeddings</a>, and similarity ranks them. <span>M2.</span></p></li>
+      <li><span class="k">4</span><p><b><a class="term" href="#g-rerank">Reranker</a>.</b> Re-scores only the top handful with a slower, more careful model, where the cost is affordable. <span>M2.</span></p></li>
+      <li><span class="k">5</span><p><b>Scrambled control.</b> Declared now, in the pre-registration: rerun every topic with its gene and variant swapped for a different topic's. Retrieval quality should collapse. If it barely moves, the system is matching on the disease alone and the variant is decoration. <span>M2.</span></p></li>
+      <li><span class="k">6</span><p><b>Evaluator.</b> Reports each method as a <em>difference</em> from the keyword bar with an interval over topics, never two scores side by side for the reader to subtract. <span>M2 to M4.</span></p></li>
+      <li><span class="k">7</span><p><b>Coverage gate.</b> Runs upstream of any writing, so a refusal arrives already decided and no wording can turn it into an answer. Its threshold is calibrated on the development topics only, then frozen. <span>M3.</span></p></li>
+      <li><span class="k">8</span><p><b>Synthesiser.</b> The one place a <a class="term" href="#g-llm">language model</a> writes prose, and its output is checked claim by claim against the passages actually retrieved. A claim with no supporting passage fails the run. <span>M3.</span></p></li>
+    </ol>
+    <div class="basics">
+      <div class="label">In plain terms · a control that tries to break your own result</div>
+      <p>Suppose the embedding search scores well. There are two reasons it might: it understands the question, or it recognises "lung cancer" and ignores the rest. Those look identical in the final number. The scrambled control separates them: ask about the right disease with the wrong gene, and a system that understood the question should fall apart. Cohort Atlas ran the same trick — it replaced real gene measurements with random numbers — and the control <em>failed</em>, exposing a defect that every other test had passed. Writing the control down now, before any score exists, is what stops it quietly becoming optional later.</p>
+    </div>
+  </figure>
+
+  <figure id="backend-frontend">
+    <h3>Backend and frontend · M4</h3>
+    <div class="panel">
+      <svg viewBox="0 0 1000 230" role="img" aria-labelledby="bf-t">
+        <title id="bf-t">Backend and frontend flow: a read-only API over the same scored code, serving a reading room that shows answers beside their passages</title>
+
+        <g class="n"><rect x="14" y="88" width="138" height="56" rx="8"/><text class="t-title" x="27" y="112">Scored code</text><text class="t-sub" x="27" y="130">M2–M3 functions</text></g>
+        <g class="n"><rect x="208" y="88" width="138" height="56" rx="8"/><text class="t-title" x="221" y="112">JSON API</text><text class="t-sub" x="221" y="130">M4 · read-only</text></g>
+        <g class="n"><rect x="402" y="20" width="138" height="56" rx="8"/><text class="t-title" x="415" y="44">Answer pane</text><text class="t-sub" x="415" y="62">claims + citations</text></g>
+        <g class="n"><rect x="402" y="100" width="138" height="56" rx="8"/><text class="t-title" x="415" y="124">Passage pane</text><text class="t-sub" x="415" y="142">the exact source</text></g>
+        <g class="n"><rect x="402" y="180" width="138" height="44" rx="8"/><text class="t-title" x="415" y="207">Decline notice</text></g>
+        <g class="n"><rect x="596" y="88" width="138" height="56" rx="8"/><text class="t-title" x="609" y="112">Reading room</text><text class="t-sub" x="609" y="130">M4 · one page</text></g>
+        <g class="n"><rect x="790" y="88" width="138" height="56" rx="8"/><text class="t-title" x="803" y="112">Static build</text><text class="t-sub" x="803" y="130">M4 · opens from disk</text></g>
+
+        <path class="e" d="M152,116 H206" marker-end="url(#arr)"/>
+        <path class="e" d="M346,116 H374 V48 H400" marker-end="url(#arr)"/>
+        <path class="e" d="M374,116 H400" marker-end="url(#arr)"/>
+        <path class="e" d="M374,116 V202 H400" marker-end="url(#arr)"/>
+        <path class="e" d="M540,48 H568 V104 H594" marker-end="url(#arr)"/>
+        <path class="e" d="M540,128 H594" marker-end="url(#arr)"/>
+        <path class="e" d="M540,202 H568 V144 H594" marker-end="url(#arr)"/>
+        <path class="e" d="M734,116 H788" marker-end="url(#arr)"/>
+
+        <text class="t-tag" x="208" y="172">no retrieval logic</text>
+        <text class="t-tag" x="208" y="188">of its own</text>
+        <text class="t-tag" x="790" y="172">figures parsed from</text>
+        <text class="t-tag" x="790" y="188">committed reports</text>
+
+        <g class="badge"><circle cx="14" cy="88" r="10"/><text x="14" y="88">1</text></g>
+        <g class="badge"><circle cx="208" cy="88" r="10"/><text x="208" y="88">2</text></g>
+        <g class="badge"><circle cx="402" cy="20" r="10"/><text x="402" y="20">3</text></g>
+        <g class="badge"><circle cx="402" cy="100" r="10"/><text x="402" y="100">4</text></g>
+        <g class="badge"><circle cx="402" cy="180" r="10"/><text x="402" y="180">5</text></g>
+        <g class="badge"><circle cx="596" cy="88" r="10"/><text x="596" y="88">6</text></g>
+        <g class="badge"><circle cx="790" cy="88" r="10"/><text x="790" y="88">7</text></g>
+      </svg>
+    </div>
+    <ol class="steps">
+      <li><span class="k">1</span><p><b>Scored code.</b> The API imports the same functions the evaluator scored. There is no second implementation that could drift from the measured one.</p></li>
+      <li><span class="k">2</span><p><b>JSON API.</b> Read-only endpoints: fetch a topic, run retrieval, fetch an answer with its citations. No retrieval logic lives here.</p></li>
+      <li><span class="k">3</span><p><b>Answer pane.</b> The structured answer, every claim carrying the citation that licenses it.</p></li>
+      <li><span class="k">4</span><p><b>Passage pane.</b> The exact retrieved text beside the claim, so a reader verifies rather than trusts.</p></li>
+      <li><span class="k">5</span><p><b>Decline notice.</b> When the gate declines, the page says so in the same place an answer would have been, and shows the passages bare. A refusal must be as visible as an answer.</p></li>
+      <li><span class="k">6</span><p><b>Reading room.</b> One scroll-driven page: the case, the ranked evidence, the answer or the refusal, and the score the method earned on held-out topics.</p></li>
+      <li><span class="k">7</span><p><b>Static build.</b> A copy that opens from disk and serves the API's own frozen answers, as Ligand and Cohort Atlas both ship, so the page works with no server.</p></li>
+    </ol>
+    <div class="basics">
+      <div class="label">In plain terms · why the interface is not allowed to compute anything</div>
+      <p>If the web page calculated its own numbers, it could show something the tested code never produced, and nobody would notice. So the page is only allowed to display figures that come from the API or are parsed out of a committed report. Ligand's one real defect in this whole portfolio was a correct number retyped into prose and left behind when the data moved — prose was the one place nothing checked. This rule exists because of that.</p>
+    </div>
+  </figure>
+</section>
+
+<section id="build">
+  <div class="section-head">
+    <div class="eyebrow">Deliverables</div>
+    <h2>What this step builds</h2>
+    <p class="prose">New entries are marked, and the three commands form a small <a class="term" href="#g-cli">command-line interface</a>. M1 has <strong>no third-party dependencies</strong>: the standard library can fetch over HTTPS, parse XML, hash files and write JSONL, exactly as Cohort Atlas's milestone 1 did.</p>
+  </div>
+  <pre><span class="c"># folio/</span>
+├── README.md                              <span class="new">new</span>
+├── pyproject.toml                         <span class="new">new</span>  <span class="c">no runtime dependencies</span>
+├── docs/
+│   ├── corpus-brief.md                    <span class="new">new</span>  <span class="c">scope: the question family, in and out</span>
+│   ├── pre-registration.md                <span class="new">new</span>  <span class="c">the rules, committed before any model</span>
+│   └── plans/
+│       └── plan-01-corpus-audit.html      <span class="new">new</span>  <span class="c">this page</span>
+├── data/
+│   ├── splits.json                        <span class="new">new</span>  <span class="c">development vs held-out topics, with the seed</span>
+│   └── trec-pm-2019/
+│       ├── raw/
+│       │   ├── topics2019.xml             <span class="new">new</span>  <span class="c">as received, never edited</span>
+│       │   ├── qrels-abstracts.2019.txt   <span class="new">new</span>  <span class="c">as received, never edited</span>
+│       │   └── pubmed/efetch-0001.xml …   <span class="new">new</span>  <span class="c">71 batches of 200 PMIDs</span>
+│       ├── topics.jsonl                   <span class="new">new</span>  <span class="c">40 parsed topics</span>
+│       ├── judgments.jsonl                <span class="new">new</span>  <span class="c">18,316 parsed pairs</span>
+│       ├── abstracts.jsonl                <span class="new">new</span>  <span class="c">14,103 documents, ~22 MB</span>
+│       └── manifest.json                  <span class="new">new</span>  <span class="c">queries, date, counts, sha-256 each</span>
+├── reports/
+│   └── corpus-audit.md                    <span class="new">new</span>  <span class="c">the eight questions, answered</span>
+├── src/folio/
+│   ├── __init__.py                        <span class="new">new</span>
+│   ├── cli.py                             <span class="new">new</span>  <span class="c">snapshot · verify · audit</span>
+│   ├── fetch.py                           <span class="new">new</span>  <span class="c">NIST files + E-utilities, batched</span>
+│   ├── records.py                         <span class="new">new</span>  <span class="c">Topic, Judgment, Document; the vocabularies</span>
+│   ├── manifest.py                        <span class="new">new</span>  <span class="c">write and re-verify checksums</span>
+│   ├── splits.py                          <span class="new">new</span>  <span class="c">the committed split, and the guard</span>
+│   └── audit.py                           <span class="new">new</span>  <span class="c">the eight questions</span>
+└── tests/                                 <span class="new">new</span>  <span class="c">see the tests section</span>
+</pre>
+  <div class="grid2">
+    <div class="card">
+      <h3>Three commands</h3>
+      <ul>
+        <li><code>folio snapshot</code> — fetch everything once, write the manifest. Refuses to overwrite an existing snapshot.</li>
+        <li><code>folio verify</code> — recompute every checksum. A changed byte upstream stops the audit instead of quietly changing a result.</li>
+        <li><code>folio audit</code> — answer the eight questions and write <code>reports/corpus-audit.md</code>.</li>
+      </ul>
+      <p class="note">Run with <code>uv run --python 3.12</code>, since the system python3 here is 3.9.</p>
+    </div>
+    <div class="card">
+      <h3>Tooling, and why each</h3>
+      <ul>
+        <li><b>Standard library only.</b> <code>urllib</code>, <code>xml.etree</code>, <code>hashlib</code>, <code>json</code>. Nothing to install means nothing to break, and M1 needs no more.</li>
+        <li><b><code>unittest</code>, not pytest.</b> Matches Ligand and Cohort Atlas, so the whole portfolio runs its tests the same way.</li>
+        <li><b><a class="term" href="#g-jsonl">JSONL</a>, not a database.</b> One record per line reads with any tool, diffs in git and never needs a schema migration.</li>
+        <li><b>uv</b> for the Python version, already used by all three projects.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="basics">
+    <div class="label">In plain terms · why "no dependencies" is a feature</div>
+    <p>Every package you add is code someone else maintains, a version that can change under you, and an install that can fail on your particular computer. Cohort Atlas hit exactly that wall: a statistics package it wanted could not be built on this Mac at all, and the metrics had to be written by hand and validated against a second library. Milestone 1 here genuinely does not need anything beyond Python itself, so it asks for nothing. The heavier machinery arrives in M2, where it earns its place — and that install is a decision for you, not something I do quietly.</p>
+  </div>
+</section>
+
+<section id="audit">
+  <div class="section-head">
+    <div class="eyebrow">Detail</div>
+    <h2>The eight audit questions</h2>
+    <p class="prose">Each question has an answer M1 must produce, and a consequence if the answer comes back badly. The sampled figures below were measured on 18 November 2026 and are the plan's expectations, not its results; M1 recomputes each one over the whole snapshot and the report states the real number.</p>
+  </div>
+  <div class="ladder">
+    <div class="rung">
+      <div class="num">1</div>
+      <div>
+        <h3>How do the judgments divide?</h3>
+        <p>Counts of not relevant, partially relevant and definitely relevant, overall and per topic. Measured across the file: 12,772 / 2,973 / 2,571.</p>
+      </div>
+      <div class="err">topics: 40
+judgments: 18,316
+  0 not relevant     12,772
+  1 partially         2,973
+  2 definitely        2,571
+per topic: median 440, min 324, max 734</div>
+    </div>
+    <div class="rung">
+      <div class="num">2</div>
+      <div>
+        <h3>Which topics cannot be answered at all?</h3>
+        <p>Topics with no definitely-relevant document. Two of forty. For these, returning nothing is the correct behaviour, and the pre-registration must say how they are scored before anyone sees a result.</p>
+      </div>
+      <div class="err"><b>topic 5</b>  cervical cancer · ERBB2 (S310Y)
+  judged 537 → 0 definitely, 112 partially
+<b>topic 6</b>  NSCLC · EGFR (D770N)
+  judged 734 → 0 definitely, 385 partially</div>
+    </div>
+    <div class="rung">
+      <div class="num">3</div>
+      <div>
+        <h3>How many judged documents have no abstract?</h3>
+        <p>10 of 200 sampled. These were judged by an assessor who could see more than an abstract-only retriever can. They are kept with a flag, never dropped, and the report states how many relevant documents are among them.</p>
+      </div>
+      <div class="err">sampled 200 judged documents
+  no abstract text: 10  (5.0%)
+<b>kept with empty_abstract: true</b>
+  — dropping them would shrink every
+    recall denominator without saying so</div>
+    </div>
+    <div class="rung">
+      <div class="num">4</div>
+      <div>
+        <h3>Are any of them retractions or errata?</h3>
+        <p>PubMed records a publication type. A retraction notice, erratum or editorial comment is not evidence for a clinical claim, however relevant an assessor found it. 0 of 200 sampled mentioned a retraction; the real count over 14,103 goes in the report.</p>
+      </div>
+      <div class="err">publication types counted per document
+flagged: Retraction of Publication,
+         Retracted Publication,
+         Published Erratum, Comment
+sampled: 0 of 200</div>
+    </div>
+    <div class="rung">
+      <div class="num">5</div>
+      <div>
+        <h3>Does the variant string ever appear in the relevant documents?</h3>
+        <p>The question that decides whether the coverage gate can be built on a literal match. If <code>D770N</code> never appears in topic 6's relevant abstracts, a gate requiring it would decline every topic, and the gate must instead be built on normalised forms — which is Variant's normalizer problem arriving in a new project.</p>
+      </div>
+      <div class="err">per topic, over documents judged 1 or 2:
+  exact variant string present   ?
+  gene symbol present            ?
+  neither                        ?
+<b>result changes the M3 gate design</b></div>
+    </div>
+    <div class="rung">
+      <div class="num">6</div>
+      <div>
+        <h3>What is each topic's ceiling?</h3>
+        <p>Relevant documents per topic run from 5 to 422, median 90.5. Twelve topics have fewer than 10 definitely-relevant, so recall at 10 cannot reach 1 for them. Every recall figure is reported beside its own ceiling, as Ligand reports enrichment beside what the base rate allows.</p>
+      </div>
+      <div class="err">relevant (1 or 2) per topic
+  min 5 · median 90.5 · max 422
+definitely-relevant per topic
+  min 0 · median 36.5 · max 279
+topics with &lt;10 definitely: <b>12 of 40</b></div>
+    </div>
+    <div class="rung">
+      <div class="num">7</div>
+      <div>
+        <h3>Which documents are judged under several topics?</h3>
+        <p>1,739 of 14,103 PMIDs appear under more than one topic, and four appear under all forty. Checking that their labels differ between topics confirms that relevance belongs to the pair, not to the paper — and catches any parsing bug that collapsed topics together.</p>
+      </div>
+      <div class="err">PMIDs under &gt;1 topic: 1,739 / 14,103
+under all 40 topics: 4
+  e.g. 26350141 → 39 × not relevant,
+                   1 × partially
+<b>relevance is per pair, not per paper</b></div>
+    </div>
+    <div class="rung">
+      <div class="num">8</div>
+      <div>
+        <h3>Did the corpus arrive intact?</h3>
+        <p>Every judged PMID must be either present in the snapshot or listed with the reason it is missing. A silent gap would inflate precision, because documents that were never retrievable cannot be retrieved wrongly.</p>
+      </div>
+      <div class="err">judged PMIDs:        14,103
+fetched:                  ?
+missing, with reason:     ?
+<b>sum must equal 14,103 or audit fails</b></div>
+    </div>
+  </div>
+  <div class="basics">
+    <div class="label">In plain terms · auditing data before using it</div>
+    <p>An audit is just counting things carefully before you build on them. It feels like a detour, and it is the step that most often saves the project. Cohort Atlas's audit found that a column named after a published clinical index did not match that index for a single one of 1,793 patients — a defect invisible to every later model, because the numbers were internally consistent. Every question above exists because getting it wrong would quietly change a published figure rather than cause a crash.</p>
+  </div>
+</section>
+
+<section id="prereg">
+  <div class="section-head">
+    <div class="eyebrow">Detail</div>
+    <h2>What gets fixed in advance, and why now</h2>
+    <p class="prose">These rules go into <code>docs/pre-registration.md</code>, the project's <a class="term" href="#g-prereg">pre-registration</a>, and are committed in M1, while there is no retrieval code in existence that could be tuned to them. Later deviations are dated inside that file rather than edited away, which is how Cohort Atlas handled the two it had.</p>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Fixed now</th><th>The rule</th><th>Why it cannot wait</th></tr></thead>
+      <tbody>
+        <tr><td><b>The split</b></td><td>20 development topics, 20 held-out, chosen by a seed recorded in <code>data/splits.json</code> and stratified so the four lung-cancer topics are not all on one side.</td><td>A split chosen after seeing scores is not a split. The seed is committed so the choice is checkable.</td></tr>
+        <tr><td><b>The primary metric</b></td><td><a class="term" href="#g-ndcg">nDCG</a> at 10 on the graded labels, on held-out topics only. Secondaries: recall at 100 against each topic's own ceiling, and precision at 10.</td><td>With three metrics and two horizons, whichever is reported last is the one that flattered. Naming the primary first removes the choice.</td></tr>
+        <tr><td><b>Partially relevant</b></td><td>Counts as gain 1 against 2 for definitely relevant. A declared secondary binarises at 2 and ignores partial credit.</td><td>Topic 6 has 385 partially-relevant documents and no definitely-relevant one. Whether partial credit counts decides that topic's entire score, so it is settled before the score exists.</td></tr>
+        <tr><td><b>The two unanswerable topics</b></td><td>Topics 5 and 6 are kept in the benchmark and reported separately, never dropped from the mean. A method that declines them correctly earns credit under the abstention metric.</td><td>Dropping the two hardest topics would raise every headline number. Keeping them is only credible if decided now.</td></tr>
+        <tr><td><b>How a gain is reported</b></td><td>As a difference from the keyword bar with a bootstrap interval over topics. Never two scores side by side.</td><td>Inherited from Cohort Atlas, where it stopped a reader from subtracting two numbers whose uncertainty overlapped.</td></tr>
+        <tr><td><b>The scrambled <a class="term" href="#g-control">control</a></b></td><td>Every topic rerun with its gene and variant swapped for another topic's. Retrieval quality must fall. No pass threshold is declared; the number is stated and read against the real run.</td><td>Declaring a threshold once the value is visible is fitting the control rather than reading it.</td></tr>
+        <tr><td><b>The <a class="term" href="#g-leakage">leakage</a> rule</b></td><td>No code path that produces a ranking may open the judgments file. The evaluator is the only reader, and a test enforces it.</td><td>Cohort Atlas found a leak that made its result <em>worse</em> and therefore tripped no alarm. The guard has to exist before the code it guards.</td></tr>
+        <tr><td><b>The <a class="term" href="#g-gate">gate</a>'s shape</b></td><td>Folio synthesises only when a retrieved passage names both the disease and the variant. The threshold is calibrated on development topics and frozen before any held-out run.</td><td>Shape now, threshold later: audit question 5 decides whether a literal match is even possible, so the number cannot be fixed yet — but the rule it obeys can.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="basics">
+    <div class="label">In plain terms · pre-registration</div>
+    <p>Pre-registration means writing down what counts as success before you can see how you did. Without it, a project drifts: you try six measurements, report the best one, and genuinely believe you were being fair. The protection is not honesty, it is sequence — once the rules are committed to version control with a date, moving the goalposts leaves a visible trace. Cohort Atlas pre-registered a null result and published it, which is the only reason its positive findings are worth anything.</p>
+  </div>
+</section>
+
+<section id="tests">
+  <div class="section-head">
+    <div class="eyebrow">Tests</div>
+    <h2>How we'll know it works</h2>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>The real files pass</h3>
+      <ul>
+        <li>40 topics parse, each with a disease, a gene and a demographic.</li>
+        <li>18,316 judgments parse, and the per-label totals equal 12,772 / 2,973 / 2,571.</li>
+        <li>Every judged PMID is either in <code>abstracts.jsonl</code> or in the manifest's missing list, and the two counts sum to 14,103.</li>
+        <li><code>folio verify</code> exits 0 on a freshly built snapshot, and <code>folio audit</code> reruns byte-identically.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Broken input fails, with the right message</h3>
+      <ul>
+        <li>A judgment whose label is not 0, 1 or 2 raises, naming the file and line.</li>
+        <li>A topic missing its <code>&lt;gene&gt;</code> element raises rather than defaulting to empty.</li>
+        <li>A single changed byte in any raw file fails <code>verify</code>.</li>
+        <li><code>recall@k</code> with k above a topic's judged-document count raises instead of silently reporting a capped figure.</li>
+        <li>Asking for a development metric while a held-out topic is in the set raises.</li>
+        <li>Any attempt to read <code>judgments.jsonl</code> from a ranking code path raises — the leakage guard, written before the retriever exists.</li>
+        <li>A document with an empty abstract is present and flagged; a test asserts the count is non-zero, so a future "clean-up" that drops them fails.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card">
+    <h3>The prose guard</h3>
+    <p class="note">Following Cohort Atlas's <code>test_prose_matches_data.py</code>: a test parses every figure out of this plan, the README and <code>reports/corpus-audit.md</code>, and compares them with a fresh computation from the snapshot. Ligand's one real defect in this portfolio was a correct number retyped into prose and left behind when the data moved. The sampled figures on this page are labelled as sampled, and the test checks that each full-corpus figure in the report matches the data rather than this plan's expectation.</p>
+  </div>
+  <div class="basics">
+    <div class="label">In plain terms · tests that are meant to fail</div>
+    <p>A <a class="term" href="#g-test">test</a> is a small program that runs your code and checks the result. Half of the tests above feed deliberately broken input and pass only if the code complains. That is what proves the checks work at all: a validator that accepts everything would sail through the "real files pass" tests too. The last one in the left column is the subtle kind — it asserts that something <em>imperfect</em> is still there, so that a well-meaning future tidy-up cannot quietly delete evidence.</p>
+  </div>
+</section>
+
+<section id="decisions">
+  <div class="section-head">
+    <div class="eyebrow">Your call</div>
+    <h2>Decisions before I build</h2>
+    <p class="prose">D1 and D2 are settled by measurement and are here for the record. The rest are yours. Anything that installs software, creates an account or sends your personal details is yours to run, not mine.</p>
+  </div>
+  <div class="decisions">
+    <div class="decision settled"><span class="k">D1</span><span class="q">The benchmark · settled by measurement</span><span class="rec">TREC Precision Medicine 2019: 40 topics, 18,316 judgments, 14,103 judged abstracts. Reachable with no account and no key, measured 18 Nov 2026. It beat SciFact (only 300 labelled development claims, test labels hidden behind a leaderboard) and TREC Clinical Trials (a fine benchmark, but 20.5% of its judged trials have been edited since judging, and its version-history endpoint returns 403).</span></div>
+    <div class="decision settled"><span class="k">D2</span><span class="q">Folio before Bedline · settled by measurement</span><span class="rec">Bedline's open demo holds 140 ICU stays against the ~94,000 in the credentialed release. Recorded with its figures in the scope section above.</span></div>
+    <div class="decision"><span class="k">D3</span><span class="q">The split: 20 development, 20 held-out</span><span class="rec">Recommended, with the seed committed in M1. 20 held-out topics is small, and the plan should say so rather than imply precision it cannot have. The alternative — 30 development, 10 held-out — buys tuning room at the cost of a held-out set too small to mean much. I recommend the even split and an honest caveat.</span></div>
+    <div class="decision"><span class="k">D4</span><span class="q">A second held-out year</span><span class="rec">Recommended to defer, and to record the option now. TREC PM also ran in 2017 and 2018, so a second, genuinely independent held-out set exists if M3's fixes need measuring without touching the 2019 topics — which is exactly the trap Variant fell into and had to disclose. Deferring costs nothing; promising it now and skipping it would cost credibility.</span></div>
+    <div class="decision"><span class="k">D5</span><span class="q">Primary metric: nDCG at 10, graded</span><span class="rec">Recommended. It uses the partial-relevance labels the assessors actually wrote, and 10 is the number of results a researcher would really read. Recall at 100 and precision at 10 are declared secondaries. If you would rather lead with recall — "did it find the evidence at all" — say so now; after the first score it is no longer a free choice.</span></div>
+    <div class="decision"><span class="k">D6</span><span class="q">Your email in the PubMed requests</span><span class="rec"><b>Your call, and I will not assume.</b> NCBI asks automated clients to identify themselves with a tool name and a contact email. I recommend sending only a generic tool name and <b>no email address</b>, which is what the service accepts in practice at this request volume — about 71 requests, one time. Say the word if you would rather it carried your address, and I will add it; I will not put your email into an outside service's logs without you asking me to.</span></div>
+    <div class="decision"><span class="k">D7</span><span class="q">Documents with no abstract</span><span class="rec">Recommended: keep every one, flag it, and report how many relevant documents are among them. They are a real limit on an abstract-only retriever and the honest move is to measure the limit, not to delete the evidence of it.</span></div>
+    <div class="decision"><span class="k">D8</span><span class="q">Full text, and tables</span><span class="rec">Recommended out of scope for M1 and M2. Only 15% of the judged documents are in the open-access subset, so a full-text route would cover a shifting sixth of the corpus and make every comparison ambiguous. The roadmap's ambition to preserve table context is real but belongs to a later milestone, on a corpus chosen for it.</span></div>
+    <div class="decision"><span class="k">D9</span><span class="q">The accent colour</span><span class="rec">The roadmap gives Folio terracotta <code>#995d3c</code>. That sits close to the amber <code>--warn</code> token this template uses for decisions and for the "awaiting approval" pill, so this page uses a darker, redder <code>#8c4a2f</code> and shifts warn to <code>#8a6508</code>. Cohort Atlas made the same kind of swap when its roadmap violet collided with the purple beginner boxes. Say if you would rather keep the roadmap value exactly.</span></div>
+    <div class="decision"><span class="k">D10</span><span class="q">Dependencies</span><span class="rec">M1 needs none, and I recommend keeping it that way. M2 is where embeddings arrive, and that install is yours to run when we get there. One thing to know in advance: <code>torch</code> does resolve from prebuilt wheels on this Mac — I checked — so M2 will not hit the wall that stopped <code>scikit-survival</code> in Cohort Atlas.</span></div>
+    <div class="decision"><span class="k">D11</span><span class="q">The first commit</span><span class="rec">Recommended: this plan alone, committed now, with the status pill reading "Awaiting your approval". Code follows only after you approve. No GitHub remote and no push — all four projects are still local, deliberately.</span></div>
+    <div class="decision"><span class="k">D12</span><span class="q">Start Bedline's credentialing now?</span><span class="rec">Your call, and nothing here waits on it. If you want Bedline as project five on the full release rather than on 140 stays, the PhysioNet account, the CITI "Data or Specimens Only Research" course and the signed data use agreement are yours to complete, and the review takes days to weeks. Starting the clock now costs this project nothing.</span></div>
+  </div>
+</section>
+
+<section id="boundaries">
+  <div class="section-head">
+    <div class="eyebrow">Boundaries</div>
+    <h2>Not in this plan</h2>
+  </div>
+  <div class="card">
+    <ul>
+      <li><b>No retrieval of any kind.</b> No index, no BM25, no embeddings, no query. M1 ends with a frozen corpus, a report and a pre-registration file.</li>
+      <li><b>Nothing is trained or fitted.</b> There is no model in M1, and no score for anything.</li>
+      <li><b>No language model, and no spending.</b> No API key, no account, no ledger. M1's only network use is fetching public files once.</li>
+      <li><b>No full text and no tables</b> — decision D8. Abstracts and titles only.</li>
+      <li><b>No gate threshold.</b> The gate's rule is written down; its number cannot be set until audit question 5 is answered.</li>
+      <li><b>No API, no frontend, no reading room.</b> Those are M4 and appear in the flows above only so this step's record format fits them.</li>
+      <li><b>No changes to the three finished projects.</b> Variant, Ligand and Cohort Atlas are closed and are not touched.</li>
+      <li><b>No GitHub remote and no push</b>, for Folio or for the other three.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="section-head">
+    <div class="eyebrow">Reference</div>
+    <h2>Glossary</h2>
+  </div>
+  <dl class="glossary">
+    <div id="g-abstract"><dt>Abstract</dt><dd>The short summary at the top of a scientific paper, usually 150 to 300 words. Free to read even when the full paper is not.</dd></div>
+    <div id="g-bm25"><dt>BM25</dt><dd>A keyword ranking formula from the 1990s, still the standard baseline in search. It rewards rare query words and discounts very long documents. No training and no neural network.</dd></div>
+    <div id="g-checksum"><dt>Checksum (sha-256)</dt><dd>A short fingerprint computed from a file's bytes. Change one character and the fingerprint changes completely, so it detects any alteration.</dd></div>
+    <div id="g-cli"><dt>CLI</dt><dd>Command-line interface: a program you run by typing a command, such as <code>folio audit</code>.</dd></div>
+    <div id="g-control"><dt>Control (negative control)</dt><dd>A deliberately broken version of an experiment that should fail. If it succeeds, the measurement was reading something other than what you thought.</dd></div>
+    <div id="g-embedding"><dt>Embedding</dt><dd>A list of numbers representing a piece of text, arranged so that texts with similar meanings end up close together. Lets a search match meaning rather than exact words.</dd></div>
+    <div id="g-eutils"><dt>E-utilities</dt><dd>NCBI's public programming interface to PubMed and related databases. Needs no account or key for modest use.</dd></div>
+    <div id="g-gate"><dt>Gate (coverage gate)</dt><dd>A check placed before an answer is produced, which can refuse outright. Ligand uses one to decline compounds outside its measured chemistry; Folio's declines cases its corpus does not cover.</dd></div>
+    <div id="g-ir"><dt>Information retrieval</dt><dd>The field concerned with finding the documents in a large collection that are relevant to a query, and with measuring how well that was done.</dd></div>
+    <div id="g-jsonl"><dt>JSONL</dt><dd>A text file with one JSON record per line. Readable by any tool, appendable, and it diffs cleanly in version control.</dd></div>
+    <div id="g-leakage"><dt>Leakage</dt><dd>When information that should be hidden reaches the model, making results look better than they are. Here, the judgments reaching any code that produces a ranking.</dd></div>
+    <div id="g-llm"><dt>LLM</dt><dd>Large language model: a neural network trained on large amounts of text to predict and generate text.</dd></div>
+    <div id="g-ndcg"><dt>nDCG</dt><dd>Normalised discounted cumulative gain. Scores a ranked list by how much relevant material sits near the top, discounting lower positions, then divides by the best score the judgments allow. 1.0 is a perfect ranking.</dd></div>
+    <div id="g-pmid"><dt>PMID</dt><dd>PubMed identifier: the number identifying one article record, for example 26350141.</dd></div>
+    <div id="g-prereg"><dt>Pre-registration</dt><dd>Writing down the rules of an analysis, and what will count as success, before running it — so the rules cannot be adjusted once results are visible.</dd></div>
+    <div id="g-qrels"><dt>Relevance judgments (qrels)</dt><dd>A file of human verdicts on topic–document pairs. Here: 0 not relevant, 1 partially relevant, 2 definitely relevant, written by NIST assessors.</dd></div>
+    <div id="g-recall"><dt>Recall</dt><dd>The share of all the relevant documents that a search actually found. Distinct from precision, which is the share of returned documents that were relevant.</dd></div>
+    <div id="g-rerank"><dt>Reranker</dt><dd>A slower, more careful model applied only to the top few results of a fast search, reordering them. Affordable because it sees a handful of documents rather than thousands.</dd></div>
+    <div id="g-snapshot"><dt>Snapshot</dt><dd>A frozen, dated copy of a data source, so results do not change when the source does.</dd></div>
+    <div id="g-structured"><dt>Structured data</dt><dd>Data in fixed fields with known types — a table, or a record with named columns. A program can read it without interpreting prose.</dd></div>
+    <div id="g-test"><dt>Test (unittest)</dt><dd>A small program that runs code and checks its result. <code>unittest</code> ships with Python and finds them all with one command.</dd></div>
+    <div id="g-topic"><dt>Topic</dt><dd>In retrieval benchmarks, one information need expressed as a query. Here each topic is a disease, a gene variant and a demographic.</dd></div>
+    <div id="g-unstructured"><dt>Unstructured data</dt><dd>Free text written for humans, with no fixed fields. A program must interpret the prose to get anything out of it.</dd></div>
+  </dl>
+</section>
+
+<footer>Folio · Plan 01 · revision 1 · 18 Nov 2026 · source files: <code>docs/corpus-brief.md</code>, <code>docs/pre-registration.md</code>, <code>reports/corpus-audit.md</code>. Figures marked as sampled were measured on a 200-document sample; milestone 1 recomputes every one over the full snapshot. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
+
+</main>
+</div>
+
+<script>
+// Highlight the contents entry for the section currently in view.
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var targets = Object.keys(byId).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  if (!('IntersectionObserver' in window) || !targets.length) return;
+  var visible = {};
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+    var current = targets.filter(function (t) { return visible[t.id]; }).pop();
+    if (!current) return;
+    links.forEach(function (a) { a.classList.remove('active'); });
+    byId[current.id].classList.add('active');
+  }, { rootMargin: '0px 0px -65% 0px' });
+  targets.forEach(function (t) { io.observe(t); });
+})();
+</script>
+</body>
+</html>
