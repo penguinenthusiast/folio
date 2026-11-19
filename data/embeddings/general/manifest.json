@@ -1,0 +1,8 @@
+{
+  "corpus_fingerprint": "1e278a13d45404eb07575876362153bcf9c660f460a92688189ba50e66ba665e",
+  "count": 14097,
+  "dimension": 384,
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "normalised": true,
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+}

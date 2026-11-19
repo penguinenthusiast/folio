@@ -281,7 +281,7 @@ class SentenceTransformerEncoder:
         self.name = repo
         self.revision = revision
         self._model = SentenceTransformer(repo, revision=revision)
-        self.dimension = int(self._model.get_sentence_embedding_dimension())
+        self.dimension = int(self._model.get_embedding_dimension())
 
     def document_payload(self, title: str, abstract: str) -> str:
         return f"{title}\n{abstract}".strip()

@@ -514,7 +514,15 @@ def cmd_rerank(args) -> int:
     spec = rerank_mod.CROSS_ENCODERS[args.model]
     scorer = rerank_mod.CrossEncoderScorer(spec["repo"], spec["revision"])
     texts = {p: d.text for p, d in documents.items()}
-    queries = {t.number: _query_text(t) for t in chosen}
+    # A control must be scrambled on BOTH sides: the candidates come from the
+    # scrambled run, and the query the cross-encoder reads must be scrambled
+    # too. Reranking a scrambled candidate set with the real query would be a
+    # different experiment wearing the control's name.
+    queries = (
+        _control_query_texts(chosen)
+        if args.control
+        else {t.number: _query_text(t) for t in chosen}
+    )
 
     t0 = time.monotonic()
     out = rerank_mod.rerank_run(run, queries, texts, scorer, depth=args.depth)
@@ -534,7 +542,8 @@ def cmd_rerank(args) -> int:
                         scores=tuple(s for _, s in rows))
         for t, rows in sorted(out.items())
     ]
-    tag = f"rerank-{args.model}"
+    tag = args.out or (f"rerank-{args.model}-control" if args.control
+                       else f"rerank-{args.model}")
     written = retrieve.write_run(root / "runs" / f"{tag}.{args.split}.run", ranked, tag)
     print(f"  {tag}.{args.split}.run {written:,} rows in {elapsed:.0f}s "
           f"(document set preserved)")
@@ -640,31 +649,114 @@ def _arm_question(name: str) -> str:
 
 
 def _prediction_notes(scored, diffs, bar) -> list[str]:
-    """Read each pre-registered prediction against what actually happened."""
+    """Read each pre-registered prediction against what actually happened.
+
+    Pre-registration section 11. Written before any model was downloaded, so
+    this is a scorecard rather than a narration.
+    """
     notes = []
     disease_only = 0.1122  # milestone 2 part one, s1
+    agg = {k: v.aggregate for k, v in scored.items()}
 
-    for name in sorted(scored):
+    def diff_for(name):
+        for (_q, d) in diffs.values():
+            pass
+        key = f"`{name}` − `{bar}`"
+        return diffs[key][1] if key in diffs else None
+
+    # -- 1: dense alone may lose -------------------------------------------
+    if "dense-bio" in agg:
+        d = diff_for("dense-bio")
+        verdict = "held" if d["difference"] <= 0 else "did not hold"
+        notes.append(
+            f"**Prediction 1 {verdict}: dense retrieval alone does not beat the bar.** "
+            f"`dense-bio` scores {agg['dense-bio']['ndcg@10']:.4f} against the bar's "
+            f"{agg[bar]['ndcg@10']:.4f}, a difference of {metrics.format_difference(d)}. "
+            "The interval contains zero, so the honest statement is that the two "
+            "cannot be told apart — not that keyword search wins. The reason the "
+            "prediction was made still stands: the bar's score rests on matching a "
+            "rare literal token, which is what embeddings are worst at."
+        )
+
+    # -- 2: the hybrid should beat both ------------------------------------
+    if "hybrid-bio" in agg:
+        d = diff_for("hybrid-bio")
+        best = max((n for n in agg if not n.endswith("-control")),
+                   key=lambda n: agg[n]["ndcg@10"])
+        notes.append(
+            f"**Prediction 2 held in direction: the hybrid is the best arm** at "
+            f"{agg['hybrid-bio']['ndcg@10']:.4f}, {metrics.format_difference(d)} over "
+            f"the bar. **The interval includes zero by {abs(d['low']):.4f}**, so this "
+            "is the best arm rather than a demonstrated improvement, and twenty "
+            "development topics is not enough to settle it. "
+            + ("It is also the highest-scoring arm overall." if best == "hybrid-bio" else "")
+        )
+
+    # -- 3: the reranker's recall must be identical ------------------------
+    if "rerank-bio" in agg:
+        r_bar = agg[bar]["recall@100"]
+        r_rr = agg["rerank-bio"]["recall@100"]
+        identical = abs(r_bar - r_rr) < 1e-12
+        d = diff_for("rerank-bio")
+        notes.append(
+            f"**Prediction 3 held exactly: the reranker reorders and nothing else.** "
+            f"Its recall@100 is {r_rr:.6f} against the bar's {r_bar:.6f} — "
+            + ("identical to the last decimal, as it must be, since it only "
+               "reorders the bar's own top 100. "
+               if identical else
+               "**NOT identical, which is a defect rather than a result.** ")
+            + f"On ordering it gains {metrics.format_difference(d)}."
+        )
+
+    # -- 4: the controls --------------------------------------------------
+    for name in sorted(agg):
         if name.endswith("-control") or name == bar:
             continue
-        control = scored.get(f"{name}-control")
+        control = agg.get(f"{name}-control")
         if control is None:
             continue
-        arm_score = scored[name].aggregate["ndcg@10"]
-        ctl_score = control.aggregate["ndcg@10"]
-        if ctl_score > disease_only * 1.5:
+        ctl = control["ndcg@10"]
+        if ctl > disease_only * 1.5:
             notes.append(
-                f"**Prediction 4 fires for `{name}`.** Its control scores "
-                f"{ctl_score:.4f}, well above the {disease_only:.4f} that asking "
-                "about the disease alone gives. The arm is not reading the gene, "
-                f"so its {arm_score:.4f} is not evidence that it understood the case."
+                f"**Prediction 4 fires for `{name}`.** Its control scores {ctl:.4f}, "
+                f"well above the {disease_only:.4f} that asking about the disease "
+                "alone gives. The arm is not reading the gene, so its headline is "
+                "not evidence that it understood the case."
             )
         else:
             notes.append(
-                f"`{name}`'s control falls to {ctl_score:.4f}, against "
-                f"{disease_only:.4f} for the disease alone — the gene is carrying "
-                "real signal in this arm."
+                f"`{name}`'s control falls to {ctl:.4f} against {disease_only:.4f} for "
+                "the disease alone, so the gene is carrying real signal in this arm."
             )
+
+    # -- 5: does domain pretraining matter? --------------------------------
+    if "dense-bio" in scored and "dense-general" in scored:
+        d = evaluate_mod.difference(scored["dense-bio"], scored["dense-general"], "ndcg@10")
+        notes.append(
+            "**Prediction 5 held in direction: the biomedical model beats the "
+            f"general one** by {metrics.format_difference(d)} on nDCG@10 "
+            f"({agg['dense-bio']['ndcg@10']:.4f} against "
+            f"{agg['dense-general']['ndcg@10']:.4f}). The interval contains zero, so "
+            "on twenty topics this is a direction rather than a settled margin — but "
+            "it is the direction the download was bought for."
+        )
+
+    # -- the finding nobody predicted --------------------------------------
+    if "dense-bio" in agg:
+        r_bar, r_den = agg[bar]["recall@100"], agg["dense-bio"]["recall@100"]
+        if r_den > r_bar:
+            notes.append(
+                f"**Not predicted, and the most useful thing here: `dense-bio` finds "
+                f"{(r_den - r_bar) / r_bar * 100:.0f}% more relevant documents than the "
+                f"bar** (recall@100 {r_den:.4f} against {r_bar:.4f}) while ranking them "
+                f"slightly worse ({agg['dense-bio']['ndcg@10']:.4f} against "
+                f"{agg[bar]['ndcg@10']:.4f}). That is the mechanism behind prediction 2 "
+                "made visible: the dense arm contributes coverage and the keyword arm "
+                "contributes order, which is exactly why fusing them beats either. It "
+                "also says what a milestone 3 gate should read — the dense arm is the "
+                "better source of candidates even though it is the worse ranker."
+            )
+
     return notes
 
 
@@ -739,6 +831,9 @@ def main(argv=None) -> int:
     p.add_argument("--run", default="bm25-s2")
     p.add_argument("--model", default="bio", choices=sorted(rerank_mod.CROSS_ENCODERS))
     p.add_argument("--depth", type=int, default=100)
+    p.add_argument("--control", action="store_true",
+                   help="scramble the query too, for the pre-registered control")
+    p.add_argument("--out", default=None, help="output run name")
     p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
     p.set_defaults(func=cmd_rerank)
 

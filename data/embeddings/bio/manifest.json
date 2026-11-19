@@ -1,0 +1,8 @@
+{
+  "corpus_fingerprint": "c32858314af6a3ff32cdeb5ff42df5aea2dc693fd5cd530d54579b1173aaf0d5",
+  "count": 14097,
+  "dimension": 768,
+  "model": "ncbi/MedCPT-Query-Encoder+ncbi/MedCPT-Article-Encoder",
+  "normalised": true,
+  "revision": "d83a36cc6b8e3a5c5e9d9d6ba156808c1643dcbc+d05a736da4bb84ee4057b7f7999485be6ed85465"
+}

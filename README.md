@@ -220,6 +220,55 @@ was scoped around cannot be looked at yet. That is the split doing its job: the
 most interesting topic is exactly the one it would be most tempting to tune
 against.
 
+## What milestone 2 found: the learned arms
+
+Four arms against the keyword bar, on development topics, with every model
+pretrained and pinned by revision SHA. [The report](reports/learned-retrieval.md)
+scores each against the five predictions committed *before any model was
+downloaded*.
+
+| Arm | nDCG@10 | P@10 | Recall@100 | judged@10 | its control |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BM25 + gene · **the bar** | 0.4318 | 0.4950 | 0.3744 | 99.0% | 0.1076 |
+| Dense, biomedical (MedCPT) | 0.4225 | 0.5100 | **0.4554** | 90.5% | 0.1223 |
+| Dense, general (MiniLM) | 0.3811 | 0.4600 | 0.3617 | 90.0% | 0.0978 |
+| **Hybrid** (bar + dense, RRF) | **0.4996** | **0.5950** | 0.4419 | 99.5% | 0.1467 |
+| Reranked bar (MedCPT cross-encoder) | 0.4939 | 0.5750 | 0.3744 | 95.5% | 0.1198 |
+
+**No arm's gain over the bar excludes zero, and the report says so rather than
+crowning one.** The hybrid is the best arm at +0.0677 (95% CI −0.0040, +0.1480) —
+the interval misses zero by 0.0040. Reranking gains +0.0621 (95% CI −0.0158,
++0.1403). Twenty development topics is not enough to settle a margin this size,
+and pretending otherwise would be the easiest mistake in the project.
+
+**Dense retrieval alone does not beat keyword search here, as predicted.**
+MedCPT scores −0.0093 (95% CI −0.1114, +0.0889) against the bar. The prediction's
+reasoning stands: the bar's performance rests on matching one rare literal token,
+and that is what embeddings are worst at — `EGFR`, `KRAS` and `BRAF` all *mean*
+"a cancer gene" while being different answers.
+
+**The finding nobody predicted, and the most useful one.** The biomedical dense
+arm **finds 22% more relevant documents than the bar** — recall@100 0.4554 against
+0.3744 — while ranking them slightly worse. That is the mechanism behind the
+hybrid's win made visible: *dense contributes coverage, keyword contributes
+order*. It also tells milestone 3 where to get its candidates, which is not where
+to get its ranking.
+
+**Prediction 3 held to the last decimal.** The reranker's recall@100 is 0.374421
+against the bar's 0.374421 — identical, as it must be, since it only reorders the
+bar's own top 100. A test asserts the equality on the committed runs, and a second
+asserts the ordering actually changed, because a reranker that did nothing would
+also pass the first.
+
+**Every control collapsed.** Each arm's scrambled-gene control lands between
+0.0978 and 0.1467, against 0.1122 for asking about the disease alone. No arm is
+ignoring the gene and scoring on the disease, which prediction 4 said to check
+before believing any headline.
+
+**Domain pretraining helped, in direction.** MedCPT beats MiniLM by +0.0414
+(95% CI −0.0583, +0.1450) — again an interval containing zero, but the direction
+the 876 MB download was bought for.
+
 ## What is fixed in advance
 
 [`docs/pre-registration.md`](docs/pre-registration.md) was committed in this
@@ -243,7 +292,8 @@ development request.
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
-213 tests, no dependencies, no network. The ones worth reading are the tests that
+228 tests. The project's own code still has no runtime dependency beyond
+torch and sentence-transformers, which arrived only for milestone 2 part two. The ones worth reading are the tests that
 must **fail**: a judgment labelled outside `{0, 1, 2}` raises and names the file and
 line; a topic missing its `<gene>` raises rather than defaulting to empty; a single
 changed byte — including one *inside* a gzipped raw response — fails the manifest; a
@@ -282,7 +332,7 @@ quietly delete the evidence of a limit.
 | `data/trec-pm-2019/` | `topics.jsonl`, `judgments.jsonl`, `abstracts.jsonl`, `missing.json`, `manifest.json` |
 | `data/splits.json` | 20 development topics, 20 held-out, with the seed |
 | `reports/corpus-audit.md` | The audit. Every figure in this README comes from it |
-| `tests/` | 213 tests, including the leakage guard written before the code it guards |
+| `tests/` | 228 tests, including the leakage guard written before the code it guards |
 
 ## What this does not show
 
@@ -302,12 +352,9 @@ quietly delete the evidence of a limit.
 ## Roadmap
 
 1. **Freeze the corpus.** Done: snapshot, audit, pre-registration, split. No model.
-2. **Benchmark retrieval.** Part one done: the evaluator, four query strategies,
-   the BM25 bar, a floor and the control. Part two is built and tested but not
-   yet run — the encoder and the pairwise scorer are injected, so fusion,
-   caching, dense ranking and the rerank invariant are all covered offline
-   against fakes. The arms that need a model wait on one install
-   (`uv add torch sentence-transformers`), which is the project owner's to run.
+2. **Benchmark retrieval.** Done. Part one built the evaluator and the BM25 bar;
+   part two added dense retrieval, hybrid fusion and cross-encoder reranking.
+   The hybrid is the best arm, by a margin whose interval still contains zero.
 3. **Add cited synthesis.** Structured evidence behind the coverage gate, every
    claim checked against a retrieved passage.
 4. **Deliver and inspect.** Held-out topics, a failure review, and the reading room.

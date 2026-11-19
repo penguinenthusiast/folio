@@ -4,3 +4,9 @@ __pycache__/
 .DS_Store
 .ruff_cache/
 .pytest_cache/
+
+# Decision D30: vectors are cached, not committed. They are reproducible from
+# the frozen corpus and a pinned model revision, both of which ARE committed.
+# The manifest is committed so a stale cache is detectable.
+data/embeddings/*/vectors.f32
+data/embeddings/*/pmids.txt

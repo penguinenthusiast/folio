@@ -263,7 +263,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill approved toc-status">Approved · building</span>
+  <span class="pill approved toc-status">M2 part two built</span>
 </nav>
 
 <main class="page">
@@ -273,8 +273,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>The learned arms, against a bar that already works</h1>
   <p class="lede">Milestone 2 part one found that a keyword query naming the gene reaches <strong>nDCG@10 of 0.4318</strong>, and that almost all of it comes from one rare literal token. This plan adds the methods that are supposed to do better: a biomedical <a class="term" href="#g-biencoder">bi-encoder</a>, a general-domain one for contrast, a <a class="term" href="#g-hybrid">hybrid</a> of keyword and dense, and a <a class="term" href="#g-crossencoder">cross-encoder</a> reranker. Each is reported as a difference from the bar with an interval. <strong>I expect at least one of them to lose, and the plan says in advance which and why.</strong></p>
   <div class="meta">
-    <span class="pill approved">Approved · building</span>
-    <span>Revision 2 · 18 Nov 2026</span>
+    <span class="pill approved">M2 part two built</span>
+    <span>Revision 3 · 18 Nov 2026</span>
     <span>Approved 18 Nov 2026 · D23–D32 settled as recommended</span>
     <span>Covers milestone 2, part two of two · Benchmark retrieval</span>
   </div>
@@ -327,6 +327,17 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <tr><td class="tag">scrambled gene · control</td><td class="num">0.1076</td><td class="num">0.1200</td><td class="num">0.1733</td><td class="num">44.0%</td></tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="card">
+    <h3>Revision 3 · what the plan expected, and what the build measured</h3>
+    <p class="note">All five predictions are scored in <a href="../../reports/learned-retrieval.md">the report</a>. Four held in direction and one invariant held exactly. Three things the plan got wrong or did not anticipate, corrected here rather than quietly updated:</p>
+    <ul>
+      <li><b>Loading MedCPT the obvious way would have been silently wrong.</b> The plan assumed <code>sentence-transformers</code> could load it. MedCPT publishes <b>no</b> sentence-transformers configuration, so that library attaches <b>mean pooling</b> by default where the model card specifies the <b>[CLS]</b> last hidden state. The adapter was rewritten to follow the card: CLS pooling, separate query and article checkpoints with separate revisions, a <code>[title, abstract]</code> pair rather than a concatenation, and max_length 64 against 512. Caught by reading the card, not by a test — no test would have objected.</li>
+      <li><b>No arm's gain over the bar excludes zero.</b> The plan expected the hybrid to win; it is the best arm at <b>+0.0677 (95% CI −0.0040, +0.1480)</b>, missing zero by 0.0040. The report declines to present that as a demonstrated improvement.</li>
+      <li><b>The most useful finding was not predicted at all.</b> The biomedical dense arm <b>finds 22% more relevant documents than the bar</b> (recall@100 0.4554 against 0.3744) while ranking them slightly worse. Dense contributes coverage, keyword contributes order — which is the hybrid's mechanism made visible, and tells milestone 3 where to get candidates.</li>
+    </ul>
+    <p class="note">Measured costs, against this plan's estimates: encoding 14,097 documents took <b>230 s</b> with MedCPT (768-dim) and <b>22 s</b> with MiniLM (384-dim) on the GPU; reranking 2,000 pairs took <b>24 s</b>. The caches are 41 MB and 21 MB, close to the ~43 MB the plan guessed.</p>
   </div>
 
   <div class="card">
@@ -894,7 +905,7 @@ simpler one should be preferred</div>
   </dl>
 </section>
 
-<footer>Folio · Plan 03 · revision 2 · approved 18 Nov 2026 · covers milestone 2, part two of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/retrieval-baseline.md</code>, <code>data/splits.json</code>. Every figure quoted from part one is parsed back out of the committed baseline report by a test. Install sizes measured on 18 Nov 2026. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
+<footer>Folio · Plan 03 · revision 3 · approved and built 18 Nov 2026 · covers milestone 2, part two of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/retrieval-baseline.md</code>, <code>data/splits.json</code>. Every figure quoted from part one is parsed back out of the committed baseline report by a test. Install sizes measured on 18 Nov 2026. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
 
 </main>
 </div>
