@@ -18,7 +18,8 @@ from pathlib import Path
 
 from . import SNAPSHOT, embed as embed_mod, evaluate as evaluate_mod, fetch, fuse as fuse_mod
 from . import manifest as manifest_mod
-from . import classify as classify_mod, gate as gate_mod, metrics, parse
+from . import assemble as assemble_mod, classify as classify_mod, client as client_mod
+from . import gate as gate_mod, metrics, parse, synth as synth_mod, template as template_mod
 from . import query as query_mod, records, rerank as rerank_mod, variants as variants_mod
 from . import retrieve, splits
 from .audit import Audit, write_report
@@ -856,6 +857,204 @@ def cmd_gate(args) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Milestone 3, part two: writing the answer
+# ---------------------------------------------------------------------------
+
+
+def _gate_context(args):
+    """Everything both writers need: classification, verdicts, variants."""
+    root = _root(args)
+    data, documents, topics = _load_corpus(args)
+    split = splits.load(root / "data" / "splits.json")
+    chosen, _ = _dev_topics(args, topics)
+    by_number = {t.number: t for t in chosen}
+
+    run = retrieve.read_run(root / "runs" / f"{args.run}.{args.split}.run")
+    evaluate_mod.check_split(run, split, args.split)
+    fields = {t.number: t.gene for t in chosen}
+    variants, unparsed = variants_mod.parse_all(fields)
+    texts = {p: d.text for p, d in documents.items()}
+    threshold = gate_mod.read_thresholds(root / "data" / gate_mod.THRESHOLDS_FILE)
+
+    per_topic, verdicts = {}, {}
+    for t in sorted(run):
+        vs = classify_mod.classify_ranking(
+            [pmid for pmid, _ in run[t]], texts, variants[t], depth=args.depth
+        )
+        per_topic[t] = vs
+        verdicts[t] = gate_mod.decide(t, variants[t], vs, threshold=threshold)
+    return root, data, documents, by_number, variants, per_topic, verdicts
+
+
+def cmd_answer(args) -> int:
+    root, data, documents, topics, variants, per_topic, verdicts = _gate_context(args)
+
+    if args.arm == "template":
+        answers, failures = [], []
+        for t in sorted(per_topic):
+            a = template_mod.write(t, variants[t], per_topic[t], verdicts[t])
+            # strict: the template should be structurally incapable of violating.
+            assemble_mod.assemble(a, per_topic[t], verdicts[t], strict=True)
+            answers.append(a)
+        _write_answers(root, args, answers, failures)
+        print(f"  template: {len(answers)} topics, "
+              f"{sum(len(a.claims) for a in answers)} claims, 0 violations, $0.00")
+        return 0
+
+    ledger = client_mod.Ledger(root / "runs" / "ledger.json")
+    client = client_mod.Client(root / "runs" / "cache", ledger)
+    if not client.has_key:
+        print(
+            "no OPENROUTER_API_KEY — decision D44 leaves the key to you.\n"
+            "  put it in folio/.env (gitignored), then rerun.\n"
+            "  the template arm needs no key: folio answer --arm template",
+            file=sys.stderr,
+        )
+        return 1
+
+    answers, failures = [], []
+    for attempt in range(1, args.runs + 1):
+        for t in sorted(per_topic):
+            topic = topics[t]
+            a, why = synth_mod.write(
+                t, variants[t], topic.disease, topic.demographic,
+                per_topic[t], documents, verdicts[t], client,
+            )
+            if a is None:
+                failures.append({"topic": t, "attempt": attempt, "reason": why})
+                continue
+            _, violations = assemble_mod.assemble(
+                a, per_topic[t], verdicts[t], strict=False
+            )
+            if violations:
+                failures.append({
+                    "topic": t, "attempt": attempt,
+                    "reason": "; ".join(f"{v.check}" for v in violations),
+                    "violations": [v.__dict__ for v in violations],
+                })
+            answers.append(a)
+    _write_answers(root, args, answers, failures)
+    print(f"  model: {len(answers)} answers over {args.runs} run(s), "
+          f"{len(failures)} failed, spent ${ledger.spent_usd:.4f}")
+    return 0
+
+
+def _write_answers(root, args, answers, failures):
+    out = root / "runs" / "answers"
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{args.arm}.{args.split}.jsonl"
+    path.write_text(
+        "".join(json.dumps(a.to_json(), sort_keys=True) + "\n" for a in answers),
+        encoding="utf-8",
+    )
+    (out / f"{args.arm}.{args.split}.failures.json").write_text(
+        json.dumps(failures, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+
+def cmd_compare(args) -> int:
+    from .claims import Answer
+
+    root, data, documents, topics, variants, per_topic, verdicts = _gate_context(args)
+    relevance = evaluate_mod.relevance_by_topic(data / "judgments.jsonl")
+
+    arms = {}
+    for arm in ("template", "model"):
+        path = root / "runs" / "answers" / f"{arm}.{args.split}.jsonl"
+        if not path.exists():
+            continue
+        answers = [Answer.from_json(json.loads(l))
+                   for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+        fails = json.loads(
+            (root / "runs" / "answers" / f"{arm}.{args.split}.failures.json")
+            .read_text(encoding="utf-8")
+        )
+        arms[arm] = _score_arm(answers, fails, per_topic, verdicts, relevance)
+
+    if not arms:
+        print("no answers to compare; run `folio answer` first", file=sys.stderr)
+        return 1
+
+    out = _write_comparison(root, arms, verdicts)
+    print(f"wrote {out}")
+    for arm, m in arms.items():
+        print(f"  {arm:9s} claims {m['claims']:>4}  violations {m['violations']:>3}  "
+              f"gate fidelity {m['gate_fidelity']:>6}  cited-relevant "
+              f"{m['citation_relevance']*100:5.1f}%  ${m['cost_usd']:.4f}")
+    return 0
+
+
+def _score_arm(answers, failures, per_topic, verdicts, relevance):
+    claims = sum(len(a.claims) for a in answers)
+    cited, cited_relevant = 0, 0
+    variant_on_declined = 0
+    for a in answers:
+        gv = verdicts.get(a.topic)
+        for c in a.claims:
+            for pmid in c.cites:
+                cited += 1
+                if relevance.get(a.topic, {}).get(pmid, 0) > 0:
+                    cited_relevant += 1
+            if c.level == "variant" and gv is not None and gv.declined:
+                variant_on_declined += 1
+    return {
+        "answers": len(answers),
+        "claims": claims,
+        "violations": len(failures),
+        "gate_fidelity": "perfect" if variant_on_declined == 0 else f"{variant_on_declined} breaches",
+        "variant_claims_on_declined": variant_on_declined,
+        "citation_relevance": (cited_relevant / cited) if cited else 0.0,
+        "cited": cited,
+        "cost_usd": sum(a.cost_usd for a in answers),
+        "latency_ms_median": (
+            sorted(a.latency_ms for a in answers)[len(answers) // 2] if answers else 0
+        ),
+    }
+
+
+def _write_comparison(root, arms, verdicts):
+    L = ["# Folio — template against model", "",
+         "Milestone 3, part two. **Development topics only.**", "",
+         "The losing condition was fixed in the pre-registration before either arm",
+         "existed: if the model matches the template on every checkable measure,",
+         "**the template ships**. Fluency is not on the scorecard.", "",
+         "| Measure | " + " | ".join(arms) + " |",
+         "| --- | " + " | ".join("---:" for _ in arms) + " |"]
+    rows = [
+        ("Answers produced", "answers", "{:,}"),
+        ("Claims produced", "claims", "{:,}"),
+        ("Assembler violations", "violations", "{:,}"),
+        ("Gate fidelity", "gate_fidelity", "{}"),
+        ("Citations made", "cited", "{:,}"),
+        ("Cited passages judged relevant", "citation_relevance", "{:.1%}"),
+        ("Median latency (ms)", "latency_ms_median", "{:,}"),
+        ("Cost", "cost_usd", "${:.4f}"),
+    ]
+    for label, key, fmt in rows:
+        L.append(f"| {label} | " + " | ".join(fmt.format(arms[a][key]) for a in arms) + " |")
+    L += ["",
+          "**Gate fidelity** is zero variant-level claims on the topics the gate",
+          "declined. It is structural rather than behavioural: the assembler refuses",
+          "such a claim, so anything other than perfect means the assembler is broken.",
+          "",
+          "## What this does not measure", "",
+          "- **Factual correctness of the prose.** The assembler checks sourcing — that",
+          "  every claim cites retrieved passages that license its strength. A claim can",
+          "  cite three excellent papers and misstate what they found, and nothing here",
+          "  would notice.",
+          "- **Development topics only.** The held-out twenty remain unread.",
+          "- A malformed model response is **not retried** (decision D49), so the",
+          "  violation count is the model's rate, not a retry loop's.", ""]
+    path = root / "reports" / "synthesis-comparison.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(L).rstrip() + "\n", encoding="utf-8")
+    (root / "reports" / "synthesis-figures.json").write_text(
+        json.dumps(arms, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return path
+
+
+# ---------------------------------------------------------------------------
 
 
 def main(argv=None) -> int:
@@ -923,6 +1122,20 @@ def main(argv=None) -> int:
                    help="write the frozen thresholds file (development only)")
     p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
     p.set_defaults(func=cmd_gate)
+
+    p = sub.add_parser("answer", help="write the cited answer for each topic")
+    p.add_argument("--arm", default="template", choices=["template", "model"])
+    p.add_argument("--run", default="hybrid-bio")
+    p.add_argument("--depth", type=int, default=10)
+    p.add_argument("--runs", type=int, default=3, help="model arm: runs per topic")
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
+    p.set_defaults(func=cmd_answer)
+
+    p = sub.add_parser("compare", help="score the arms against each other")
+    p.add_argument("--run", default="hybrid-bio")
+    p.add_argument("--depth", type=int, default=10)
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
+    p.set_defaults(func=cmd_compare)
 
     p = sub.add_parser("learned", help="score the learned arms against the bar")
     p.add_argument("--arms", required=True,

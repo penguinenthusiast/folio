@@ -10,3 +10,7 @@ __pycache__/
 # The manifest is committed so a stale cache is detectable.
 data/embeddings/*/vectors.f32
 data/embeddings/*/pmids.txt
+
+# decision D44: the key is never committed
+.env
+runs/cache/

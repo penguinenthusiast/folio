@@ -1,0 +1,13 @@
+{
+  "template": {
+    "answers": 20,
+    "citation_relevance": 0.5802469135802469,
+    "cited": 81,
+    "claims": 29,
+    "cost_usd": 0.0,
+    "gate_fidelity": "perfect",
+    "latency_ms_median": 0,
+    "variant_claims_on_declined": 0,
+    "violations": 0
+  }
+}

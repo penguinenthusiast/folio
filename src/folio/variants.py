@@ -90,6 +90,27 @@ class Variant:
     def is_unparsed(self) -> bool:
         return self.kind == UNPARSED
 
+    @property
+    def display(self) -> str:
+        """How to name this variant in a sentence.
+
+        Not ``raw``: topic 15's field is ``KRAS (G12V), high tumor mutational
+        burden``, and a claim that says the literature "names KRAS (G12V), high
+        tumor mutational burden" is naming the whole compound field rather than
+        the change.
+        """
+        if self.kind == POINT:
+            return f"{self.gene} {self.reference}{self.position}{self.substitution}".strip()
+        if self.kind == POINT_NO_REF:
+            return f"{self.gene} {self.position}{self.substitution}".strip()
+        if self.kind == FUSION and self.partners:
+            return f"{'-'.join(self.partners)} fusion"
+        if self.kind in WORDS:
+            # WORDS[kind][0] is the human term; self.kind is an internal name
+            # and "MLH1 epigenetic" is not a thing anyone writes.
+            return f"{self.gene} {WORDS[self.kind][0]}".strip()
+        return self.gene or self.raw
+
     def surface_forms(self) -> tuple[str, ...]:
         """Every spelling a paper might use for this variant.
 

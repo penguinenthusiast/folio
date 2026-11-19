@@ -42,6 +42,8 @@ RANKING_MODULES = {
     "embed.py", "dense.py", "fuse.py", "rerank.py",
     # milestone 3 part one — the gate must reach its verdict from text alone
     "variants.py", "classify.py", "gate.py",
+    # milestone 3 part two — neither writer may see the answer key
+    "claims.py", "template.py", "assemble.py", "synth.py", "client.py",
 }
 
 #: Anything that reads the judgments must say so through one of these.
@@ -132,13 +134,12 @@ class TestLeakageGuard(unittest.TestCase):
             )
 
     def test_milestone_two_contains_no_milestone_three_module(self):
-        """M3 part TWO is not approved. Plan 04, 'Not in this plan'.
+        """No agent anywhere. Plan 05, 'Not in this plan'.
 
         embed, dense, fuse and rerank left this list when Plan 03 was approved;
         they are now in RANKING_MODULES above, where the guard watches them.
         """
-        forbidden = {"synthesise.py", "synthesize.py", "answer.py",
-                     "claims.py", "cite.py", "openrouter.py", "agent.py"}
+        forbidden = {"agent.py", "loop.py", "tools.py"}  # no agent in M3
         present = sorted(forbidden & {p.name for p in _modules()})
         self.assertEqual(
             present,
@@ -147,11 +148,17 @@ class TestLeakageGuard(unittest.TestCase):
             "plan first.",
         )
 
-    def test_no_module_reaches_the_network_outside_fetch(self):
-        """Only fetch.py may open a socket; everything else reads the snapshot."""
+    #: The only modules permitted to open a socket, each with its reason.
+    NETWORK = {
+        "fetch.py": "downloads the frozen corpus, once, in milestone 1",
+        "client.py": "calls the model provider in milestone 3 part two",
+    }
+
+    def test_no_module_reaches_the_network_outside_the_allowlist(self):
+        """Everything else reads the frozen snapshot from disk."""
         offenders = []
         for path in _modules():
-            if path.name == "fetch.py":
+            if path.name in self.NETWORK:
                 continue
             code = path.read_text(encoding="utf-8")
             for marker in ("urlopen", "urllib.request", "http.client", "requests."):
@@ -160,7 +167,8 @@ class TestLeakageGuard(unittest.TestCase):
         self.assertEqual(
             offenders,
             [],
-            "only fetch.py may reach the network:\n  " + "\n  ".join(offenders),
+            "only these modules may reach the network, and each needs a written "
+            f"reason here: {sorted(self.NETWORK)}\n  " + "\n  ".join(offenders),
         )
 
 

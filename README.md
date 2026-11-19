@@ -323,6 +323,41 @@ Nothing failed, a number came out, and it was wrong. That is the same shape of
 defect as milestone 1's audit question and milestone 2's MedCPT pooling, which
 is why the parser now reports what it could not type instead of defaulting.
 
+## Milestone 3 part two: the template is built, the model arm waits on a key
+
+Both writers emit **typed claims, never prose** — each claim carrying its own
+strength and the passages it rests on — and both pass through one
+[assembler](src/folio/assemble.py) whose five checks are lookups rather than
+readings of a paragraph. The strongest check: **a claim's level must be
+licensed by what it cites**, so a claim about a specific variant resting only
+on gene-level passages fails, however it is worded.
+
+**The template arm is built and run.** 20 development topics, 29 claims,
+**zero assembler violations**, perfect gate fidelity, **$0.00**. 58.0% of the
+passages it cited were judged relevant by the assessors. It is structurally
+incapable of overreaching — it only asserts a variant-level claim on the branch
+where it is holding a variant-level passage — and a test asserts that across
+every gate verdict.
+
+**The model arm is built but unrun**, because decision D44 leaves the
+OpenRouter key to the project owner and there is none in `folio/.env`. Running
+it is one command once a key is there:
+
+```bash
+uv run --python 3.12 python -m folio.cli answer --arm model --runs 3
+```
+
+The measured cost for that is about **1.5 cents**, against a $3 cap enforced by
+a ledger that persists across commands. Everything else about the arm — the
+prompt, the parse, the failure classification, the assembler — is already
+exercised offline by a scripted client, so the suite needs no key and spends
+nothing.
+
+**The losing condition was fixed before either writer existed.** If the model
+only matches the template on claims, violations, gate fidelity and citation
+relevance, **the template ships** and the model stays out of what milestone 4
+freezes. Fluency is not on the scorecard. Ligand reached exactly that outcome.
+
 ## What is fixed in advance
 
 [`docs/pre-registration.md`](docs/pre-registration.md) was committed in this
@@ -346,7 +381,8 @@ development request.
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
-264 tests. The project's own code still has no runtime dependency beyond
+305 tests, none of which need an API key or a network. The project's own
+code has no runtime dependency beyond
 torch and sentence-transformers, which arrived only for milestone 2 part two. The ones worth reading are the tests that
 must **fail**: a judgment labelled outside `{0, 1, 2}` raises and names the file and
 line; a topic missing its `<gene>` raises rather than defaulting to empty; a single
@@ -380,6 +416,11 @@ quietly delete the evidence of a limit.
 | `src/folio/classify.py` | Passage → variant-level, gene-level or neither |
 | `src/folio/gate.py` | What may be claimed, decided upstream of any writing |
 | `reports/coverage-gate.md` | The verdicts, and the rule the measurement changed |
+| `src/folio/claims.py` | Typed claims: strength and sources, not prose |
+| `src/folio/assemble.py` | The five checks between a writer and the page |
+| `src/folio/template.py` | The bar: claims composed mechanically, no model |
+| `src/folio/synth.py` | The bounded model arm. One call, ten passages |
+| `src/folio/client.py` | OpenRouter, a response cache and a $3 ledger |
 | `src/folio/fuse.py` | Reciprocal rank fusion. No model needed, and it runs today |
 | `src/folio/embed.py` | Vector cache and manifest. The encoder is injected |
 | `src/folio/dense.py` | Cosine ranking over the cached vectors |
@@ -390,7 +431,7 @@ quietly delete the evidence of a limit.
 | `data/trec-pm-2019/` | `topics.jsonl`, `judgments.jsonl`, `abstracts.jsonl`, `missing.json`, `manifest.json` |
 | `data/splits.json` | 20 development topics, 20 held-out, with the seed |
 | `reports/corpus-audit.md` | The audit. Every figure in this README comes from it |
-| `tests/` | 264 tests, including the leakage guard written before the code it guards |
+| `tests/` | 305 tests, including the leakage guard written before the code it guards |
 
 ## What this does not show
 
@@ -414,8 +455,8 @@ quietly delete the evidence of a limit.
    part two added dense retrieval, hybrid fusion and cross-encoder reranking.
    The hybrid is the best arm, by a margin whose interval still contains zero.
 3. **Add cited synthesis.** Part one done: the variant parser, the evidence
-   classifier and the coverage gate. Part two adds a template synthesiser and a
-   bounded language model, every claim checked against a retrieved passage.
+   classifier and the coverage gate. Part two: the template arm is built and
+   run, the assembler is built and tested, and the model arm waits on a key.
 4. **Deliver and inspect.** Held-out topics, a failure review, and the reading room.
 
 Each needs its own approved plan before any of its code is written.
