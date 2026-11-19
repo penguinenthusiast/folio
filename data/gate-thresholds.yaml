@@ -1,0 +1,7 @@
+# Folio coverage gate — frozen thresholds.
+# Calibrated on development topics only and READ, NEVER REFITTED,
+# as Ligand's gate-thresholds.yaml is. Changing a number here after a
+# held-out run has been seen would make that run meaningless.
+variant_level_passages_required: 1
+calibrated_on: dev split, 20 topics, run hybrid-bio
+note: one variant-level passage is the difference between the corpus saying something about this change and not

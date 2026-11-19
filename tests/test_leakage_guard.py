@@ -40,6 +40,8 @@ RANKING_MODULES = {
     "query.py", "index.py", "retrieve.py", "tokenise.py", "metrics.py",
     # milestone 2 part two
     "embed.py", "dense.py", "fuse.py", "rerank.py",
+    # milestone 3 part one — the gate must reach its verdict from text alone
+    "variants.py", "classify.py", "gate.py",
 }
 
 #: Anything that reads the judgments must say so through one of these.
@@ -130,13 +132,13 @@ class TestLeakageGuard(unittest.TestCase):
             )
 
     def test_milestone_two_contains_no_milestone_three_module(self):
-        """M3 is not approved. Plan 03, 'Not in this plan'.
+        """M3 part TWO is not approved. Plan 04, 'Not in this plan'.
 
         embed, dense, fuse and rerank left this list when Plan 03 was approved;
         they are now in RANKING_MODULES above, where the guard watches them.
         """
-        forbidden = {"gate.py", "synthesise.py", "synthesize.py", "answer.py",
-                     "claims.py", "cite.py"}
+        forbidden = {"synthesise.py", "synthesize.py", "answer.py",
+                     "claims.py", "cite.py", "openrouter.py", "agent.py"}
         present = sorted(forbidden & {p.name for p in _modules()})
         self.assertEqual(
             present,

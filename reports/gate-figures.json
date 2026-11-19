@@ -1,0 +1,258 @@
+{
+  "scored": {
+    "1": {
+      "definitely": 1,
+      "verdict": "gene-level evidence only"
+    },
+    "12": {
+      "definitely": 3,
+      "verdict": "variant-specific claim permitted"
+    },
+    "14": {
+      "definitely": 49,
+      "verdict": "variant-specific claim permitted"
+    },
+    "15": {
+      "definitely": 158,
+      "verdict": "variant-specific claim permitted"
+    },
+    "17": {
+      "definitely": 41,
+      "verdict": "variant-specific claim permitted"
+    },
+    "18": {
+      "definitely": 2,
+      "verdict": "variant-specific claim permitted"
+    },
+    "19": {
+      "definitely": 59,
+      "verdict": "variant-specific claim permitted"
+    },
+    "20": {
+      "definitely": 38,
+      "verdict": "no variant named in the case"
+    },
+    "21": {
+      "definitely": 121,
+      "verdict": "gene-level evidence only"
+    },
+    "22": {
+      "definitely": 109,
+      "verdict": "variant-specific claim permitted"
+    },
+    "23": {
+      "definitely": 23,
+      "verdict": "variant-specific claim permitted"
+    },
+    "24": {
+      "definitely": 1,
+      "verdict": "gene-level evidence only"
+    },
+    "27": {
+      "definitely": 22,
+      "verdict": "gene-level evidence only"
+    },
+    "32": {
+      "definitely": 20,
+      "verdict": "no variant named in the case"
+    },
+    "35": {
+      "definitely": 142,
+      "verdict": "no variant named in the case"
+    },
+    "36": {
+      "definitely": 85,
+      "verdict": "no variant named in the case"
+    },
+    "38": {
+      "definitely": 63,
+      "verdict": "no variant named in the case"
+    },
+    "4": {
+      "definitely": 70,
+      "verdict": "variant-specific claim permitted"
+    },
+    "5": {
+      "definitely": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "8": {
+      "definitely": 9,
+      "verdict": "gene-level evidence only"
+    }
+  },
+  "summary": {
+    "by_class": {
+      "gene-level": 165,
+      "neither": 2,
+      "variant-level": 33
+    },
+    "passages": 200,
+    "substring_near_misses": 0,
+    "topics": 20
+  },
+  "threshold": 1,
+  "unparsed": [],
+  "verdicts": {
+    "1": {
+      "declined": true,
+      "gene_level": 10,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "12": {
+      "declined": false,
+      "gene_level": 5,
+      "kind": "fusion",
+      "neither": 0,
+      "variant_level": 5,
+      "verdict": "variant-specific claim permitted"
+    },
+    "14": {
+      "declined": false,
+      "gene_level": 5,
+      "kind": "epigenetic",
+      "neither": 0,
+      "variant_level": 5,
+      "verdict": "variant-specific claim permitted"
+    },
+    "15": {
+      "declined": false,
+      "gene_level": 8,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 2,
+      "verdict": "variant-specific claim permitted"
+    },
+    "17": {
+      "declined": false,
+      "gene_level": 9,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 1,
+      "verdict": "variant-specific claim permitted"
+    },
+    "18": {
+      "declined": false,
+      "gene_level": 9,
+      "kind": "fusion",
+      "neither": 0,
+      "variant_level": 1,
+      "verdict": "variant-specific claim permitted"
+    },
+    "19": {
+      "declined": false,
+      "gene_level": 3,
+      "kind": "amplification",
+      "neither": 0,
+      "variant_level": 7,
+      "verdict": "variant-specific claim permitted"
+    },
+    "20": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "21": {
+      "declined": true,
+      "gene_level": 10,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "22": {
+      "declined": false,
+      "gene_level": 8,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 2,
+      "verdict": "variant-specific claim permitted"
+    },
+    "23": {
+      "declined": false,
+      "gene_level": 7,
+      "kind": "amplification",
+      "neither": 0,
+      "variant_level": 3,
+      "verdict": "variant-specific claim permitted"
+    },
+    "24": {
+      "declined": true,
+      "gene_level": 10,
+      "kind": "point_mutation_without_reference",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "27": {
+      "declined": true,
+      "gene_level": 9,
+      "kind": "point_mutation",
+      "neither": 1,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "32": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "35": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "36": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "38": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "4": {
+      "declined": false,
+      "gene_level": 3,
+      "kind": "amplification",
+      "neither": 0,
+      "variant_level": 7,
+      "verdict": "variant-specific claim permitted"
+    },
+    "5": {
+      "declined": true,
+      "gene_level": 9,
+      "kind": "point_mutation",
+      "neither": 1,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "8": {
+      "declined": true,
+      "gene_level": 10,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    }
+  }
+}

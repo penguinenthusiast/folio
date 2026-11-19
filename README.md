@@ -269,6 +269,60 @@ before believing any headline.
 (95% CI −0.0583, +0.1450) — again an interval containing zero, but the direction
 the 876 MB download was bought for.
 
+## What milestone 3 found: the refusal
+
+Milestone 3 part one decides what Folio is *permitted* to claim. Nothing writes
+a sentence yet. [The report](reports/coverage-gate.md) has the detail.
+
+**The gate this project pre-registered was wrong, and measurement said so.**
+Section 7 promised: synthesise only when a retrieved passage names both the
+disease and the variant. That rule would have declined topic 25 (NRAS Q61H,
+**233** definitely-relevant documents) and topic 21 (KIT V654A, **121**),
+because those variants are almost never named in the literature that discusses
+them. A refusal rule that turns away 354 assessor-confirmed documents is not
+conservative, it is broken — and over-refusal is nearly invisible, because
+nobody reports an answer they were never shown. The original rule still stands
+in the pre-registration with a [dated deviation](docs/pre-registration.md)
+beside it.
+
+**What replaces it** stops guessing whether the corpus can answer and reports
+what each passage is evidence *of*:
+
+| Class | Passages in the top 10, 20 dev topics | Share |
+| --- | ---: | ---: |
+| gene-level | 165 | 82.5% |
+| variant-level | 33 | 16.5% |
+| neither | 2 | 1.0% |
+
+**Most of what good retrieval returns is about the gene, not the change.** That
+is the single most important fact about this task. Folio declines the
+*variant-specific claim* when nothing retrieved is variant-level — 6 of the 15
+development topics that name a variant — and returns the gene-level evidence
+labelled as such. It never goes silent, and never shows a claim stronger than
+its source.
+
+**Topic 21 is declined with 121 definitely-relevant documents in the pool, and
+that is correct.** Those documents are evidence about KIT in that disease; they
+are not evidence about V654A. The old gate would have refused the case
+outright.
+
+**The matching rule needed correcting too.** D36 required word boundaries and
+was right about the danger — `G12C` sits inside `G12CfsTer5`, a different
+mutation. But measured across the whole corpus, 180 point-mutation matches fell
+foul of it, and **173 of them were legitimate**: the literature writes
+`BRAFV600E` and `V600EBRAF` with no separator. A precise variant code may now
+carry its own gene symbol immediately before or after it, and nothing else. The
+remaining 7 are hyphenated forms like `B-RafV600E`, left as a stated limit. A
+word like `deletion` keeps the strict rule, or `codeleted` would match it.
+
+**The parser bit back a third time.** Plan 04 predicted 5 declines; the answer
+is 6. The extra is topic 24, `PIK3CA (1047H)` — the one topic whose gene field
+omits the reference residue. The plan's own measurement had used the obvious
+`[A-Z]\d+[A-Z]` pattern and silently classed it as a bare gene with no variant.
+Nothing failed, a number came out, and it was wrong. That is the same shape of
+defect as milestone 1's audit question and milestone 2's MedCPT pooling, which
+is why the parser now reports what it could not type instead of defaulting.
+
 ## What is fixed in advance
 
 [`docs/pre-registration.md`](docs/pre-registration.md) was committed in this
@@ -292,7 +346,7 @@ development request.
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
-228 tests. The project's own code still has no runtime dependency beyond
+264 tests. The project's own code still has no runtime dependency beyond
 torch and sentence-transformers, which arrived only for milestone 2 part two. The ones worth reading are the tests that
 must **fail**: a judgment labelled outside `{0, 1, 2}` raises and names the file and
 line; a topic missing its `<gene>` raises rather than defaulting to empty; a single
@@ -322,6 +376,10 @@ quietly delete the evidence of a limit.
 | `src/folio/retrieve.py` | Ranking → committed TREC run files |
 | `src/folio/metrics.py` | nDCG, precision, recall, bootstrap. Cannot open a file |
 | `src/folio/evaluate.py` | The only M2 module allowed to read the judgments |
+| `src/folio/variants.py` | Eight shapes of gene field → a typed variant |
+| `src/folio/classify.py` | Passage → variant-level, gene-level or neither |
+| `src/folio/gate.py` | What may be claimed, decided upstream of any writing |
+| `reports/coverage-gate.md` | The verdicts, and the rule the measurement changed |
 | `src/folio/fuse.py` | Reciprocal rank fusion. No model needed, and it runs today |
 | `src/folio/embed.py` | Vector cache and manifest. The encoder is injected |
 | `src/folio/dense.py` | Cosine ranking over the cached vectors |
@@ -332,7 +390,7 @@ quietly delete the evidence of a limit.
 | `data/trec-pm-2019/` | `topics.jsonl`, `judgments.jsonl`, `abstracts.jsonl`, `missing.json`, `manifest.json` |
 | `data/splits.json` | 20 development topics, 20 held-out, with the seed |
 | `reports/corpus-audit.md` | The audit. Every figure in this README comes from it |
-| `tests/` | 228 tests, including the leakage guard written before the code it guards |
+| `tests/` | 264 tests, including the leakage guard written before the code it guards |
 
 ## What this does not show
 
@@ -355,8 +413,9 @@ quietly delete the evidence of a limit.
 2. **Benchmark retrieval.** Done. Part one built the evaluator and the BM25 bar;
    part two added dense retrieval, hybrid fusion and cross-encoder reranking.
    The hybrid is the best arm, by a margin whose interval still contains zero.
-3. **Add cited synthesis.** Structured evidence behind the coverage gate, every
-   claim checked against a retrieved passage.
+3. **Add cited synthesis.** Part one done: the variant parser, the evidence
+   classifier and the coverage gate. Part two adds a template synthesiser and a
+   bounded language model, every claim checked against a retrieved passage.
 4. **Deliver and inspect.** Held-out topics, a failure review, and the reading room.
 
 Each needs its own approved plan before any of its code is written.

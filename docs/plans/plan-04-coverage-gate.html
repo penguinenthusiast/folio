@@ -263,7 +263,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill approved toc-status">Approved · building</span>
+  <span class="pill approved toc-status">M3 part one built</span>
 </nav>
 
 <main class="page">
@@ -273,8 +273,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>The refusal, and why the one we pre-registered cannot work</h1>
   <p class="lede">Milestone 3 is where Folio starts to <em>say</em> things, so it is where the project has to decide what it will decline to say. The <a class="term" href="#g-prereg">pre-registration</a> fixed a coverage gate in writing before any text had been read: synthesise only when a retrieved passage names both the disease and the variant. <strong>Measurement has refuted it.</strong> This plan shows the numbers that kill it, proposes the replacement, and records the change as a dated deviation rather than quietly redefining what was promised. No language model appears here; that is Plan 05.</p>
   <div class="meta">
-    <span class="pill approved">Approved · building</span>
-    <span>Revision 2 · 19 Nov 2026</span>
+    <span class="pill approved">M3 part one built</span>
+    <span>Revision 3 · 19 Nov 2026</span>
     <span>Approved 19 Nov 2026 · D33–D42 settled as recommended</span>
     <span>Covers milestone 3, part one of two · Add cited synthesis</span>
   </div>
@@ -369,6 +369,17 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <h3>The <a class="term" href="#g-gate">refusal</a>, restated</h3>
     <p class="note"><b>Folio declines to make a variant-specific claim when nothing it retrieved is variant-level.</b> It does not go silent: it returns the gene-level evidence, says plainly that the literature it found is about the gene rather than this change in it, and cites accordingly. A reader is never left with an unexplained blank, and is never shown a claim stronger than its source.</p>
     <p class="note">This is Variant's distinction between an exact match and broader evidence, arriving on free text instead of curated records — and it is the distinction the benchmark's own assessors made when they marked all 385 of topic 6's documents <em>partially</em> relevant and none definitely so.</p>
+  </div>
+
+  <div class="card">
+    <h3>Revision 3 · what the plan expected, and what the build measured</h3>
+    <p class="note">The gate is built and run — see <a href="../../reports/coverage-gate.md">the report</a>. The design held; three of this plan's own numbers did not, and they are corrected here rather than quietly updated.</p>
+    <ul>
+      <li><b>Six topics are declined, not five.</b> The extra is topic 24, <code>PIK3CA (1047H)</code>. This plan's own measurement had used the obvious <code>[A-Z]\d+[A-Z]</code> pattern and silently classed it as a bare gene with no variant — the exact defect D35 was written to prevent, committed in the plan that names it. With the parser fixed, <b>15 of 20</b> development topics name a variant and <b>6</b> are declined.</li>
+      <li><b>D36's word-boundary rule was too strict, and measurement says by how much.</b> Across the whole corpus, 180 point-mutation matches fail a strict boundary — and <b>173 of them are legitimate</b>, because the literature writes <code>BRAFV600E</code> and <code>V600EBRAF</code> with no separator. The rule now lets a precise code carry its own gene symbol immediately before or after it, and nothing else. The remaining 7 are hyphenated forms such as <code>B-RafV600E</code>, left as a stated limit rather than chased with gene-name aliasing. A <em>word</em> like <code>deletion</code> keeps the strict rule, or <code>codeleted</code> would match it.</li>
+      <li><b>The class counts moved.</b> This plan estimated 38 variant-level, 149 gene-level, 13 neither. Measured with the real parser: <b>33, 165 and 2</b>. The estimate had used a cruder gene-symbol extraction that over-matched on words like "amplification" and missed fusion partners. The shape of the finding is unchanged and stronger — <b>82.5%</b> of what good retrieval returns is gene-level.</li>
+    </ul>
+    <p class="note">Within the 200 gated passages the boundary residue is 0: the concatenated spelling does not happen to occur in this sample, which is exactly why the rule was checked against the whole corpus rather than against the sample it would be judged on.</p>
   </div>
 
   <h3>What it would do today, measured on the best arm</h3>
@@ -812,7 +823,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   </dl>
 </section>
 
-<footer>Folio · Plan 04 · revision 2 · approved 19 Nov 2026 · covers milestone 3, part one of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/learned-retrieval.md</code>, <code>reports/corpus-audit.md</code>, <code>data/splits.json</code>. Every figure quoted from an earlier milestone is parsed back out of its committed report by a test. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
+<footer>Folio · Plan 04 · revision 3 · approved and built 19 Nov 2026 · covers milestone 3, part one of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/learned-retrieval.md</code>, <code>reports/corpus-audit.md</code>, <code>data/splits.json</code>. Every figure quoted from an earlier milestone is parsed back out of its committed report by a test. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
 
 </main>
 </div>

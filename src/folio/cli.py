@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import sys
 import time
@@ -17,7 +18,8 @@ from pathlib import Path
 
 from . import SNAPSHOT, embed as embed_mod, evaluate as evaluate_mod, fetch, fuse as fuse_mod
 from . import manifest as manifest_mod
-from . import metrics, parse, query as query_mod, records, rerank as rerank_mod
+from . import classify as classify_mod, gate as gate_mod, metrics, parse
+from . import query as query_mod, records, rerank as rerank_mod, variants as variants_mod
 from . import retrieve, splits
 from .audit import Audit, write_report
 from .index import Index
@@ -761,6 +763,99 @@ def _prediction_notes(scored, diffs, bar) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Milestone 3, part one: the coverage gate
+# ---------------------------------------------------------------------------
+
+
+def cmd_gate(args) -> int:
+    root = _root(args)
+    data, documents, topics = _load_corpus(args)
+    split = splits.load(root / "data" / "splits.json")
+    chosen, _ = _dev_topics(args, topics)
+
+    path = root / "runs" / f"{args.run}.{args.split}.run"
+    if not path.exists():
+        print(f"missing run file {path} — run `folio search` or `folio fuse` first",
+              file=sys.stderr)
+        return 1
+    run = retrieve.read_run(path)
+    evaluate_mod.check_split(run, split, args.split)
+
+    fields = {t.number: t.gene for t in chosen}
+    variants, unparsed = variants_mod.parse_all(fields)
+    if unparsed:
+        print(f"  {len(unparsed)} topic(s) could not be typed: {unparsed}")
+
+    texts = {p: d.text for p, d in documents.items()}
+    per_topic = {
+        t: classify_mod.classify_ranking(
+            [pmid for pmid, _ in run[t]], texts, variants[t], depth=args.depth
+        )
+        for t in sorted(run)
+    }
+    summary = classify_mod.summarise(per_topic)
+
+    thresholds = root / "data" / gate_mod.THRESHOLDS_FILE
+    if args.calibrate:
+        gate_mod.write_thresholds(
+            thresholds, gate_mod.DEFAULT_THRESHOLD,
+            calibrated_on=f"{args.split} split, {len(chosen)} topics, run {args.run}",
+            note="one variant-level passage is the difference between the corpus "
+                 "saying something about this change and not",
+        )
+        print(f"  wrote {thresholds}")
+    threshold = gate_mod.read_thresholds(thresholds)
+
+    verdicts = [
+        gate_mod.decide(t, variants[t], per_topic[t], threshold=threshold)
+        for t in sorted(per_topic)
+    ]
+    gate_mod.check_degeneracy(verdicts)
+
+    # The judgments are opened ONLY here, to score what text alone decided.
+    relevance = evaluate_mod.relevance_by_topic(data / "judgments.jsonl")
+    scored = {
+        v.topic: {
+            "verdict": v.verdict,
+            "definitely": sum(1 for g in relevance.get(v.topic, {}).values() if g == 2),
+        }
+        for v in verdicts
+    }
+
+    out = gate_mod.write_report(
+        root / "reports" / "coverage-gate.md", verdicts, variants, summary,
+        threshold=threshold, scored=scored, unparsed=unparsed,
+    )
+    (root / "reports" / "gate-figures.json").write_text(
+        json.dumps(
+            {
+                "summary": summary,
+                "threshold": threshold,
+                "verdicts": {
+                    str(v.topic): {
+                        "verdict": v.verdict, "variant_level": v.variant_level,
+                        "gene_level": v.gene_level, "neither": v.neither,
+                        "kind": v.kind, "declined": v.declined,
+                    } for v in verdicts
+                },
+                "scored": {str(k): v for k, v in scored.items()},
+                "unparsed": unparsed,
+            },
+            indent=2, sort_keys=True,
+        ) + "\n",
+        encoding="utf-8",
+    )
+    print(f"wrote {out}")
+    counts = collections.Counter(v.verdict for v in verdicts)
+    for name in gate_mod.VERDICTS:
+        if counts.get(name):
+            print(f"  {name:36s} {counts[name]:>3}")
+    print(f"  declined a variant claim for: "
+          f"{[v.topic for v in verdicts if v.declined]}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 
 
 def main(argv=None) -> int:
@@ -820,6 +915,14 @@ def main(argv=None) -> int:
     p.add_argument("--out", default=None, help="output run name")
     p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
     p.set_defaults(func=cmd_fuse)
+
+    p = sub.add_parser("gate", help="classify evidence and decide what may be claimed")
+    p.add_argument("--run", default="hybrid-bio", help="which run the gate reads")
+    p.add_argument("--depth", type=int, default=10)
+    p.add_argument("--calibrate", action="store_true",
+                   help="write the frozen thresholds file (development only)")
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
+    p.set_defaults(func=cmd_gate)
 
     p = sub.add_parser("learned", help="score the learned arms against the bar")
     p.add_argument("--arms", required=True,
