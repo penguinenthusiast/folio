@@ -1,0 +1,413 @@
+{
+  "snapshot": "trec-pm-2019",
+  "retrieved": "2026-11-18",
+  "sources": {
+    "topics": "https://trec.nist.gov/data/precmed/topics2019.xml",
+    "judgments": "https://trec.nist.gov/data/precmed/qrels-treceval-abstracts.2019.txt",
+    "documents": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+    "efetch_batch_size": 200,
+    "tool": "folio-corpus-audit",
+    "email_sent": false
+  },
+  "counts": {
+    "topics": 40,
+    "judgments": 18316,
+    "judged_pmids": 14103,
+    "documents": 14097,
+    "missing": 6
+  },
+  "notes": [
+    "6 judged PMIDs were not returned by efetch on 2026-11-18 and are listed in missing.json with a reason. They are counted against every recall ceiling rather than quietly dropped.",
+    "Raw PubMed responses are stored gzipped; the manifest records the sha-256 of the uncompressed payload, so the fingerprint describes what NCBI sent rather than how it is stored.",
+    "Requests identified themselves with the tool name 'folio-corpus-audit' and no email address (decision D6).",
+    "Abstract text was fetched on 2026-11-18; the judgments were made in 2019. A record's text can have been edited in between.",
+    "27 documents contain a Unicode line-breaking separator (U+2028, U+2029 or U+0085) in their title or abstract. JSON does not escape these, but Python's str.splitlines() treats them as line breaks, so left raw they turn one record into two for any reader that splits on lines. They are escaped on the way out and decode back to the original character."
+  ],
+  "files": {
+    "abstracts.jsonl": {
+      "sha256": "ede49e28cdfead27cb403acd93a77cd855097efdea97e222342e90e42e3e45da",
+      "bytes": 25292601,
+      "stored": "plain"
+    },
+    "judgments.jsonl": {
+      "sha256": "11f324d0c3252bd438fddd94f8d5a9b37cbf5301e31d6a1765b76bb3b5fb82fa",
+      "bytes": 910205,
+      "stored": "plain"
+    },
+    "missing.json": {
+      "sha256": "a0534162adce209b8391710e6ac10ecdecb3b57a4f89f565d30d6294f80fc645",
+      "bytes": 243,
+      "stored": "plain"
+    },
+    "raw/pubmed/efetch-0001.xml.gz": {
+      "sha256": "22a57cebeac318d10e15b3a88ecba787a5ed8b85fdc7561d5e03f7ce4434077f",
+      "bytes": 1397060,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0002.xml.gz": {
+      "sha256": "ea559ee2563dfd8190c41d94f39b01ec968f1fb1cdeb546db7244d476156a8e5",
+      "bytes": 1260560,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0003.xml.gz": {
+      "sha256": "43c24cd6ad97c6ebd5ebea0e89a62125155a3feb89d55ea95f1491cc2a5d8ed5",
+      "bytes": 1484826,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0004.xml.gz": {
+      "sha256": "38ad0075cf4d215e6fa1581ec645a6902aa37882ec4cee7fbf3650ee0ea6ee22",
+      "bytes": 1469066,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0005.xml.gz": {
+      "sha256": "ca690a5605d0124a414a40a5aed6cd2b988c70f48f289556722d968ba4b12fda",
+      "bytes": 1714828,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0006.xml.gz": {
+      "sha256": "a5b7d86c4f56da38392abcd9df922c9c18a0b1b2da4ffdcab5255b16ed1e214b",
+      "bytes": 1740285,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0007.xml.gz": {
+      "sha256": "72bf675a2a9756cc44d31b0964376a24f9533ce28e1c339d69ac575cc95f5cf1",
+      "bytes": 1628436,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0008.xml.gz": {
+      "sha256": "ab600e993cf6d0e38a89d425fd062bfc96a54ec54e561cac326ff9e7ebed4437",
+      "bytes": 1716592,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0009.xml.gz": {
+      "sha256": "33797c260f5f136ac6df5d47d440399aa5813abb97486eceb91bfb65d8fc24d1",
+      "bytes": 1842372,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0010.xml.gz": {
+      "sha256": "18c13fb75b7e5bf2248291af7ee3b8c33305a38e0b797c5f3bb63ad6584fc01b",
+      "bytes": 1797553,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0011.xml.gz": {
+      "sha256": "76401250eec6f6058c4ec06ad14ec7aea0553dc025a83854b9158e27101c1e4b",
+      "bytes": 1789036,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0012.xml.gz": {
+      "sha256": "037ae7af21af4fdf3d78c362b2ed3cfd285e3f67c9ae81c855f3e90081437c33",
+      "bytes": 1648033,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0013.xml.gz": {
+      "sha256": "92c0abb9fbc2940839ce538dc60eeddb4a9e077f0674b0d46850c759997a6ea1",
+      "bytes": 1711982,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0014.xml.gz": {
+      "sha256": "24b170d6dfb3cedb49837ce457b5cfbe89319f4c40b6faf1d9a77ddf3e9602b3",
+      "bytes": 1832156,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0015.xml.gz": {
+      "sha256": "7ef9b5ae03df3696d0e73f3c33ebf12744e6230a0c6b1b73c8706e2918a4b7ba",
+      "bytes": 1825670,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0016.xml.gz": {
+      "sha256": "b9a2e030fe7f635a83d6dd37cf263d7c9aff7d6ad2ce2a324c7efceb45e0cd15",
+      "bytes": 1812948,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0017.xml.gz": {
+      "sha256": "2e8e952a87ab7a76b252f99d69a2cfda590a6941dee347e3f5018e7dbaa05abf",
+      "bytes": 1817319,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0018.xml.gz": {
+      "sha256": "01d8727b764d25813ca4641094b762ccda4cd91db2456d0a6670023104e9d52b",
+      "bytes": 1872822,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0019.xml.gz": {
+      "sha256": "abbf84239c60f1dd04c52b90d2092db7f252a35a94abe704f98540c5ade815c4",
+      "bytes": 2153613,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0020.xml.gz": {
+      "sha256": "648b7653c908452d9315c7ac6bbcdee843c9fdfb4d79c026b6ce48a4ca57dc72",
+      "bytes": 2077452,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0021.xml.gz": {
+      "sha256": "1b2b5316f00d1df4c93c1a0c14f63676f9378bc60b87bac51630831c3e23686c",
+      "bytes": 2032683,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0022.xml.gz": {
+      "sha256": "a5a0b3b118bc3376ebcd418898b43899249a00c46dda21c5192f4d4054462a00",
+      "bytes": 2305208,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0023.xml.gz": {
+      "sha256": "c2da36af2c5e34fcd7da77aa6f823bcd8736b2337aeb584bd96a767304259aa1",
+      "bytes": 2577868,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0024.xml.gz": {
+      "sha256": "7534bb3027acfbddd851697833f02200b9b588c27d9d26232b06a0188e58cfda",
+      "bytes": 2478848,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0025.xml.gz": {
+      "sha256": "85b07b30645047868d3da96bd98fa7c435c78837eb35a59e0876b56ba3c40c71",
+      "bytes": 2630118,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0026.xml.gz": {
+      "sha256": "91ee869eb69a71520dd4507a4f80fbdbcaceb1d09f707e2974410568c75d58c0",
+      "bytes": 2614210,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0027.xml.gz": {
+      "sha256": "78cfc6ed8adab8a05e1e4e04b69ae774d166a3db15149b36bbcbb41d2b573c40",
+      "bytes": 2581592,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0028.xml.gz": {
+      "sha256": "7d8f45bc9abe0a3af524a009fde7a95d26fa62953ac191ea69c75fa68677433a",
+      "bytes": 2653190,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0029.xml.gz": {
+      "sha256": "3ca8937aff15af1fe21983657413148b8d3dfbb19b4ecc3dc9448a579ed08da5",
+      "bytes": 2461794,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0030.xml.gz": {
+      "sha256": "4917106d3d4b0dcb5e5a2a027b6bffedbe61f7092135cd3f396be55b5093b6c1",
+      "bytes": 2703809,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0031.xml.gz": {
+      "sha256": "eae328ed12d1f76a534cfa84bad88753af6efab25f9dc5616c605aa96c82fd8e",
+      "bytes": 2681478,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0032.xml.gz": {
+      "sha256": "ed60051bb8e626ae2ff48eea977edb57ba9952e17d02bdfcf255910f0f5b3c97",
+      "bytes": 2771890,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0033.xml.gz": {
+      "sha256": "77665ff0a2f39b2aa6231820e432264b38f5a9420ee27161ce2c93466fe50c26",
+      "bytes": 3171312,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0034.xml.gz": {
+      "sha256": "35a5e7d553ec0fcc53ab3b8498b785eb8eea303e4579eac3a4f448d4e989a8e4",
+      "bytes": 2846462,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0035.xml.gz": {
+      "sha256": "93a8cfc59bc7a283a33f346d53aa7549681f5160ebb61a1bbcfcabc1f46a15dc",
+      "bytes": 3113882,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0036.xml.gz": {
+      "sha256": "2159869a590b0dea77b3ed4893f30a12592127e5287acaf35dc4426b861ad217",
+      "bytes": 3049622,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0037.xml.gz": {
+      "sha256": "b5e533148d4cddea65ee0ebb3d147f58d5a65d99289ad48720a3bb6d1999efc0",
+      "bytes": 3042746,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0038.xml.gz": {
+      "sha256": "892a517eecf1eee2a80d3c8413e55f4644a2074393c03105af4bdc9f34ae066f",
+      "bytes": 2934734,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0039.xml.gz": {
+      "sha256": "63047cb4e3db70567ab0909f17af064a61a7c7e20babc0ea96d418c84d0168b5",
+      "bytes": 3172428,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0040.xml.gz": {
+      "sha256": "b7f752e69b3568184cdad7f40618d51450cc9f5eb3e5d9840b27519153384631",
+      "bytes": 3234470,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0041.xml.gz": {
+      "sha256": "cc3e85df0ab05842e0307dc6d639362542fc95aafdcd1ce59cda24cc2eb151f3",
+      "bytes": 2970723,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0042.xml.gz": {
+      "sha256": "729867888498dabe04d52041ea20da85bd1e4306088d290d5da12ec5d596c2d1",
+      "bytes": 3306645,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0043.xml.gz": {
+      "sha256": "68d1dba2e6af42046079006b400af3bcc4eefacc102d90e1904a1ec3a8718243",
+      "bytes": 3383837,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0044.xml.gz": {
+      "sha256": "b61bc3fb029512b78d2d69aeffd9694d3f4285b4b43f6d9b5180b9f99beb420f",
+      "bytes": 3494273,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0045.xml.gz": {
+      "sha256": "724cb7990c40074703ea0606a53583bf324e2a1ce5098b9259f7b86b67fe09f1",
+      "bytes": 3177066,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0046.xml.gz": {
+      "sha256": "fb12c6192633c06c3ba9c4760f344a177e2a5cf39856a45cac241e8cb129134f",
+      "bytes": 3434418,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0047.xml.gz": {
+      "sha256": "1b467e51ab5be3d294ac57551248de15b15b4317de5a1bab6e1e6593a2ae3565",
+      "bytes": 3831337,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0048.xml.gz": {
+      "sha256": "74638192ba661d7b524b08a419bab91c6d782a6404c25c3bc20d635e3c85c06d",
+      "bytes": 3387768,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0049.xml.gz": {
+      "sha256": "561c7121aa8eac70c37ae1b86b78fd560da4852134b1a92196fb2cb617436ede",
+      "bytes": 3648519,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0050.xml.gz": {
+      "sha256": "a0d682916d1be0be3cecef0c598584d068d613a8cdcd61a3c8a1995621980b10",
+      "bytes": 3609285,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0051.xml.gz": {
+      "sha256": "c3b89961cc1e0f995a6bbdd13712e75f7ab4fb4fc5e5e4e67058fedd9585fab7",
+      "bytes": 3829386,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0052.xml.gz": {
+      "sha256": "401e612b45727cf9e864e3f3373a3dd0d3eb19c23749dbd76a234c1b67e1a468",
+      "bytes": 3575811,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0053.xml.gz": {
+      "sha256": "0d9c2d6ba247a1f35c7d1c1e8da8e753f47a5643c8e817fcaf20731e457fa572",
+      "bytes": 3928753,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0054.xml.gz": {
+      "sha256": "20490d5cf36a5e57c47a245bdf5cd34e5645554af29290d9e67762f04587db01",
+      "bytes": 3531575,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0055.xml.gz": {
+      "sha256": "c9c458655a65e96c5f23c32e1b78de01759a09494ac045b0d6314767fb611470",
+      "bytes": 3574715,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0056.xml.gz": {
+      "sha256": "9d6679b98664b545ce80e4a34d0f502ce22fdd8b33fca23563c6f7f0f7ed1c19",
+      "bytes": 3346675,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0057.xml.gz": {
+      "sha256": "bb4d8fc8ee9af37109801b29cd25856b081cb7d6eca3b228e73d459d8430c066",
+      "bytes": 3770419,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0058.xml.gz": {
+      "sha256": "7df0bbc05484faa105781c382442ad3b366432eb3984bfc904ba0f7fbfeb17cb",
+      "bytes": 3679875,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0059.xml.gz": {
+      "sha256": "fd046c8cf10083c5010513c29b375cd28d2d2005d51d76832ccc8c12d0958a6d",
+      "bytes": 3973823,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0060.xml.gz": {
+      "sha256": "829a0d7248499b91724c915bfed267b31d29d447180850e0cb13544119a670c6",
+      "bytes": 3496197,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0061.xml.gz": {
+      "sha256": "356073780ce6ac579f201c520db103816cbc2369bc7fcadddf390d8f4c7c46ff",
+      "bytes": 4115468,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0062.xml.gz": {
+      "sha256": "20b725b7345d6b04decde8cb56a0e17430c391d95119c6285b649a9aa79a96fe",
+      "bytes": 3799187,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0063.xml.gz": {
+      "sha256": "fdfb23991f8545d141afe7ffc9d92acb533341f4b854ed7fbfa66a8876300aa3",
+      "bytes": 3723339,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0064.xml.gz": {
+      "sha256": "576c05fd9ff98630d610269b09e47981f33a4fd85fb18ba632778211f3c5ed24",
+      "bytes": 3709491,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0065.xml.gz": {
+      "sha256": "30fe42e92c747788c70b3da8c5e562811c92bf85065500a3bb576b961238c858",
+      "bytes": 3962265,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0066.xml.gz": {
+      "sha256": "0632d625f3c6e8abb5d497a0b1b03bda83325dd76e0f0c05bfd020810ce495a2",
+      "bytes": 4200047,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0067.xml.gz": {
+      "sha256": "f69bbb31c7f242ce2a3747e888d72d9f58fd56dcb92877ea05777d0657bb2320",
+      "bytes": 4078185,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0068.xml.gz": {
+      "sha256": "92389f50b26d09d6f2c661e3db767c87d8907fb51520feae789bada0332a3f95",
+      "bytes": 3754697,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0069.xml.gz": {
+      "sha256": "172710b0658002e40dc601884023142f22ee3025079300f57232e77c7f5f5278",
+      "bytes": 4115774,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0070.xml.gz": {
+      "sha256": "074a5b1e5117905091f864def325c279563046f94acb43c27771fa0e3c26dd5d",
+      "bytes": 3510433,
+      "stored": "gzip"
+    },
+    "raw/pubmed/efetch-0071.xml.gz": {
+      "sha256": "37f819176b21355af084e26e6d46d974b9924940e99b9a3fd734cfb2ee439d63",
+      "bytes": 1839289,
+      "stored": "gzip"
+    },
+    "raw/qrels-abstracts.2019.txt": {
+      "sha256": "5c563bc20eb6e7e3941a799fd2a8a47e9058ae8bb7acbe510609ede4e8331412",
+      "bytes": 287461,
+      "stored": "plain"
+    },
+    "raw/topics2019.xml": {
+      "sha256": "6478a0e1798f944997df36e62e57ea4e98fc2a0e018e9892bfeaa98f4d4280b9",
+      "bytes": 6302,
+      "stored": "plain"
+    },
+    "topics.jsonl": {
+      "sha256": "e1a8c0036eea9d713c6928309008c7e1a641bbd447a26cb4d5f86326901db2ef",
+      "bytes": 4407,
+      "stored": "plain"
+    }
+  }
+}

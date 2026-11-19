@@ -1,0 +1,788 @@
+{
+  "ceilings": {
+    "definitely_max": 279,
+    "definitely_median": 36.5,
+    "definitely_min": 0,
+    "relevant_max": 422,
+    "relevant_median": 90.5,
+    "relevant_min": 5,
+    "rows": [
+      {
+        "definitely": 1,
+        "recall_at_10_ceiling": 0.028328611898016998,
+        "relevant": 353,
+        "topic": 1
+      },
+      {
+        "definitely": 10,
+        "recall_at_10_ceiling": 0.02824858757062147,
+        "relevant": 354,
+        "topic": 2
+      },
+      {
+        "definitely": 16,
+        "recall_at_10_ceiling": 0.5555555555555556,
+        "relevant": 18,
+        "topic": 3
+      },
+      {
+        "definitely": 70,
+        "recall_at_10_ceiling": 0.04484304932735426,
+        "relevant": 223,
+        "topic": 4
+      },
+      {
+        "definitely": 0,
+        "recall_at_10_ceiling": 0.08928571428571429,
+        "relevant": 112,
+        "topic": 5
+      },
+      {
+        "definitely": 0,
+        "recall_at_10_ceiling": 0.025974025974025976,
+        "relevant": 385,
+        "topic": 6
+      },
+      {
+        "definitely": 230,
+        "recall_at_10_ceiling": 0.023696682464454975,
+        "relevant": 422,
+        "topic": 7
+      },
+      {
+        "definitely": 9,
+        "recall_at_10_ceiling": 0.14285714285714285,
+        "relevant": 70,
+        "topic": 8
+      },
+      {
+        "definitely": 131,
+        "recall_at_10_ceiling": 0.04132231404958678,
+        "relevant": 242,
+        "topic": 9
+      },
+      {
+        "definitely": 4,
+        "recall_at_10_ceiling": 0.12048192771084337,
+        "relevant": 83,
+        "topic": 10
+      },
+      {
+        "definitely": 40,
+        "recall_at_10_ceiling": 0.07142857142857142,
+        "relevant": 140,
+        "topic": 11
+      },
+      {
+        "definitely": 3,
+        "recall_at_10_ceiling": 0.30303030303030304,
+        "relevant": 33,
+        "topic": 12
+      },
+      {
+        "definitely": 2,
+        "recall_at_10_ceiling": 0.136986301369863,
+        "relevant": 73,
+        "topic": 13
+      },
+      {
+        "definitely": 49,
+        "recall_at_10_ceiling": 0.19230769230769232,
+        "relevant": 52,
+        "topic": 14
+      },
+      {
+        "definitely": 158,
+        "recall_at_10_ceiling": 0.028901734104046242,
+        "relevant": 346,
+        "topic": 15
+      },
+      {
+        "definitely": 179,
+        "recall_at_10_ceiling": 0.03663003663003663,
+        "relevant": 273,
+        "topic": 16
+      },
+      {
+        "definitely": 41,
+        "recall_at_10_ceiling": 0.1282051282051282,
+        "relevant": 78,
+        "topic": 17
+      },
+      {
+        "definitely": 2,
+        "recall_at_10_ceiling": 0.08771929824561403,
+        "relevant": 114,
+        "topic": 18
+      },
+      {
+        "definitely": 59,
+        "recall_at_10_ceiling": 0.14492753623188406,
+        "relevant": 69,
+        "topic": 19
+      },
+      {
+        "definitely": 38,
+        "recall_at_10_ceiling": 0.20408163265306123,
+        "relevant": 49,
+        "topic": 20
+      },
+      {
+        "definitely": 121,
+        "recall_at_10_ceiling": 0.056818181818181816,
+        "relevant": 176,
+        "topic": 21
+      },
+      {
+        "definitely": 109,
+        "recall_at_10_ceiling": 0.07352941176470588,
+        "relevant": 136,
+        "topic": 22
+      },
+      {
+        "definitely": 23,
+        "recall_at_10_ceiling": 0.4,
+        "relevant": 25,
+        "topic": 23
+      },
+      {
+        "definitely": 1,
+        "recall_at_10_ceiling": 0.2564102564102564,
+        "relevant": 39,
+        "topic": 24
+      },
+      {
+        "definitely": 233,
+        "recall_at_10_ceiling": 0.039525691699604744,
+        "relevant": 253,
+        "topic": 25
+      },
+      {
+        "definitely": 35,
+        "recall_at_10_ceiling": 0.1724137931034483,
+        "relevant": 58,
+        "topic": 26
+      },
+      {
+        "definitely": 22,
+        "recall_at_10_ceiling": 0.054945054945054944,
+        "relevant": 182,
+        "topic": 27
+      },
+      {
+        "definitely": 279,
+        "recall_at_10_ceiling": 0.03125,
+        "relevant": 320,
+        "topic": 28
+      },
+      {
+        "definitely": 13,
+        "recall_at_10_ceiling": 0.29411764705882354,
+        "relevant": 34,
+        "topic": 29
+      },
+      {
+        "definitely": 26,
+        "recall_at_10_ceiling": 0.3333333333333333,
+        "relevant": 30,
+        "topic": 30
+      },
+      {
+        "definitely": 8,
+        "recall_at_10_ceiling": 0.625,
+        "relevant": 16,
+        "topic": 31
+      },
+      {
+        "definitely": 20,
+        "recall_at_10_ceiling": 0.4,
+        "relevant": 25,
+        "topic": 32
+      },
+      {
+        "definitely": 3,
+        "recall_at_10_ceiling": 1.0,
+        "relevant": 5,
+        "topic": 33
+      },
+      {
+        "definitely": 65,
+        "recall_at_10_ceiling": 0.14084507042253522,
+        "relevant": 71,
+        "topic": 34
+      },
+      {
+        "definitely": 142,
+        "recall_at_10_ceiling": 0.047619047619047616,
+        "relevant": 210,
+        "topic": 35
+      },
+      {
+        "definitely": 85,
+        "recall_at_10_ceiling": 0.10204081632653061,
+        "relevant": 98,
+        "topic": 36
+      },
+      {
+        "definitely": 130,
+        "recall_at_10_ceiling": 0.06666666666666667,
+        "relevant": 150,
+        "topic": 37
+      },
+      {
+        "definitely": 63,
+        "recall_at_10_ceiling": 0.15625,
+        "relevant": 64,
+        "topic": 38
+      },
+      {
+        "definitely": 144,
+        "recall_at_10_ceiling": 0.06451612903225806,
+        "relevant": 155,
+        "topic": 39
+      },
+      {
+        "definitely": 7,
+        "recall_at_10_ceiling": 1.0,
+        "relevant": 8,
+        "topic": 40
+      }
+    ],
+    "topics_under_10_definitely": 12,
+    "topics_under_10_relevant": 2
+  },
+  "empty_abstracts": {
+    "documents": 14097,
+    "empty": 476,
+    "empty_and_definitely_relevant": 38,
+    "empty_and_relevant": 64,
+    "share": 0.03376604951408101
+  },
+  "integrity": {
+    "balances": true,
+    "extra_fetched_not_judged": 0,
+    "fetched": 14097,
+    "judged": 14103,
+    "missing": 6,
+    "missing_reasons": {
+      "not returned by efetch": 6
+    },
+    "unaccounted": 0
+  },
+  "label_spread": {
+    "judgments": 18316,
+    "labels": {
+      "0": 12772,
+      "1": 2973,
+      "2": 2571
+    },
+    "per_topic_max": 734,
+    "per_topic_median": 440.0,
+    "per_topic_min": 324,
+    "topics": 40
+  },
+  "non_evidence": {
+    "flagged": 195,
+    "flagged_and_relevant": 47,
+    "kinds": {
+      "Comment": 148,
+      "Editorial": 67,
+      "Published Erratum": 3,
+      "Retracted Publication": 23
+    }
+  },
+  "shared_documents": {
+    "documents": 14103,
+    "documents_at_max": 4,
+    "judged_under_more_than_one_topic": 1739,
+    "max_topics_for_one_document": 40,
+    "multi_topic_with_differing_labels": 759
+  },
+  "unanswerable": {
+    "count": 2,
+    "topics": [
+      {
+        "definitely": 0,
+        "disease": "cervical cancer",
+        "gene": "ERBB2 (S310Y)",
+        "judged": 537,
+        "not_relevant": 425,
+        "partially": 112,
+        "topic": 5
+      },
+      {
+        "definitely": 0,
+        "disease": "non-small cell lung cancer",
+        "gene": "EGFR (D770N)",
+        "judged": 734,
+        "not_relevant": 349,
+        "partially": 385,
+        "topic": 6
+      }
+    ]
+  },
+  "variant_literacy": {
+    "median_gene_share": 0.9317998385794997,
+    "median_variant_share_where_named": 0.1896005072923272,
+    "rows": [
+      {
+        "gene": "BRAF (E586K)",
+        "gene_present": 347,
+        "names_a_variant": true,
+        "neither": 6,
+        "relevant": 353,
+        "topic": 1,
+        "variant_present": 1,
+        "variant_tokens": [
+          "E586K"
+        ]
+      },
+      {
+        "gene": "BRAF (V600E)",
+        "gene_present": 331,
+        "names_a_variant": true,
+        "neither": 20,
+        "relevant": 354,
+        "topic": 2,
+        "variant_present": 224,
+        "variant_tokens": [
+          "V600E"
+        ]
+      },
+      {
+        "gene": "ATM deletion",
+        "gene_present": 17,
+        "names_a_variant": true,
+        "neither": 1,
+        "relevant": 18,
+        "topic": 3,
+        "variant_present": 0,
+        "variant_tokens": [
+          "deletion"
+        ]
+      },
+      {
+        "gene": "ERBB2 amplification",
+        "gene_present": 63,
+        "names_a_variant": true,
+        "neither": 71,
+        "relevant": 223,
+        "topic": 4,
+        "variant_present": 123,
+        "variant_tokens": [
+          "amplification"
+        ]
+      },
+      {
+        "gene": "ERBB2 (S310Y)",
+        "gene_present": 60,
+        "names_a_variant": true,
+        "neither": 52,
+        "relevant": 112,
+        "topic": 5,
+        "variant_present": 1,
+        "variant_tokens": [
+          "S310Y"
+        ]
+      },
+      {
+        "gene": "EGFR (D770N)",
+        "gene_present": 381,
+        "names_a_variant": true,
+        "neither": 4,
+        "relevant": 385,
+        "topic": 6,
+        "variant_present": 0,
+        "variant_tokens": [
+          "D770N"
+        ]
+      },
+      {
+        "gene": "EGFR (T790M)",
+        "gene_present": 421,
+        "names_a_variant": true,
+        "neither": 0,
+        "relevant": 422,
+        "topic": 7,
+        "variant_present": 260,
+        "variant_tokens": [
+          "T790M"
+        ]
+      },
+      {
+        "gene": "FGFR3 (S249C)",
+        "gene_present": 70,
+        "names_a_variant": true,
+        "neither": 0,
+        "relevant": 70,
+        "topic": 8,
+        "variant_present": 10,
+        "variant_tokens": [
+          "S249C"
+        ]
+      },
+      {
+        "gene": "KIT (exon 9 502_503 duplication)",
+        "gene_present": 238,
+        "names_a_variant": true,
+        "neither": 4,
+        "relevant": 242,
+        "topic": 9,
+        "variant_present": 0,
+        "variant_tokens": [
+          "exon 9 502_503 duplication"
+        ]
+      },
+      {
+        "gene": "KIT (L576P), KIT amplification",
+        "gene_present": 80,
+        "names_a_variant": true,
+        "neither": 2,
+        "relevant": 83,
+        "topic": 10,
+        "variant_present": 14,
+        "variant_tokens": [
+          "KIT amplification",
+          "L576P"
+        ]
+      },
+      {
+        "gene": "PDGFRA (D842V)",
+        "gene_present": 130,
+        "names_a_variant": true,
+        "neither": 7,
+        "relevant": 140,
+        "topic": 11,
+        "variant_present": 40,
+        "variant_tokens": [
+          "D842V"
+        ]
+      },
+      {
+        "gene": "RANBP2-ALK fusion",
+        "gene_present": 2,
+        "names_a_variant": true,
+        "neither": 24,
+        "relevant": 33,
+        "topic": 12,
+        "variant_present": 9,
+        "variant_tokens": [
+          "fusion"
+        ]
+      },
+      {
+        "gene": "EZR-ROS1 fusion",
+        "gene_present": 2,
+        "names_a_variant": true,
+        "neither": 38,
+        "relevant": 73,
+        "topic": 13,
+        "variant_present": 35,
+        "variant_tokens": [
+          "fusion"
+        ]
+      },
+      {
+        "gene": "MLH1 methylation suppression (microsatellite instability)",
+        "gene_present": 45,
+        "names_a_variant": true,
+        "neither": 0,
+        "relevant": 52,
+        "topic": 14,
+        "variant_present": 44,
+        "variant_tokens": [
+          "microsatellite instability",
+          "methylation suppression"
+        ]
+      },
+      {
+        "gene": "KRAS (G12V), high tumor mutational burden",
+        "gene_present": 259,
+        "names_a_variant": true,
+        "neither": 82,
+        "relevant": 346,
+        "topic": 15,
+        "variant_present": 37,
+        "variant_tokens": [
+          "high tumor mutational burden",
+          "G12V"
+        ]
+      },
+      {
+        "gene": "BRAF (V600E)",
+        "gene_present": 267,
+        "names_a_variant": true,
+        "neither": 4,
+        "relevant": 273,
+        "topic": 16,
+        "variant_present": 220,
+        "variant_tokens": [
+          "V600E"
+        ]
+      },
+      {
+        "gene": "IDH1 (R132H)",
+        "gene_present": 75,
+        "names_a_variant": true,
+        "neither": 3,
+        "relevant": 78,
+        "topic": 17,
+        "variant_present": 32,
+        "variant_tokens": [
+          "R132H"
+        ]
+      },
+      {
+        "gene": "SND1-BRAF fusion",
+        "gene_present": 1,
+        "names_a_variant": true,
+        "neither": 90,
+        "relevant": 114,
+        "topic": 18,
+        "variant_present": 24,
+        "variant_tokens": [
+          "fusion"
+        ]
+      },
+      {
+        "gene": "ERBB2 amplification",
+        "gene_present": 19,
+        "names_a_variant": true,
+        "neither": 27,
+        "relevant": 69,
+        "topic": 19,
+        "variant_present": 32,
+        "variant_tokens": [
+          "amplification"
+        ]
+      },
+      {
+        "gene": "BRCA2",
+        "gene_present": 46,
+        "names_a_variant": false,
+        "neither": 3,
+        "relevant": 49,
+        "topic": 20,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "KIT (V654A)",
+        "gene_present": 175,
+        "names_a_variant": true,
+        "neither": 1,
+        "relevant": 176,
+        "topic": 21,
+        "variant_present": 8,
+        "variant_tokens": [
+          "V654A"
+        ]
+      },
+      {
+        "gene": "PIK3CA (E545K)",
+        "gene_present": 131,
+        "names_a_variant": true,
+        "neither": 4,
+        "relevant": 136,
+        "topic": 22,
+        "variant_present": 21,
+        "variant_tokens": [
+          "E545K"
+        ]
+      },
+      {
+        "gene": "AURKA amplification",
+        "gene_present": 16,
+        "names_a_variant": true,
+        "neither": 4,
+        "relevant": 25,
+        "topic": 23,
+        "variant_present": 11,
+        "variant_tokens": [
+          "amplification"
+        ]
+      },
+      {
+        "gene": "PIK3CA (1047H)",
+        "gene_present": 37,
+        "names_a_variant": true,
+        "neither": 2,
+        "relevant": 39,
+        "topic": 24,
+        "variant_present": 0,
+        "variant_tokens": [
+          "1047H"
+        ]
+      },
+      {
+        "gene": "NRAS (Q61H)",
+        "gene_present": 214,
+        "names_a_variant": true,
+        "neither": 39,
+        "relevant": 253,
+        "topic": 25,
+        "variant_present": 2,
+        "variant_tokens": [
+          "Q61H"
+        ]
+      },
+      {
+        "gene": "FGFR1 amplification",
+        "gene_present": 56,
+        "names_a_variant": true,
+        "neither": 1,
+        "relevant": 58,
+        "topic": 26,
+        "variant_present": 50,
+        "variant_tokens": [
+          "amplification"
+        ]
+      },
+      {
+        "gene": "KRAS (G12C)",
+        "gene_present": 158,
+        "names_a_variant": true,
+        "neither": 24,
+        "relevant": 182,
+        "topic": 27,
+        "variant_present": 25,
+        "variant_tokens": [
+          "G12C"
+        ]
+      },
+      {
+        "gene": "BRCA1",
+        "gene_present": 312,
+        "names_a_variant": false,
+        "neither": 8,
+        "relevant": 320,
+        "topic": 28,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "IDH1",
+        "gene_present": 33,
+        "names_a_variant": false,
+        "neither": 1,
+        "relevant": 34,
+        "topic": 29,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "PIK3R1",
+        "gene_present": 27,
+        "names_a_variant": false,
+        "neither": 3,
+        "relevant": 30,
+        "topic": 30,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "ACTA2",
+        "gene_present": 16,
+        "names_a_variant": false,
+        "neither": 0,
+        "relevant": 16,
+        "topic": 31,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "TGFBR2",
+        "gene_present": 21,
+        "names_a_variant": false,
+        "neither": 4,
+        "relevant": 25,
+        "topic": 32,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "KCNQ1",
+        "gene_present": 3,
+        "names_a_variant": false,
+        "neither": 2,
+        "relevant": 5,
+        "topic": 33,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "SCN5A",
+        "gene_present": 71,
+        "names_a_variant": false,
+        "neither": 0,
+        "relevant": 71,
+        "topic": 34,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "PCSK9",
+        "gene_present": 207,
+        "names_a_variant": false,
+        "neither": 3,
+        "relevant": 210,
+        "topic": 35,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "TP53",
+        "gene_present": 69,
+        "names_a_variant": false,
+        "neither": 29,
+        "relevant": 98,
+        "topic": 36,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "LMNA",
+        "gene_present": 135,
+        "names_a_variant": false,
+        "neither": 15,
+        "relevant": 150,
+        "topic": 37,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "STK11",
+        "gene_present": 49,
+        "names_a_variant": false,
+        "neither": 15,
+        "relevant": 64,
+        "topic": 38,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "KCNH2",
+        "gene_present": 87,
+        "names_a_variant": false,
+        "neither": 68,
+        "relevant": 155,
+        "topic": 39,
+        "variant_present": 0,
+        "variant_tokens": []
+      },
+      {
+        "gene": "RYR1",
+        "gene_present": 7,
+        "names_a_variant": false,
+        "neither": 1,
+        "relevant": 8,
+        "topic": 40,
+        "variant_present": 0,
+        "variant_tokens": []
+      }
+    ],
+    "topics_naming_a_variant": 26,
+    "topics_naming_no_variant": 14,
+    "topics_where_a_named_variant_never_appears": 4
+  }
+}

@@ -171,6 +171,7 @@ svg .badge text { fill: var(--bg); font-family: var(--mono); font-size: 10.5px; 
 @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
 .card ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+figure > .card { max-width: 82ch; }
 .note { font-size: 0.9rem; color: var(--muted); }
 
 /* Promise box */
@@ -261,7 +262,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">M1 built · corpus frozen</span>
 </nav>
 
 <main class="page">
@@ -271,9 +272,10 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>Freezing the corpus and auditing the judgments</h1>
   <p class="lede">Folio answers a precision-oncology question from published literature: given a disease, a gene variant and a patient's age and sex, what do the papers support, and where do they not? This first step writes no retrieval code at all. It freezes a benchmark of 40 such questions with <strong>18,316 relevance judgments made by independent human assessors</strong>, downloads the 14,103 abstracts those judgments cover, audits both for defects, and fixes the rules of the experiment in writing before any retrieval exists to be tuned.</p>
   <div class="meta">
-    <span class="pill wait">Awaiting your approval</span>
-    <span>Revision 1 · 18 Nov 2026</span>
+    <span class="pill approved">M1 built · corpus frozen</span>
+    <span>Revision 3 · 18 Nov 2026</span>
     <span>Covers milestone 1 · Freeze the corpus</span>
+    <span>Approved 18 Nov 2026 · D1–D11 settled as recommended</span>
   </div>
 </header>
 
@@ -563,8 +565,14 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <li><span class="k">9</span><p><b>Pre-registration.</b> The split, the metrics, the gate's shape and the controls, written down while no retrieval exists that could be tuned to them.</p></li>
     </ol>
     <div class="card">
-      <h3>Findings already measured, on 18 Nov 2026</h3>
-      <p class="note">These came from probing the real files before this plan was written. The sampled ones are marked; M1 recomputes every figure over the whole snapshot.</p>
+      <h3>What the plan expected, and what M1 measured</h3>
+      <p class="note"><b>Revision 3.</b> The figures below were sampled before the plan was written. Milestone 1 has now computed every one over the whole snapshot — see <a href="../../reports/corpus-audit.md">the corpus audit</a>. Three came back differently, and they are corrected here rather than quietly updated:</p>
+      <ul>
+        <li><b>Empty abstracts: 3.4%, not 5%.</b> The sample said 10 of 200; the real figure is 476 of 14,097, and <b>64 of them were judged relevant, 38 definitely relevant</b> — the number the sample could not have given.</li>
+        <li><b>Audit question 5 was asking the wrong question.</b> Its first run said the variant string appears in a median of 0.8% of relevant documents and that 18 topics never mention it. Both were arithmetically right and both misled: <b>14 of the 40 topics name no variant at all</b> (<code>TP53</code>, <code>BRCA1</code>), so there was nothing to find. Separated properly: of the <b>26 topics that do name a variant</b>, the median share is <b>19.0%</b>, and <b>4</b> name a variant that never appears. The conflation would have sent the M3 gate design the wrong way.</li>
+        <li><b>Six judged PMIDs were not returned by PubMed at all</b>, which the plan did not anticipate. They are listed in <code>missing.json</code> with a reason, and audit question 8 balances: 14,097 + 6 = 14,103.</li>
+      </ul>
+      <p class="note">The sampled figures, as the plan originally stated them:</p>
       <ul>
         <li><b>2 of 40 topics have no definitely-relevant document at all.</b> Topic 5 (cervical cancer, ERBB2 S310Y) and topic 6 (NSCLC, EGFR D770N).</li>
         <li>Topic 6 is judged against <b>734 documents, of which 385 are only partially relevant and none is definitely relevant.</b></li>
@@ -937,20 +945,20 @@ missing, with reason:     ?
   <div class="section-head">
     <div class="eyebrow">Your call</div>
     <h2>Decisions before I build</h2>
-    <p class="prose">D1 and D2 are settled by measurement and are here for the record. The rest are yours. Anything that installs software, creates an account or sends your personal details is yours to run, not mine.</p>
+    <p class="prose"><b>Approved 18 November 2026.</b> D1 to D11 are settled as recommended below and the build follows them. D12 is a standing offer about a different project and nothing here waits on it.</p>
   </div>
   <div class="decisions">
     <div class="decision settled"><span class="k">D1</span><span class="q">The benchmark · settled by measurement</span><span class="rec">TREC Precision Medicine 2019: 40 topics, 18,316 judgments, 14,103 judged abstracts. Reachable with no account and no key, measured 18 Nov 2026. It beat SciFact (only 300 labelled development claims, test labels hidden behind a leaderboard) and TREC Clinical Trials (a fine benchmark, but 20.5% of its judged trials have been edited since judging, and its version-history endpoint returns 403).</span></div>
     <div class="decision settled"><span class="k">D2</span><span class="q">Folio before Bedline · settled by measurement</span><span class="rec">Bedline's open demo holds 140 ICU stays against the ~94,000 in the credentialed release. Recorded with its figures in the scope section above.</span></div>
-    <div class="decision"><span class="k">D3</span><span class="q">The split: 20 development, 20 held-out</span><span class="rec">Recommended, with the seed committed in M1. 20 held-out topics is small, and the plan should say so rather than imply precision it cannot have. The alternative — 30 development, 10 held-out — buys tuning room at the cost of a held-out set too small to mean much. I recommend the even split and an honest caveat.</span></div>
-    <div class="decision"><span class="k">D4</span><span class="q">A second held-out year</span><span class="rec">Recommended to defer, and to record the option now. TREC PM also ran in 2017 and 2018, so a second, genuinely independent held-out set exists if M3's fixes need measuring without touching the 2019 topics — which is exactly the trap Variant fell into and had to disclose. Deferring costs nothing; promising it now and skipping it would cost credibility.</span></div>
-    <div class="decision"><span class="k">D5</span><span class="q">Primary metric: nDCG at 10, graded</span><span class="rec">Recommended. It uses the partial-relevance labels the assessors actually wrote, and 10 is the number of results a researcher would really read. Recall at 100 and precision at 10 are declared secondaries. If you would rather lead with recall — "did it find the evidence at all" — say so now; after the first score it is no longer a free choice.</span></div>
-    <div class="decision"><span class="k">D6</span><span class="q">Your email in the PubMed requests</span><span class="rec"><b>Your call, and I will not assume.</b> NCBI asks automated clients to identify themselves with a tool name and a contact email. I recommend sending only a generic tool name and <b>no email address</b>, which is what the service accepts in practice at this request volume — about 71 requests, one time. Say the word if you would rather it carried your address, and I will add it; I will not put your email into an outside service's logs without you asking me to.</span></div>
-    <div class="decision"><span class="k">D7</span><span class="q">Documents with no abstract</span><span class="rec">Recommended: keep every one, flag it, and report how many relevant documents are among them. They are a real limit on an abstract-only retriever and the honest move is to measure the limit, not to delete the evidence of it.</span></div>
-    <div class="decision"><span class="k">D8</span><span class="q">Full text, and tables</span><span class="rec">Recommended out of scope for M1 and M2. Only 15% of the judged documents are in the open-access subset, so a full-text route would cover a shifting sixth of the corpus and make every comparison ambiguous. The roadmap's ambition to preserve table context is real but belongs to a later milestone, on a corpus chosen for it.</span></div>
-    <div class="decision"><span class="k">D9</span><span class="q">The accent colour</span><span class="rec">The roadmap gives Folio terracotta <code>#995d3c</code>. That sits close to the amber <code>--warn</code> token this template uses for decisions and for the "awaiting approval" pill, so this page uses a darker, redder <code>#8c4a2f</code> and shifts warn to <code>#8a6508</code>. Cohort Atlas made the same kind of swap when its roadmap violet collided with the purple beginner boxes. Say if you would rather keep the roadmap value exactly.</span></div>
-    <div class="decision"><span class="k">D10</span><span class="q">Dependencies</span><span class="rec">M1 needs none, and I recommend keeping it that way. M2 is where embeddings arrive, and that install is yours to run when we get there. One thing to know in advance: <code>torch</code> does resolve from prebuilt wheels on this Mac — I checked — so M2 will not hit the wall that stopped <code>scikit-survival</code> in Cohort Atlas.</span></div>
-    <div class="decision"><span class="k">D11</span><span class="q">The first commit</span><span class="rec">Recommended: this plan alone, committed now, with the status pill reading "Awaiting your approval". Code follows only after you approve. No GitHub remote and no push — all four projects are still local, deliberately.</span></div>
+    <div class="decision settled"><span class="k">D3</span><span class="q">The split: 20 development, 20 held-out</span><span class="rec">Recommended, with the seed committed in M1. 20 held-out topics is small, and the plan should say so rather than imply precision it cannot have. The alternative — 30 development, 10 held-out — buys tuning room at the cost of a held-out set too small to mean much. I recommend the even split and an honest caveat.</span></div>
+    <div class="decision settled"><span class="k">D4</span><span class="q">A second held-out year</span><span class="rec">Recommended to defer, and to record the option now. TREC PM also ran in 2017 and 2018, so a second, genuinely independent held-out set exists if M3's fixes need measuring without touching the 2019 topics — which is exactly the trap Variant fell into and had to disclose. Deferring costs nothing; promising it now and skipping it would cost credibility.</span></div>
+    <div class="decision settled"><span class="k">D5</span><span class="q">Primary metric: nDCG at 10, graded</span><span class="rec">Recommended. It uses the partial-relevance labels the assessors actually wrote, and 10 is the number of results a researcher would really read. Recall at 100 and precision at 10 are declared secondaries. If you would rather lead with recall — "did it find the evidence at all" — say so now; after the first score it is no longer a free choice.</span></div>
+    <div class="decision settled"><span class="k">D6</span><span class="q">Your email in the PubMed requests</span><span class="rec"><b>Your call, and I will not assume.</b> NCBI asks automated clients to identify themselves with a tool name and a contact email. I recommend sending only a generic tool name and <b>no email address</b>, which is what the service accepts in practice at this request volume — about 71 requests, one time. Say the word if you would rather it carried your address, and I will add it; I will not put your email into an outside service's logs without you asking me to.</span></div>
+    <div class="decision settled"><span class="k">D7</span><span class="q">Documents with no abstract</span><span class="rec">Recommended: keep every one, flag it, and report how many relevant documents are among them. They are a real limit on an abstract-only retriever and the honest move is to measure the limit, not to delete the evidence of it.</span></div>
+    <div class="decision settled"><span class="k">D8</span><span class="q">Full text, and tables</span><span class="rec">Recommended out of scope for M1 and M2. Only 15% of the judged documents are in the open-access subset, so a full-text route would cover a shifting sixth of the corpus and make every comparison ambiguous. The roadmap's ambition to preserve table context is real but belongs to a later milestone, on a corpus chosen for it.</span></div>
+    <div class="decision settled"><span class="k">D9</span><span class="q">The accent colour</span><span class="rec">The roadmap gives Folio terracotta <code>#995d3c</code>. That sits close to the amber <code>--warn</code> token this template uses for decisions and for the "awaiting approval" pill, so this page uses a darker, redder <code>#8c4a2f</code> and shifts warn to <code>#8a6508</code>. Cohort Atlas made the same kind of swap when its roadmap violet collided with the purple beginner boxes. Say if you would rather keep the roadmap value exactly.</span></div>
+    <div class="decision settled"><span class="k">D10</span><span class="q">Dependencies</span><span class="rec">M1 needs none, and I recommend keeping it that way. M2 is where embeddings arrive, and that install is yours to run when we get there. One thing to know in advance: <code>torch</code> does resolve from prebuilt wheels on this Mac — I checked — so M2 will not hit the wall that stopped <code>scikit-survival</code> in Cohort Atlas.</span></div>
+    <div class="decision settled"><span class="k">D11</span><span class="q">The first commit</span><span class="rec">Recommended: this plan alone, committed now, with the status pill reading "Awaiting your approval". Code follows only after you approve. No GitHub remote and no push — all four projects are still local, deliberately.</span></div>
     <div class="decision"><span class="k">D12</span><span class="q">Start Bedline's credentialing now?</span><span class="rec">Your call, and nothing here waits on it. If you want Bedline as project five on the full release rather than on 140 stays, the PhysioNet account, the CITI "Data or Specimens Only Research" course and the signed data use agreement are yours to complete, and the review takes days to weeks. Starting the clock now costs this project nothing.</span></div>
   </div>
 </section>
@@ -1006,7 +1014,7 @@ missing, with reason:     ?
   </dl>
 </section>
 
-<footer>Folio · Plan 01 · revision 1 · 18 Nov 2026 · source files: <code>docs/corpus-brief.md</code>, <code>docs/pre-registration.md</code>, <code>reports/corpus-audit.md</code>. Figures marked as sampled were measured on a 200-document sample; milestone 1 recomputes every one over the full snapshot. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
+<footer>Folio · Plan 01 · revision 3 · approved and built 18 Nov 2026 · source files: <code>docs/corpus-brief.md</code>, <code>docs/pre-registration.md</code>, <code>reports/corpus-audit.md</code>. Figures marked as sampled were measured on a 200-document sample; milestone 1 recomputes every one over the full snapshot. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
 
 </main>
 </div>

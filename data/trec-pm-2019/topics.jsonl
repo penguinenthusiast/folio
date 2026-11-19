@@ -1,0 +1,40 @@
+{"demographic": "64-year-old female", "disease": "melanoma", "gene": "BRAF (E586K)", "number": 1}
+{"demographic": "64-year-old male", "disease": "cholangiocarcinoma", "gene": "BRAF (V600E)", "number": 2}
+{"demographic": "50-year-old male", "disease": "prostate cancer", "gene": "ATM deletion", "number": 3}
+{"demographic": "64-year-old male", "disease": "gastric cancer", "gene": "ERBB2 amplification", "number": 4}
+{"demographic": "45-year-old female", "disease": "cervical cancer", "gene": "ERBB2 (S310Y)", "number": 5}
+{"demographic": "54-year-old female", "disease": "non-small cell lung cancer", "gene": "EGFR (D770N)", "number": 6}
+{"demographic": "50-year-old male", "disease": "non-small cell lung cancer", "gene": "EGFR (T790M)", "number": 7}
+{"demographic": "64-year-old male", "disease": "bladder cancer", "gene": "FGFR3 (S249C)", "number": 8}
+{"demographic": "58-year-old male", "disease": "gastrointestinal stromal tumor", "gene": "KIT (exon 9 502_503 duplication)", "number": 9}
+{"demographic": "62-year-old female", "disease": "mucosal melanoma", "gene": "KIT (L576P), KIT amplification", "number": 10}
+{"demographic": "56-year-old female", "disease": "gastrointestinal stromal tumor", "gene": "PDGFRA (D842V)", "number": 11}
+{"demographic": "32-year-old female", "disease": "inflammatory myofibroblastic tumor", "gene": "RANBP2-ALK fusion", "number": 12}
+{"demographic": "72-year-old male", "disease": "lung adenocarcinoma", "gene": "EZR-ROS1 fusion", "number": 13}
+{"demographic": "68-year-old male", "disease": "colon cancer", "gene": "MLH1 methylation suppression (microsatellite instability)", "number": 14}
+{"demographic": "57-year-old male", "disease": "lung adenocarcinoma", "gene": "KRAS (G12V), high tumor mutational burden", "number": 15}
+{"demographic": "51-year-old female", "disease": "papillary thyroid carcinoma", "gene": "BRAF (V600E)", "number": 16}
+{"demographic": "50-year-old male", "disease": "glioblastoma", "gene": "IDH1 (R132H)", "number": 17}
+{"demographic": "54-year-old female", "disease": "lung adenocarcinoma", "gene": "SND1-BRAF fusion", "number": 18}
+{"demographic": "45-year-old female", "disease": "colon cancer", "gene": "ERBB2 amplification", "number": 19}
+{"demographic": "50-year-old male", "disease": "pancreatic cancer", "gene": "BRCA2", "number": 20}
+{"demographic": "70-year-old male", "disease": "gastrointestinal stromal tumor", "gene": "KIT (V654A)", "number": 21}
+{"demographic": "45-year-old female", "disease": "colon cancer", "gene": "PIK3CA (E545K)", "number": 22}
+{"demographic": "70-year-old female", "disease": "breast cancer", "gene": "AURKA amplification", "number": 23}
+{"demographic": "62-year-old male", "disease": "cholangiocarcinoma", "gene": "PIK3CA (1047H)", "number": 24}
+{"demographic": "32-year-old male", "disease": "melanoma", "gene": "NRAS (Q61H)", "number": 25}
+{"demographic": "65-year-old female", "disease": "squamous cell lung cancer", "gene": "FGFR1 amplification", "number": 26}
+{"demographic": "70-year-old male", "disease": "non-small cell lung cancer", "gene": "KRAS (G12C)", "number": 27}
+{"demographic": "64-year-old female", "disease": "ovarian cancer", "gene": "BRCA1", "number": 28}
+{"demographic": "26-year-old female", "disease": "chondrosarcoma", "gene": "IDH1", "number": 29}
+{"demographic": "58-year-old female", "disease": "endometrial cancer", "gene": "PIK3R1", "number": 30}
+{"demographic": "63-year-old female", "disease": "aortic aneurysm", "gene": "ACTA2", "number": 31}
+{"demographic": "42-year-old male", "disease": "Loeys-Dietz syndrome", "gene": "TGFBR2", "number": 32}
+{"demographic": "15-year-old male", "disease": "long QT syndrome", "gene": "KCNQ1", "number": 33}
+{"demographic": "36-year-old female", "disease": "Brugada syndrome", "gene": "SCN5A", "number": 34}
+{"demographic": "24-year-old female", "disease": "familial hypercholesterolemia", "gene": "PCSK9", "number": 35}
+{"demographic": "14-year-old female", "disease": "Li-Fraumeni syndrome", "gene": "TP53", "number": 36}
+{"demographic": "32-year-old male", "disease": "dilated cardiomyopathy", "gene": "LMNA", "number": 37}
+{"demographic": "11-year-old male", "disease": "Peutz-Jeghers syndrome", "gene": "STK11", "number": 38}
+{"demographic": "19-year-old female", "disease": "long QT syndrome", "gene": "KCNH2", "number": 39}
+{"demographic": "54-year-old male", "disease": "malignant hyperthermia", "gene": "RYR1", "number": 40}
