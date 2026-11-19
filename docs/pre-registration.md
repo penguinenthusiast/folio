@@ -125,12 +125,60 @@ positive findings are worth anything.*
 
 ---
 
+## 11. Predictions for the learned arms
+
+**Added 18 November 2026, when Plan 03 was approved — before any model was
+downloaded, encoded with, or scored.** Milestone 2 part one is complete and its
+bar is nDCG@10 **0.4318** on development topics. Plan 03 adds four arms. These
+are what I expect, written down so that the outcome is capable of surprising
+anyone.
+
+1. **Dense retrieval alone may well lose to BM25.** The bar's score rests almost
+   entirely on matching one rare literal token: adding the gene symbol is worth
+   +0.3196 (95% CI +0.2187, +0.4391), and scrambling that gene drops the score to
+   0.1076 against 0.1122 for the disease alone. Exact rare-token matching is
+   BM25's strength and dense retrieval's known weakness, because `EGFR`, `KRAS`
+   and `BRAF` all mean "a gene implicated in cancer" while being completely
+   different answers. **If dense loses, it is published as readily as a win**
+   (section 10). If it wins by a large margin, prediction 4 is read first.
+2. **The hybrid should beat both arms**, because keyword and dense retrieval fail
+   differently — one misses paraphrase, the other misses exact identifiers.
+3. **The reranker should improve nDCG@10 and leave recall@100 exactly equal to
+   the bar's.** It only reorders the bar's top 100, so it cannot find anything
+   BM25 missed. Any change in recall@100 is a defect, not a result, and a test
+   asserts the equality.
+4. **The scrambled-gene control is more informative for the dense arms than it
+   was for BM25.** Give BM25 the wrong gene and the literal token stops matching.
+   Give a dense model the wrong gene and it may not notice. **If a dense arm's
+   control does not drop toward the disease-only level (≈0.11), that arm is
+   ignoring the gene and scoring on the disease**, and its headline number means
+   nothing regardless of how good it looks.
+5. **Domain pretraining should matter.** A general-web model is run beside the
+   biomedical one so this is a measurement rather than an assumption. If they
+   tie, the biomedical model is not earning its download and the simpler one is
+   preferred.
+
+Nothing in Plan 03 is fine-tuned. All models are pretrained and used as-is, so
+there is no training set and no fitted model file. Models are pinned by revision
+SHA (decision D25), because a hub tag can be moved and a corpus frozen against a
+floating model is not frozen.
+
+---
+
 ## Deviations
 
 Each entry is dated, states what changed and why, and is appended rather than
 replacing the rule above.
 
-*(none yet)*
+### 18 November 2026 — the development/held-out split is spent across two plans, not one
+
+Section 1 says held-out topics may be scored once per system, after that system
+is frozen. Milestone 2 was split into two approved plans (Plan 02's bar, Plan 03's
+learned arms) and **neither touches the held-out topics**. The split is unchanged;
+this entry records only that the development side now carries two plans' worth of
+choices, which makes the eventual held-out run the first and only measurement of
+generalisation. It is noted here so that nobody later mistakes a development
+figure for a held-out one.
 
 ---
 
