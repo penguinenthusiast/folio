@@ -133,6 +133,8 @@ judged relevant, 38 definitely relevant.** They were judged by assessors who cou
 see more than an abstract-only retriever can. They are kept with
 `empty_abstract: true` and never dropped: that 38 is an upper bound on what this
 corpus costs a system reading abstracts alone, and deleting them would hide it.
+**All 476 do still carry a title** — a median of 9 words, against 234 for a document
+with an abstract — so they remain reachable, on about a twenty-sixth of the text.
 
 **195 documents are not primary evidence** — 148 comments, 67 editorials, 23
 retracted publications and 3 errata — and **47 of those were judged relevant to
