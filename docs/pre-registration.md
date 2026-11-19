@@ -163,6 +163,64 @@ there is no training set and no fitted model file. Models are pinned by revision
 SHA (decision D25), because a hub tag can be moved and a corpus frozen against a
 floating model is not frozen.
 
+## 12. The synthesis comparison, and what counts as the model losing
+
+**Added 19 November 2026, when Plan 05 was approved — before any API key was
+used and before either writer existed.**
+
+Milestone 3 part one built the gate: 82.5% of what retrieval returns is
+gene-level, and six of twenty development topics are declined. Part two writes
+the answer twice, with a **template** that uses no model and a **bounded
+language model**, both checked by one assembler.
+
+**The losing condition, fixed now.** If the model matches the template on every
+checkable measure — claims produced, assembler violations, gate fidelity,
+citation relevance — then **the template ships** and the model stays out of the
+system milestone 4 freezes. Fluency is not on the scorecard. Ligand reached
+exactly this outcome, published it, and kept a language model out of its
+shipped path; that is a legitimate result and it is recorded as one here before
+either arm is built.
+
+### Predictions
+
+1. **The template will not be beaten on correctness.** The gate has already
+   settled what may be claimed and the passages are already classified;
+   composing that into sentences is bookkeeping. Any advantage the model has
+   will be in fluency.
+
+2. **The model will violate the assembler sometimes.** Variant measured 6
+   forbidden claims in 447; Ligand had 1 run in 9 write a value into a field
+   typed for identifiers. A non-zero violation rate is expected. **Zero would be
+   more suspicious than a few**, and would send me looking for a check that
+   never fires.
+
+3. **Gate fidelity will be perfect, because it is structural.** No claim can be
+   made at variant level on a declined topic, since the assembler refuses it.
+   This is a property of the pipeline, not a hope about the model. **If it is
+   ever non-zero, the assembler is broken, not the model.**
+
+4. **Three runs will disagree on wording, not on claims.** At temperature 0 a
+   model is near-deterministic but not identical across calls. If the *claims*
+   vary between runs, the model is unstable on this task and that instability is
+   the finding.
+
+### What is not measured
+
+**Factual correctness of the prose.** The assembler checks sourcing — that every
+claim cites passages that were retrieved and that license its strength. It
+cannot check whether the sentence about those passages is true. A claim can cite
+three excellent papers and misstate what they found, and nothing in this
+milestone would notice. Variant used model review for its equivalent and
+disclosed that a model was marking a model. Folio names the gap instead of
+filling it badly.
+
+### A deliberate non-engineering choice
+
+**A malformed model response is not retried.** Retrying until something parses
+turns a real failure rate into an apparent zero, and publishes a number about
+the retry loop rather than about the model. A product would retry; this is a
+measurement, and the case study will say so.
+
 ---
 
 ## Deviations

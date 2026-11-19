@@ -263,7 +263,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill wait toc-status">Awaiting your approval</span>
+  <span class="pill approved toc-status">Approved · building</span>
 </nav>
 
 <main class="page">
@@ -273,8 +273,9 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>Writing the answer, and proving it did not overreach</h1>
   <p class="lede">The gate has already decided what Folio is permitted to claim. This step writes the claim — twice. A <strong><a class="term" href="#g-template">template</a></strong> composes it from the classified passages with no model at all, and a <strong>bounded <a class="term" href="#g-llm">language model</a></strong> writes it as prose. Both pass through an <a class="term" href="#g-assembler">assembler</a> that checks every claim against the passages actually retrieved and rejects anything the evidence does not license. This is the project's first API key and its first spending, and the measured estimate for the whole milestone is <strong>about five cents</strong>.</p>
   <div class="meta">
-    <span class="pill wait">Awaiting your approval</span>
-    <span>Revision 1 · 19 Nov 2026</span>
+    <span class="pill approved">Approved · building</span>
+    <span>Revision 2 · 19 Nov 2026</span>
+    <span>Approved 19 Nov 2026 · D43–D52 settled as recommended</span>
     <span>Covers milestone 3, part two of two · Add cited synthesis</span>
   </div>
 </header>
@@ -801,19 +802,19 @@ one at all</div>
   <div class="section-head">
     <div class="eyebrow">Your call</div>
     <h2>Decisions before I build</h2>
-    <p class="prose">D1–D12 Plan 01, D13–D22 Plan 02, D23–D32 Plan 03, D33–D42 Plan 04. <b>D44 needs you at a keyboard</b>; the rest are recommendations.</p>
+    <p class="prose"><b>Approved 19 November 2026.</b> D43 to D52 are settled as recommended. <b>D44 needs an OpenRouter key from you</b>; the template arm, the assembler and the comparison harness need nothing and are built either way.</p>
   </div>
   <div class="decisions">
-    <div class="decision"><span class="k">D43</span><span class="q">Build both arms, and let the template win if it wins</span><span class="rec">Recommended, and the losing condition is written into the pre-registration before either is built: <b>if the model matches the template on every checkable measure, the template ships</b> and the model stays out of milestone 4's frozen path. Ligand reached exactly that outcome and published it; it is the most useful finding that project produced.</span></div>
-    <div class="decision"><span class="k">D44</span><span class="q">The API key — yours to supply</span><span class="rec"><b>This is the one that needs you.</b> An OpenRouter key in <code>folio/.env</code>, which is gitignored. The template arm needs nothing and runs offline, so if you would rather not, say so and this plan builds the template, the assembler and the comparison harness, and leaves the model arm unrun with the harness ready.</span></div>
-    <div class="decision"><span class="k">D45</span><span class="q">Model: <code>deepseek/deepseek-v4.1-flash</code> at temperature 0</span><span class="rec">Recommended. The same family Variant used, through the same provider, at $0.051/M prompt. Cheap enough that cost is not a design constraint, and keeping the portfolio on one provider means the three projects' spend figures are comparable.</span></div>
-    <div class="decision"><span class="k">D46</span><span class="q">A $3 hard cap, enforced by a persisted ledger</span><span class="rec">Recommended. The measured estimate for this milestone is <b>about five cents</b>; $3 is roughly sixty times that, and a run that would exceed it does not start. The ledger persists across commands, because the realistic overrun is a dozen small runs rather than one big one. Variant used $10 and spent $0.98; Ligand used $5.</span></div>
-    <div class="decision"><span class="k">D47</span><span class="q">Typed claims, not prose, from both arms</span><span class="rec">Recommended, and it is the decision the rest depends on. Each claim carries its text, its level and its citations; prose is assembled from claims that already passed. Asking for a paragraph and checking it afterwards is the common approach and it makes every check an interpretation rather than a lookup.</span></div>
-    <div class="decision"><span class="k">D48</span><span class="q">Three runs per topic for the model</span><span class="rec">Recommended, Ligand's rule: a single run is not a measurement for a model. Sixty calls, about 1.5 cents. If the three runs disagree on <em>claims</em> rather than wording, that instability is the finding and goes in the report.</span></div>
-    <div class="decision"><span class="k">D49</span><span class="q">No retry on a malformed response</span><span class="rec">Recommended for this milestone, with the caveat recorded. Retrying until something parses turns a real failure rate into an apparent zero and publishes a number about the retry loop instead of the model. A product would retry; the case study will say so plainly.</span></div>
-    <div class="decision"><span class="k">D50</span><span class="q">What is measured, and what cannot be</span><span class="rec">Recommended: claims produced, assembler violations, gate fidelity, citation relevance against the judgments, latency and cost. <b>Factual correctness of the prose is not measurable here</b> and the report will say so rather than implying the checks cover it. Variant used model review for its equivalent and disclosed that a model was marking a model; I would rather name the gap than fill it badly.</span></div>
-    <div class="decision"><span class="k">D51</span><span class="q">Cache every response, keep every trace</span><span class="rec">Recommended, as both earlier projects do. A cached rerun is free and must not overwrite the trace holding the live timing. Traces for failed runs are kept too — they are the evidence for the violation rate.</span></div>
-    <div class="decision"><span class="k">D52</span><span class="q">Development topics only, for the last time</span><span class="rec">Recommended. The held-out twenty are still unread after five plans, and milestone 4 spends them once on whichever arm this comparison recommends freezing. Topic 6 — EGFR D770N, the case this project was scoped around — is among them, and the gate has never seen it.</span></div>
+    <div class="decision settled"><span class="k">D43</span><span class="q">Build both arms, and let the template win if it wins</span><span class="rec">Recommended, and the losing condition is written into the pre-registration before either is built: <b>if the model matches the template on every checkable measure, the template ships</b> and the model stays out of milestone 4's frozen path. Ligand reached exactly that outcome and published it; it is the most useful finding that project produced.</span></div>
+    <div class="decision settled"><span class="k">D44</span><span class="q">The API key — yours to supply</span><span class="rec"><b>This is the one that needs you.</b> An OpenRouter key in <code>folio/.env</code>, which is gitignored. The template arm needs nothing and runs offline, so if you would rather not, say so and this plan builds the template, the assembler and the comparison harness, and leaves the model arm unrun with the harness ready.</span></div>
+    <div class="decision settled"><span class="k">D45</span><span class="q">Model: <code>deepseek/deepseek-v4.1-flash</code> at temperature 0</span><span class="rec">Recommended. The same family Variant used, through the same provider, at $0.051/M prompt. Cheap enough that cost is not a design constraint, and keeping the portfolio on one provider means the three projects' spend figures are comparable.</span></div>
+    <div class="decision settled"><span class="k">D46</span><span class="q">A $3 hard cap, enforced by a persisted ledger</span><span class="rec">Recommended. The measured estimate for this milestone is <b>about five cents</b>; $3 is roughly sixty times that, and a run that would exceed it does not start. The ledger persists across commands, because the realistic overrun is a dozen small runs rather than one big one. Variant used $10 and spent $0.98; Ligand used $5.</span></div>
+    <div class="decision settled"><span class="k">D47</span><span class="q">Typed claims, not prose, from both arms</span><span class="rec">Recommended, and it is the decision the rest depends on. Each claim carries its text, its level and its citations; prose is assembled from claims that already passed. Asking for a paragraph and checking it afterwards is the common approach and it makes every check an interpretation rather than a lookup.</span></div>
+    <div class="decision settled"><span class="k">D48</span><span class="q">Three runs per topic for the model</span><span class="rec">Recommended, Ligand's rule: a single run is not a measurement for a model. Sixty calls, about 1.5 cents. If the three runs disagree on <em>claims</em> rather than wording, that instability is the finding and goes in the report.</span></div>
+    <div class="decision settled"><span class="k">D49</span><span class="q">No retry on a malformed response</span><span class="rec">Recommended for this milestone, with the caveat recorded. Retrying until something parses turns a real failure rate into an apparent zero and publishes a number about the retry loop instead of the model. A product would retry; the case study will say so plainly.</span></div>
+    <div class="decision settled"><span class="k">D50</span><span class="q">What is measured, and what cannot be</span><span class="rec">Recommended: claims produced, assembler violations, gate fidelity, citation relevance against the judgments, latency and cost. <b>Factual correctness of the prose is not measurable here</b> and the report will say so rather than implying the checks cover it. Variant used model review for its equivalent and disclosed that a model was marking a model; I would rather name the gap than fill it badly.</span></div>
+    <div class="decision settled"><span class="k">D51</span><span class="q">Cache every response, keep every trace</span><span class="rec">Recommended, as both earlier projects do. A cached rerun is free and must not overwrite the trace holding the live timing. Traces for failed runs are kept too — they are the evidence for the violation rate.</span></div>
+    <div class="decision settled"><span class="k">D52</span><span class="q">Development topics only, for the last time</span><span class="rec">Recommended. The held-out twenty are still unread after five plans, and milestone 4 spends them once on whichever arm this comparison recommends freezing. Topic 6 — EGFR D770N, the case this project was scoped around — is among them, and the gate has never seen it.</span></div>
   </div>
 </section>
 
@@ -855,7 +856,7 @@ one at all</div>
   </dl>
 </section>
 
-<footer>Folio · Plan 05 · revision 1 · 19 Nov 2026 · covers milestone 3, part two of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/coverage-gate.md</code>, <code>reports/learned-retrieval.md</code>. Costs measured from the real prompts on 19 Nov 2026 at published prices. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
+<footer>Folio · Plan 05 · revision 2 · approved 19 Nov 2026 · covers milestone 3, part two of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/coverage-gate.md</code>, <code>reports/learned-retrieval.md</code>. Costs measured from the real prompts on 19 Nov 2026 at published prices. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
 
 </main>
 </div>
