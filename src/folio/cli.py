@@ -11,11 +11,14 @@ import argparse
 import json
 import sys
 import time
+import time
 from datetime import date
 from pathlib import Path
 
-from . import SNAPSHOT, fetch, manifest as manifest_mod, parse, records, splits
+from . import SNAPSHOT, evaluate as evaluate_mod, fetch, manifest as manifest_mod
+from . import metrics, parse, query as query_mod, records, retrieve, splits
 from .audit import Audit, write_report
+from .index import Index
 
 
 def _root(args) -> Path:
@@ -248,6 +251,135 @@ def cmd_audit(args) -> int:
 
 
 # ---------------------------------------------------------------------------
+# Milestone 2, part one: the keyword bar
+# ---------------------------------------------------------------------------
+
+
+def _load_corpus(args):
+    """Verify the snapshot, then load it. Never a result on shifted data."""
+    data = _data(args)
+    checked, problems = manifest_mod.verify(data)
+    if problems:
+        print("the snapshot does not match its manifest:", file=sys.stderr)
+        for p in problems:
+            print(f"  {p}", file=sys.stderr)
+        raise SystemExit(1)
+    documents = records.load_documents(data / "abstracts.jsonl")
+    topics = records.load_topics(data / "topics.jsonl")
+    return data, documents, topics
+
+
+def cmd_index(args) -> int:
+    _, documents, _ = _load_corpus(args)
+    t0 = time.monotonic()
+    index = Index.build(documents)
+    elapsed = time.monotonic() - t0
+    shape = index.shape()
+    print(f"built in {elapsed:.1f}s")
+    for key, value in shape.items():
+        print(f"  {key.replace('_', ' '):24s} {value:,}" if isinstance(value, int)
+              else f"  {key.replace('_', ' '):24s} {value}")
+    return 0
+
+
+def cmd_search(args) -> int:
+    root = _root(args)
+    _, documents, topics = _load_corpus(args)
+    split = splits.load(root / "data" / "splits.json")
+    wanted = set(splits.topics_in(split, args.split))
+    chosen = [t for t in topics if t.number in wanted]
+    if len(chosen) != len(wanted):
+        print(f"split '{args.split}' names topics the snapshot lacks", file=sys.stderr)
+        return 1
+
+    index = Index.build(documents)
+    runs_dir = root / "runs"
+    written = []
+
+    strategies = list(query_mod.STRATEGIES) if args.strategy == "all" else [args.strategy]
+    reference = None
+    for name in strategies:
+        ranked = retrieve.run_strategy(index, chosen, name)
+        if name == "s2":
+            reference = ranked
+        path = runs_dir / f"bm25-{name}.{args.split}.run"
+        n = retrieve.write_run(path, ranked, f"bm25-{name}")
+        written.append((path.name, n))
+
+    if args.strategy == "all":
+        control = retrieve.run_control(index, chosen)
+        path = runs_dir / f"{query_mod.CONTROL}.{args.split}.run"
+        written.append((path.name, retrieve.write_run(path, control, query_mod.CONTROL)))
+
+        floor = retrieve.run_floor(reference)
+        path = runs_dir / f"{query_mod.FLOOR}.{args.split}.run"
+        written.append((path.name, retrieve.write_run(path, floor, query_mod.FLOOR)))
+
+    for name, n in written:
+        print(f"  {name:36s} {n:,} rows")
+    return 0
+
+
+def cmd_evaluate(args) -> int:
+    root = _root(args)
+    data, documents, topics = _load_corpus(args)
+    split = splits.load(root / "data" / "splits.json")
+    relevance = evaluate_mod.relevance_by_topic(data / "judgments.jsonl")
+    index = Index.build(documents)
+    corpus = set(documents)
+
+    names = list(query_mod.STRATEGIES) + [query_mod.CONTROL, query_mod.FLOOR]
+    scored = {}
+    for name in names:
+        filename = f"bm25-{name}.{args.split}.run" if name in query_mod.STRATEGIES \
+            else f"{name}.{args.split}.run"
+        path = root / "runs" / filename
+        if not path.exists():
+            print(f"missing run file {path} — run `folio search` first", file=sys.stderr)
+            return 1
+        run = retrieve.read_run(path)
+        evaluate_mod.check_split(run, split, args.split)
+        evaluate_mod.check_degeneracy(run, corpus, name)
+        scored[name] = evaluate_mod.score_run(
+            run, relevance, label=name, title_only=index.title_only
+        )
+
+    best, tie_note = evaluate_mod.choose_reference(scored)
+    diffs = {
+        "`s2` − `s1`": ("does naming the gene help?",
+                        evaluate_mod.difference(scored["s2"], scored["s1"], "ndcg@10")),
+        "`s3` − `s2`": ("does adding the variant help or hurt?",
+                        evaluate_mod.difference(scored["s3"], scored["s2"], "ndcg@10")),
+        "`s4` − `s3`": ("does the demographic add anything?",
+                        evaluate_mod.difference(scored["s4"], scored["s3"], "ndcg@10")),
+        f"`{best}` − control": ("how much of the score is the gene, not the disease?",
+                                evaluate_mod.difference(scored[best], scored[query_mod.CONTROL], "ndcg@10")),
+        f"`{best}` − floor": ("does BM25's ordering beat shuffling its own results?",
+                              evaluate_mod.difference(scored[best], scored[query_mod.FLOOR], "ndcg@10")),
+    }
+
+    all_unanswerable = sorted(
+        t for t, rel in relevance.items() if not any(g == 2 for g in rel.values())
+    )
+    in_split = set(splits.topics_in(split, args.split))
+    unanswerable = [t for t in all_unanswerable if t in in_split]
+    out = evaluate_mod.write_report(
+        root / "reports" / "retrieval-baseline.md",
+        scored, diffs, split, index.shape(), unanswerable,
+        reference=best, tie_note=tie_note, all_unanswerable=all_unanswerable,
+    )
+    evaluate_mod.write_figures(root / "reports" / "baseline-figures.json", scored, diffs)
+    print(f"wrote {out}")
+    label = "reference strategy" if tie_note else "best strategy"
+    print(f"  {label}: {best} at nDCG@10 {scored[best].aggregate['ndcg@10']:.4f}")
+    if tie_note:
+        print("  no winner declared — the top two are not distinguishable")
+    for key, (_q, d) in diffs.items():
+        print(f"  {key:22s} {metrics.format_difference(d)}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 
 
 def main(argv=None) -> int:
@@ -275,6 +407,22 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("audit", help="answer the eight questions and write the report")
     p.set_defaults(func=cmd_audit)
+
+    p = sub.add_parser("index", help="build the inverted index and report its shape")
+    p.set_defaults(func=cmd_index)
+
+    p = sub.add_parser("search", help="write run files for one or all query strategies")
+    p.add_argument("--strategy", default="all",
+                   choices=["all", *query_mod.STRATEGIES],
+                   help="which query strategy to run (default: all, plus control and floor)")
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES),
+                   help="which side of the committed split (default: dev)")
+    p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser("evaluate", help="score the committed run files and write the report")
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES),
+                   help="which side of the committed split (default: dev)")
+    p.set_defaults(func=cmd_evaluate)
 
     args = parser.parse_args(argv)
     return args.func(args)

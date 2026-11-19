@@ -28,9 +28,15 @@ READERS = {
     "fetch.py": "downloads the qrels file from NIST; never ranks anything",
     "parse.py": "parses the qrels bytes into Judgment records; never ranks anything",
     "records.py": "defines the Judgment model and loads it",
-    "audit.py": "analyses the judgments — this is the evaluator's role in M1",
-    "cli.py": "orchestrates snapshot, verify and audit",
+    "audit.py": "analyses the judgments — the evaluator's role in M1",
+    "evaluate.py": "scores runs against the judgments — the evaluator's role in M2",
+    "cli.py": "orchestrates snapshot, verify, audit, index, search and evaluate",
 }
+
+#: The modules that produce a ranking. These may never join READERS, and the
+#: guard above already fails if one of them so much as mentions the judgments.
+#: This is the list the guard was written for, before any of them existed.
+RANKING_MODULES = {"query.py", "index.py", "retrieve.py", "tokenise.py", "metrics.py"}
 
 #: Anything that reads the judgments must say so through one of these.
 JUDGMENT_MARKERS = ("judgments.jsonl", "load_judgments", "qrels")
@@ -88,16 +94,47 @@ class TestLeakageGuard(unittest.TestCase):
             f"{sneaky} look like ranking modules and must not read the judgments",
         )
 
-    def test_milestone_one_contains_no_ranking_module(self):
-        """M1 retrieves nothing. Plan 01, 'Not in this plan'."""
-        forbidden = {"retrieve.py", "rank.py", "index.py", "embed.py", "bm25.py",
-                     "rerank.py", "gate.py", "synthesise.py"}
+    def test_the_ranking_modules_exist_and_are_not_readers(self):
+        """The guard's whole purpose, now that there is something to guard.
+
+        It was written in M1 when no ranking module existed. M2 added five,
+        and not one of them may read the answer key.
+        """
+        present = {p.name for p in _modules()}
+        missing = sorted(RANKING_MODULES - present)
+        self.assertEqual(missing, [], f"expected ranking modules are absent: {missing}")
+        sneaked = sorted(RANKING_MODULES & set(READERS))
+        self.assertEqual(
+            sneaked,
+            [],
+            f"{sneaked} produce rankings and must never be allowed to read the "
+            "judgments. Pre-registration section 8.",
+        )
+
+    def test_the_scorer_takes_relevance_as_an_argument(self):
+        """metrics.py computes every score and cannot open a file to do it.
+
+        Removing the ability is stronger than remembering not to use it.
+        """
+        code = (SRC / "metrics.py").read_text(encoding="utf-8")
+        for forbidden in ("open(", "Path(", "read_text", "json.load", "import json"):
+            self.assertNotIn(
+                forbidden,
+                code,
+                f"metrics.py mentions {forbidden!r}; it must receive relevance as "
+                "an argument and never read anything from disk",
+            )
+
+    def test_milestone_two_contains_no_milestone_three_module(self):
+        """M3 is not approved. Plan 02, 'Not in this plan'."""
+        forbidden = {"embed.py", "dense.py", "rerank.py", "gate.py", "synthesise.py",
+                     "hybrid.py", "fusion.py"}
         present = sorted(forbidden & {p.name for p in _modules()})
         self.assertEqual(
             present,
             [],
-            f"milestone 1 declared that it retrieves nothing, but {present} exists. "
-            "A retriever belongs to M2 and needs its own approved plan first.",
+            f"{present} belongs to a later milestone and needs its own approved "
+            "plan first.",
         )
 
     def test_no_module_reaches_the_network_outside_fetch(self):

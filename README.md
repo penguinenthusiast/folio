@@ -61,6 +61,14 @@ uv run --python 3.12 python -m folio.cli snapshot --from-raw
 ```
 
 ```sh
+uv run --python 3.12 python -m folio.cli search
+```
+
+```sh
+uv run --python 3.12 python -m folio.cli evaluate
+```
+
+```sh
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
@@ -152,6 +160,66 @@ judged under more than one topic, four of them under all 40, and **759 carry
 different labels under different topics.** Any code that caches a relevance against
 a PMID alone is wrong.
 
+## What milestone 2 found: the keyword bar
+
+Milestone 2 part one builds the scoring machinery and the baseline anything
+cleverer has to beat. **Development topics only** — 20 of 40. Nothing is
+trained; BM25 has no parameters fitted to this corpus, which is the point of
+using it as the bar. [The report](reports/retrieval-baseline.md) has it all.
+
+| Query | nDCG@10 | P@10 | Recall@100 | judged@10 |
+| --- | ---: | ---: | ---: | ---: |
+| disease only | 0.1122 | 0.1550 | 0.1942 | 68.5% |
+| **+ gene symbol** | **0.4318** | **0.4950** | **0.3744** | **99.0%** |
+| + variant tokens | 0.4483 | 0.4750 | 0.3493 | 99.5% |
+| + demographic | 0.1547 | 0.1650 | 0.2768 | 55.0% |
+| scrambled gene · control | 0.1076 | 0.1200 | 0.1733 | 44.0% |
+| shuffled ranking · floor | 0.2922 | 0.3700 | 0.3744 | 91.5% |
+
+**Naming the gene is nearly the whole story.** Adding the gene symbol to a
+disease query is worth **+0.3196 of nDCG@10 (95% CI +0.2187, +0.4391)**. Nothing
+else any strategy did comes close.
+
+**Adding the variant neither helps nor hurts: +0.0165 (95% CI −0.0827, +0.1307).**
+The interval contains zero. The audit had predicted this was genuinely uncertain —
+the variant appears in only 19.0% of relevant documents against 93.2% for the gene
+symbol — and it is a wash. `s3` scores nominally higher, but **no winner is
+declared**: the two cannot be told apart on these topics, so the simpler of them is
+the reference. Cohort Atlas's milestone 2 found no single stronger clinical baseline
+and refused to crown one for the same reason.
+
+**Adding the demographic actively destroys the result: −0.2936 (95% CI −0.3995,
+−0.1849).** Expected to be noise; measured as much worse than noise. Only 24
+documents in 14,097 contain any topic's demographic phrase verbatim, so the terms
+match almost nothing relevant and pull in whatever does mention "female" or an age.
+Its judged@10 collapses to 55.0%, meaning nearly half its top ten is documents no
+assessor ever looked at.
+
+**The control works, and says what a control should.** Scrambling the gene brings
+the score to 0.1076, against 0.1122 for asking about the disease alone — a gap of
+0.0046. Giving the system the *wrong* gene is worth almost exactly as much as
+giving it no gene at all. The gene term is carrying real signal rather than
+decorating a disease match.
+
+**The floor is not what "floor" usually means, and the report says so.** It
+shuffles `s2`'s own retrieved hundred, so it measures ordering alone — its
+recall@100 is identical to `s2`'s by construction. BM25's ordering is worth
+**+0.1397 (95% CI +0.0315, +0.2475)** over chance *within its own candidate set*.
+A random baseline over the whole corpus would score near zero, and that is not
+what this number is.
+
+**The metrics were checked against someone else's arithmetic.** nDCG@10, P@10 and
+recall@100 agree with [`ir-measures`](https://ir-measur.es/) to nine decimal
+places across 200 randomly generated cases, and the worked example in the tests
+matches a hand computation exactly. Writing your own nDCG is fifteen lines, and
+fifteen lines is plenty of room for a wrong denominator — a bug that produces
+plausible numbers rather than a crash.
+
+**Topic 6 is on the held-out side**, so the NSCLC / EGFR D770N case this project
+was scoped around cannot be looked at yet. That is the split doing its job: the
+most interesting topic is exactly the one it would be most tempting to tune
+against.
+
 ## What is fixed in advance
 
 [`docs/pre-registration.md`](docs/pre-registration.md) was committed in this
@@ -175,7 +243,7 @@ development request.
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
-93 tests, no dependencies, no network. The ones worth reading are the tests that
+169 tests, no dependencies, no network. The ones worth reading are the tests that
 must **fail**: a judgment labelled outside `{0, 1, 2}` raises and names the file and
 line; a topic missing its `<gene>` raises rather than defaulting to empty; a single
 changed byte — including one *inside* a gzipped raw response — fails the manifest; a
@@ -198,11 +266,19 @@ quietly delete the evidence of a limit.
 | `src/folio/manifest.py` | Checksums; gzipped files are hashed by their uncompressed payload |
 | `src/folio/splits.py` | The committed development / held-out split, and its guard |
 | `src/folio/audit.py` | The eight audit questions and the report they write |
+| `src/folio/tokenise.py` | One tokeniser. Fusions indexed both split and joined, no stemming |
+| `src/folio/query.py` | Topic → query terms, four strategies and the scrambled control |
+| `src/folio/index.py` | Inverted index and BM25. No trained parameters |
+| `src/folio/retrieve.py` | Ranking → committed TREC run files |
+| `src/folio/metrics.py` | nDCG, precision, recall, bootstrap. Cannot open a file |
+| `src/folio/evaluate.py` | The only M2 module allowed to read the judgments |
+| `runs/` | Six committed run files, so a score is recomputable from its ranking |
+| `reports/retrieval-baseline.md` | The keyword bar, with its floor, control and intervals |
 | `data/trec-pm-2019/raw/` | Every response as received, never edited. PubMed batches gzipped |
 | `data/trec-pm-2019/` | `topics.jsonl`, `judgments.jsonl`, `abstracts.jsonl`, `missing.json`, `manifest.json` |
 | `data/splits.json` | 20 development topics, 20 held-out, with the seed |
 | `reports/corpus-audit.md` | The audit. Every figure in this README comes from it |
-| `tests/` | 93 tests, including the leakage guard written before the code it guards |
+| `tests/` | 169 tests, including the leakage guard written before the code it guards |
 
 ## What this does not show
 
@@ -222,7 +298,8 @@ quietly delete the evidence of a limit.
 ## Roadmap
 
 1. **Freeze the corpus.** Done: snapshot, audit, pre-registration, split. No model.
-2. **Benchmark retrieval.** Keyword search as the bar, then embeddings and
+2. **Benchmark retrieval.** Part one done: the evaluator, four query strategies,
+   the BM25 bar, a floor and the control. Part two adds embeddings, fusion and
    reranking, reported as a difference with an interval.
 3. **Add cited synthesis.** Structured evidence behind the coverage gate, every
    claim checked against a retrieved passage.
