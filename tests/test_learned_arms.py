@@ -38,6 +38,9 @@ class FakeEncoder:
         self.asymmetric = asymmetric
         self.calls: list[tuple[int, str]] = []
 
+    def document_payload(self, title, abstract):
+        return f"{title}\n{abstract}".strip()
+
     def encode(self, texts, kind):
         self.calls.append((len(texts), kind))
         out = []
@@ -234,10 +237,35 @@ class TestEmbeddingStore(unittest.TestCase):
             embed.SentenceTransformerEncoder("some/model", revision="")
         self.assertIn("pinned revision", str(cm.exception))
 
-    def test_the_model_table_ships_with_no_revisions_resolved_yet(self):
-        """They are filled in and committed when D29's install is run."""
+    def test_medcpt_also_refuses_an_unpinned_revision(self):
+        with self.assertRaises(EmbeddingError):
+            embed.MedCPTEncoder("a/q", "", "a/doc", "")
+
+    def test_every_model_is_pinned_to_a_full_revision_sha(self):
+        """Decision D25. Resolved and committed when D29's install was run."""
         for key, spec in embed.MODELS.items():
-            self.assertIsNone(spec["revision"], f"{key} already claims a revision")
+            self.assertRegex(spec["revision"], r"^[0-9a-f]{40}$", f"{key} is not pinned")
+            if spec.get("article_repo"):
+                self.assertRegex(
+                    spec["article_revision"], r"^[0-9a-f]{40}$",
+                    f"{key}'s article encoder is not pinned",
+                )
+
+    def test_medcpt_is_not_loaded_through_the_sentence_transformers_adapter(self):
+        """It ships no pooling config, so that adapter would silently attach
+        mean pooling where the model card specifies [CLS]."""
+        self.assertEqual(embed.MODELS["bio"]["loader"], "medcpt")
+        self.assertEqual(embed.MODELS["general"]["loader"], "sentence-transformers")
+
+    def test_medcpt_declares_the_max_lengths_from_its_model_card(self):
+        self.assertEqual(embed.MedCPTEncoder.QUERY_MAX_TOKENS, 64)
+        self.assertEqual(embed.MedCPTEncoder.ARTICLE_MAX_TOKENS, 512)
+
+    def test_a_title_abstract_pair_hashes_differently_from_its_concatenation(self):
+        """MedCPT is trained on the pair, so the cache must tell them apart."""
+        pair = embed.corpus_fingerprint(["1"], [["a title", "an abstract"]])
+        joined = embed.corpus_fingerprint(["1"], ["a title\nan abstract"])
+        self.assertNotEqual(pair, joined)
 
 
 # ---------------------------------------------------------------------------

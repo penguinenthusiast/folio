@@ -115,9 +115,17 @@ def preserves_documents(
 # The real adapter. Imports torch only when actually constructed.
 # ---------------------------------------------------------------------------
 
+#: Pinned on 18 November 2026 (decision D25). The general cross-encoder was
+#: last republished on 2026-08-09 — another reason a tag is not good enough.
 CROSS_ENCODERS = {
-    "bio": {"repo": "ncbi/MedCPT-Cross-Encoder", "revision": None},
-    "general": {"repo": "cross-encoder/ms-marco-MiniLM-L-6-v2", "revision": None},
+    "bio": {
+        "repo": "ncbi/MedCPT-Cross-Encoder",
+        "revision": "71caf65d4927987813984f54c284405a13fcca49",
+    },
+    "general": {
+        "repo": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+        "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    },
 }
 
 

@@ -372,3 +372,95 @@ def write_figures(path: Path, scored: dict[str, Scored], diffs: dict[str, dict])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
+
+
+# ---------------------------------------------------------------------------
+# Milestone 2 part two: the learned arms, against the bar
+# ---------------------------------------------------------------------------
+
+BAR = "bm25-s2"
+
+
+def write_learned_report(
+    path: Path,
+    scored: dict[str, Scored],
+    diffs: dict[str, tuple[str, dict]],
+    split: dict,
+    *,
+    bar: str = BAR,
+    notes: list[str],
+) -> Path:
+    L: list[str] = []
+    w = L.append
+    bar_agg = scored[bar].aggregate
+
+    w("# Folio — the learned arms")
+    w("")
+    w(f"Milestone 2, part two. **Development topics only** — {len(split['dev'])} of 40.")
+    w("No held-out topic is scored, inspected or read here.")
+    w("")
+    w("Every model is pretrained and used as published. Nothing is fine-tuned on this")
+    w("corpus, so there is no training set and no fitted model file. Each model is")
+    w("pinned by revision SHA (decision D25).")
+    w("")
+    w(f"The bar is `{bar}` at nDCG@10 **{bar_agg['ndcg@10']:.4f}**.")
+    w("")
+
+    w("## Every arm, and its control")
+    w("")
+    w("| Arm | nDCG@10 | P@10 | Recall@100 | judged@10 | its control |")
+    w("| --- | ---: | ---: | ---: | ---: | ---: |")
+    for name, s in scored.items():
+        if name.endswith("-control"):
+            continue
+        a = s.aggregate
+        control = scored.get(f"{name}-control")
+        ctl = f"{control.aggregate['ndcg@10']:.4f}" if control else "—"
+        marker = " *(the bar)*" if name == bar else ""
+        w(
+            f"| `{name}`{marker} | {a['ndcg@10']:.4f} | {a['p@10']:.4f} | "
+            f"{a['recall@100']:.4f} | {_pct(a['judged@10'])} | {ctl} |"
+        )
+    w("")
+    w("A control is the same arm asked about the right disease with **another topic's")
+    w("gene** (pre-registration section 6). Milestone 2 part one measured what a")
+    w("collapsed control looks like: BM25's fell to 0.1076 against 0.1122 for the")
+    w("disease alone. **An arm whose control does not fall toward that level is")
+    w("scoring on the disease and ignoring the gene**, whatever its headline says.")
+    w("")
+
+    w("## Differences from the bar")
+    w("")
+    w("Pre-registration section 5: a difference with a percentile bootstrap interval")
+    w(f"over topics ({metrics.RESAMPLES:,} resamples, seed `{metrics.SEED}`), never two")
+    w("scores side by side.")
+    w("")
+    w("| Comparison | What it asks | nDCG@10 difference |")
+    w("| --- | --- | --- |")
+    for key, (question, d) in diffs.items():
+        w(f"| {key} | {question} | {metrics.format_difference(d)} |")
+    w("")
+
+    if notes:
+        w("## What the predictions said, and what happened")
+        w("")
+        for note in notes:
+            w(f"- {note}")
+        w("")
+
+    w("## What this does not show")
+    w("")
+    w("- **Development topics only.** Four arms were tried here; trying several and")
+    w("  keeping the best is how a result gets invented by luck. The held-out twenty")
+    w("  are unread and are spent once, in milestone 4, on a frozen system.")
+    w("- **No fine-tuning**, so none of these numbers reflects adaptation to this")
+    w("  corpus — but the *choice* among four arms was made on these topics, and that")
+    w("  choice is itself a form of fitting.")
+    w("- **The corpus is the judged pool**, not all of PubMed.")
+    w("- **Unjudged documents count as not relevant.** `judged@10` is printed beside")
+    w("  every score so that assumption stays visible.")
+    w("")
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(L).rstrip() + "\n", encoding="utf-8")
+    return path

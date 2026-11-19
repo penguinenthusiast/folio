@@ -17,7 +17,8 @@ from pathlib import Path
 
 from . import SNAPSHOT, embed as embed_mod, evaluate as evaluate_mod, fetch, fuse as fuse_mod
 from . import manifest as manifest_mod
-from . import metrics, parse, query as query_mod, records, retrieve, splits
+from . import metrics, parse, query as query_mod, records, rerank as rerank_mod
+from . import retrieve, splits
 from .audit import Audit, write_report
 from .index import Index
 
@@ -403,13 +404,12 @@ def cmd_encode(args) -> int:
         print(f"unknown model {args.model!r}; expected one of "
               f"{sorted(embed_mod.MODELS)}", file=sys.stderr)
         return 1
-    if spec["revision"] is None:
-        _require_install(f"Encoding with the {args.model!r} model")
-        return 1
-
+    encoder = embed_mod.build_encoder(args.model)
     pmids = sorted(documents, key=int)
-    texts = [documents[p].text for p in pmids]
-    fingerprint = embed_mod.corpus_fingerprint(pmids, texts)
+    payloads = [
+        encoder.document_payload(documents[p].title, documents[p].abstract) for p in pmids
+    ]
+    fingerprint = embed_mod.corpus_fingerprint(pmids, payloads)
     out = root / "data" / "embeddings" / args.model
 
     try:
@@ -420,29 +420,125 @@ def cmd_encode(args) -> int:
     except embed_mod.EmbeddingError as exc:
         print(f"re-encoding: {exc}")
 
-    encoder = embed_mod.SentenceTransformerEncoder(
-        spec["repo"], spec["revision"], article_repo=spec.get("article_repo")
-    )
     t0 = time.monotonic()
-    store = embed_mod.encode_corpus(pmids, texts, encoder)
+    store = embed_mod.encode_corpus(pmids, payloads, encoder)
     elapsed = time.monotonic() - t0
     path = embed_mod.write_store(out, store, fingerprint)
     print(f"encoded {len(pmids):,} documents in {elapsed:.0f}s -> {path}")
     return 0
 
 
+def _dev_topics(args, topics):
+    root = _root(args)
+    split = splits.load(root / "data" / "splits.json")
+    wanted = set(splits.topics_in(split, args.split))
+    return [t for t in topics if t.number in wanted], split
+
+
+def _load_store(args, documents, encoder):
+    root = _root(args)
+    pmids = sorted(documents, key=int)
+    payloads = [
+        encoder.document_payload(documents[p].title, documents[p].abstract) for p in pmids
+    ]
+    fingerprint = embed_mod.corpus_fingerprint(pmids, payloads)
+    return embed_mod.read_store(
+        root / "data" / "embeddings" / args.model,
+        expect_fingerprint=fingerprint,
+        expect_revision=encoder.revision,
+    )
+
+
 def cmd_dense(args) -> int:
-    spec = embed_mod.MODELS.get(args.model)
-    if spec is None or spec["revision"] is None:
-        _require_install(f"Dense retrieval with the {args.model!r} model")
-        return 1
-    print("not reachable until D29's install is run", file=sys.stderr)
-    return 1
+    from . import dense as dense_mod
+
+    root = _root(args)
+    _, documents, topics = _load_corpus(args)
+    chosen, _split = _dev_topics(args, topics)
+    encoder = embed_mod.build_encoder(args.model)
+    store = _load_store(args, documents, encoder)
+
+    written = []
+    for label, texts in (
+        ("real", {t.number: _query_text(t) for t in chosen}),
+        ("control", _control_query_texts(chosen)),
+    ):
+        ranked_map = dense_mod.rank_queries(store, texts, encoder, limit=retrieve.DEPTH)
+        ranked = [
+            retrieve.Ranked(topic=t, pmids=tuple(p for p, _ in rows),
+                            scores=tuple(s for _, s in rows))
+            for t, rows in sorted(ranked_map.items())
+        ]
+        tag = f"dense-{args.model}" if label == "real" else f"dense-{args.model}-control"
+        path = root / "runs" / f"{tag}.{args.split}.run"
+        written.append((path.name, retrieve.write_run(path, ranked, tag)))
+
+    for name, n in written:
+        print(f"  {name:40s} {n:,} rows")
+    return 0
+
+
+def _query_text(topic) -> str:
+    """The S2 fields in natural language — the strategy the bar uses.
+
+    A dense model is given prose rather than a bag of terms, because that is
+    what it was trained on; the keyword arm gets tokens because that is what
+    BM25 was built for. Both carry the same information.
+    """
+    symbol = topic.gene.split("(")[0].split(",")[0].strip().split()[0] if topic.gene.strip() else ""
+    return f"{topic.disease}, {symbol}".strip(", ")
+
+
+def _control_query_texts(topics) -> dict:
+    """Pre-registration section 6, for the dense arms."""
+    genes = query_mod.scrambled_gene_map(topics)
+    out = {}
+    for t in topics:
+        donor = genes[t.number]
+        symbol = donor.split("(")[0].split(",")[0].strip().split()[0]
+        out[t.number] = f"{t.disease}, {symbol}".strip(", ")
+    return out
 
 
 def cmd_rerank(args) -> int:
-    _require_install("Reranking")
-    return 1
+    root = _root(args)
+    _, documents, topics = _load_corpus(args)
+    chosen, _split = _dev_topics(args, topics)
+
+    path = root / "runs" / f"{args.run}.{args.split}.run"
+    if not path.exists():
+        print(f"missing run file {path}", file=sys.stderr)
+        return 1
+    run = retrieve.read_run(path)
+
+    spec = rerank_mod.CROSS_ENCODERS[args.model]
+    scorer = rerank_mod.CrossEncoderScorer(spec["repo"], spec["revision"])
+    texts = {p: d.text for p, d in documents.items()}
+    queries = {t.number: _query_text(t) for t in chosen}
+
+    t0 = time.monotonic()
+    out = rerank_mod.rerank_run(run, queries, texts, scorer, depth=args.depth)
+    elapsed = time.monotonic() - t0
+
+    if not rerank_mod.preserves_documents(run, out):
+        print(
+            "the reranked run does not hold the same documents as its input. "
+            "Reranking reorders and nothing else (pre-registration section 11, "
+            "prediction 3), so this is a defect, not a result.",
+            file=sys.stderr,
+        )
+        return 1
+
+    ranked = [
+        retrieve.Ranked(topic=t, pmids=tuple(p for p, _ in rows),
+                        scores=tuple(s for _, s in rows))
+        for t, rows in sorted(out.items())
+    ]
+    tag = f"rerank-{args.model}"
+    written = retrieve.write_run(root / "runs" / f"{tag}.{args.split}.run", ranked, tag)
+    print(f"  {tag}.{args.split}.run {written:,} rows in {elapsed:.0f}s "
+          f"(document set preserved)")
+    return 0
 
 
 def cmd_fuse(args) -> int:
@@ -475,6 +571,101 @@ def cmd_fuse(args) -> int:
     n = retrieve.write_run(path, ranked, tag)
     print(f"  {path.name:40s} {n:,} rows  (RRF k={fuse_mod.K}, {len(names)} runs)")
     return 0
+
+
+def cmd_learned(args) -> int:
+    """Score the learned arms against the bar and write the M2b report."""
+    root = _root(args)
+    data, documents, topics = _load_corpus(args)
+    split = splits.load(root / "data" / "splits.json")
+    relevance = evaluate_mod.relevance_by_topic(data / "judgments.jsonl")
+    index = Index.build(documents)
+    corpus = set(documents)
+
+    arms = [evaluate_mod.BAR] + [n.strip() for n in args.arms.split(",") if n.strip()]
+    scored: dict[str, evaluate_mod.Scored] = {}
+    for name in arms:
+        for label in (name, f"{name}-control"):
+            path = root / "runs" / f"{label}.{args.split}.run"
+            if not path.exists():
+                if label.endswith("-control"):
+                    continue
+                print(f"missing run file {path}", file=sys.stderr)
+                return 1
+            run = retrieve.read_run(path)
+            evaluate_mod.check_split(run, split, args.split)
+            evaluate_mod.check_degeneracy(run, corpus, label)
+            scored[label] = evaluate_mod.score_run(
+                run, relevance, label=label, title_only=index.title_only
+            )
+    # the keyword control was written under its own name in part one
+    ctl = root / "runs" / f"control-scrambled.{args.split}.run"
+    if ctl.exists() and f"{evaluate_mod.BAR}-control" not in scored:
+        run = retrieve.read_run(ctl)
+        scored[f"{evaluate_mod.BAR}-control"] = evaluate_mod.score_run(
+            run, relevance, label="bar control", title_only=index.title_only
+        )
+
+    bar = evaluate_mod.BAR
+    diffs = {}
+    for name in arms:
+        if name == bar:
+            continue
+        diffs[f"`{name}` − `{bar}`"] = (
+            _arm_question(name),
+            evaluate_mod.difference(scored[name], scored[bar], "ndcg@10"),
+        )
+
+    notes = _prediction_notes(scored, diffs, bar)
+    out = evaluate_mod.write_learned_report(
+        root / "reports" / "learned-retrieval.md", scored, diffs, split, notes=notes
+    )
+    evaluate_mod.write_figures(
+        root / "reports" / "learned-figures.json", scored, diffs
+    )
+    print(f"wrote {out}")
+    for key, (_q, d) in diffs.items():
+        print(f"  {key:34s} {metrics.format_difference(d)}")
+    return 0
+
+
+def _arm_question(name: str) -> str:
+    if name.startswith("dense"):
+        return "does a learned embedding beat exact keyword matching here?"
+    if name.startswith("hybrid"):
+        return "do keyword and dense recover more together than apart?"
+    if name.startswith("rerank"):
+        return "does reading query and document together improve the order?"
+    return "how does this arm compare with the bar?"
+
+
+def _prediction_notes(scored, diffs, bar) -> list[str]:
+    """Read each pre-registered prediction against what actually happened."""
+    notes = []
+    disease_only = 0.1122  # milestone 2 part one, s1
+
+    for name in sorted(scored):
+        if name.endswith("-control") or name == bar:
+            continue
+        control = scored.get(f"{name}-control")
+        if control is None:
+            continue
+        arm_score = scored[name].aggregate["ndcg@10"]
+        ctl_score = control.aggregate["ndcg@10"]
+        if ctl_score > disease_only * 1.5:
+            notes.append(
+                f"**Prediction 4 fires for `{name}`.** Its control scores "
+                f"{ctl_score:.4f}, well above the {disease_only:.4f} that asking "
+                "about the disease alone gives. The arm is not reading the gene, "
+                f"so its {arm_score:.4f} is not evidence that it understood the case."
+            )
+        else:
+            notes.append(
+                f"`{name}`'s control falls to {ctl_score:.4f}, against "
+                f"{disease_only:.4f} for the disease alone — the gene is carrying "
+                "real signal in this arm."
+            )
+    return notes
 
 
 # ---------------------------------------------------------------------------
@@ -538,8 +729,15 @@ def main(argv=None) -> int:
     p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
     p.set_defaults(func=cmd_fuse)
 
+    p = sub.add_parser("learned", help="score the learned arms against the bar")
+    p.add_argument("--arms", required=True,
+                   help="comma-separated arm names, e.g. dense-bio,hybrid,rerank-bio")
+    p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
+    p.set_defaults(func=cmd_learned)
+
     p = sub.add_parser("rerank", help="cross-encoder rerank of a run (needs D29)")
     p.add_argument("--run", default="bm25-s2")
+    p.add_argument("--model", default="bio", choices=sorted(rerank_mod.CROSS_ENCODERS))
     p.add_argument("--depth", type=int, default=100)
     p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
     p.set_defaults(func=cmd_rerank)

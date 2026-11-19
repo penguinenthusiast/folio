@@ -45,6 +45,21 @@ class EmbeddingError(RuntimeError):
     pass
 
 
+_INSTALL_HINT = (
+    "torch and sentence-transformers are not installed:\n\n"
+    "    uv add torch sentence-transformers\n"
+)
+
+
+def _require_revision(repo: str, revision: str) -> None:
+    """Decision D25. A hub tag can be moved by its author; a SHA cannot."""
+    if not revision or len(revision) < 7:
+        raise EmbeddingError(
+            f"refusing to load {repo!r} without a pinned revision SHA (decision "
+            "D25). A corpus frozen against a floating model is not frozen."
+        )
+
+
 @runtime_checkable
 class Encoder(Protocol):
     """What this project needs from an embedding model.
@@ -57,7 +72,9 @@ class Encoder(Protocol):
     revision: str
     dimension: int
 
-    def encode(self, texts: list[str], kind: str) -> list[list[float]]: ...
+    def encode(self, payloads: list, kind: str) -> list[list[float]]: ...
+
+    def document_payload(self, title: str, abstract: str): ...
 
 
 # ---------------------------------------------------------------------------
@@ -100,17 +117,23 @@ class Store:
         return {p: i for i, p in enumerate(self.pmids)}
 
 
-def corpus_fingerprint(pmids: list[str], texts: list[str]) -> str:
+def corpus_fingerprint(pmids: list[str], payloads: list) -> str:
     """A hash over exactly what was encoded, in the order it was encoded.
 
-    Not the snapshot manifest's hash: this covers the text the encoder saw,
-    so a change in tokenisation or field selection invalidates the cache too.
+    Not the snapshot manifest's hash: this covers what the encoder actually
+    saw, so a change in field selection invalidates the cache too. A payload
+    may be a string or a [title, abstract] pair, and the two hash differently
+    even when they carry the same words — which is correct, because MedCPT is
+    trained on the pair and treats it differently from the concatenation.
     """
     digest = hashlib.sha256()
-    for pmid, text in zip(pmids, texts):
+    for pmid, payload in zip(pmids, payloads):
         digest.update(pmid.encode())
         digest.update(b"\0")
-        digest.update(text.encode())
+        parts = payload if isinstance(payload, (list, tuple)) else [payload]
+        for part in parts:
+            digest.update(str(part).encode())
+            digest.update(b"\x1f")
         digest.update(b"\0")
     return digest.hexdigest()
 
@@ -178,14 +201,19 @@ def read_store(directory: Path, *, expect_fingerprint: str, expect_revision: str
 
 
 def encode_corpus(
-    pmids: list[str], texts: list[str], encoder: Encoder, *, batch: int = 64
+    pmids: list[str], payloads: list, encoder: Encoder, *, batch: int = 64
 ) -> Store:
-    """Encode every document once, normalised, in the given order."""
-    if len(pmids) != len(texts):
-        raise EmbeddingError(f"{len(pmids)} pmids against {len(texts)} texts")
+    """Encode every document once, normalised, in the given order.
+
+    A payload is whatever that encoder's ``document_payload`` produced — a
+    string for a sentence-transformers model, a ``[title, abstract]`` pair for
+    MedCPT, which was trained on the pair.
+    """
+    if len(pmids) != len(payloads):
+        raise EmbeddingError(f"{len(pmids)} pmids against {len(payloads)} payloads")
     vectors: list[tuple[float, ...]] = []
-    for start in range(0, len(texts), batch):
-        chunk = texts[start : start + batch]
+    for start in range(0, len(payloads), batch):
+        chunk = payloads[start : start + batch]
         encoded = encoder.encode(chunk, DOCUMENT)
         if len(encoded) != len(chunk):
             raise EmbeddingError(
@@ -214,55 +242,137 @@ def encode_corpus(
 #: Decision D23/D24/D27. Pinned by revision when the install is run — the
 #: placeholder below is replaced with the resolved SHA and committed, so the
 #: project records exactly which weights produced its numbers.
+#: Revisions resolved and pinned on 18 November 2026 (decision D25). The
+#: general model was last republished on 2026-06-01, which is precisely why a
+#: tag is not good enough.
 MODELS = {
     "bio": {
         "repo": "ncbi/MedCPT-Query-Encoder",
+        "revision": "d83a36cc6b8e3a5c5e9d9d6ba156808c1643dcbc",
         "article_repo": "ncbi/MedCPT-Article-Encoder",
-        "revision": None,
+        "article_revision": "d05a736da4bb84ee4057b7f7999485be6ed85465",
         "asymmetric": True,
+        "loader": "medcpt",
     },
     "general": {
         "repo": "sentence-transformers/all-MiniLM-L6-v2",
-        "revision": None,
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
         "asymmetric": False,
+        "loader": "sentence-transformers",
     },
 }
 
 
 class SentenceTransformerEncoder:
-    """Thin adapter over sentence-transformers. Construction requires D29's install.
+    """Adapter for models published in sentence-transformers format.
 
-    Everything this project does with an encoder is tested against a fake; this
-    class exists only to supply real vectors, so it is deliberately almost
-    logic-free.
+    Works only when the repository ships `modules.json` and a pooling config,
+    because that is what tells the library how to turn token vectors into one
+    sentence vector. **MedCPT does not ship those**, which is why it has its
+    own adapter below rather than going through this one.
     """
 
-    def __init__(self, repo: str, revision: str, *, article_repo: str | None = None):
-        if not revision or len(revision) < 7:
-            raise EmbeddingError(
-                f"refusing to load {repo!r} without a pinned revision SHA "
-                "(decision D25). A hub tag can be moved by its author, and a "
-                "corpus frozen against a floating model is not frozen."
-            )
+    def __init__(self, repo: str, revision: str):
+        _require_revision(repo, revision)
         try:
             from sentence_transformers import SentenceTransformer
         except ImportError as exc:  # pragma: no cover - depends on D29
-            raise EmbeddingError(
-                "sentence-transformers is not installed. Decision D29 leaves that "
-                "to the project owner:\n\n    uv add torch sentence-transformers\n"
-            ) from exc
+            raise EmbeddingError(_INSTALL_HINT) from exc
         self.name = repo
         self.revision = revision
-        self._query = SentenceTransformer(repo, revision=revision)
-        self._document = (
-            SentenceTransformer(article_repo, revision=revision)
-            if article_repo
-            else self._query
-        )
-        self.dimension = int(self._query.get_sentence_embedding_dimension())
+        self._model = SentenceTransformer(repo, revision=revision)
+        self.dimension = int(self._model.get_sentence_embedding_dimension())
 
-    def encode(self, texts: list[str], kind: str) -> list[list[float]]:
+    def document_payload(self, title: str, abstract: str) -> str:
+        return f"{title}\n{abstract}".strip()
+
+    def encode(self, payloads: list, kind: str) -> list[list[float]]:
         if kind not in KINDS:
             raise EmbeddingError(f"unknown kind {kind!r}; expected one of {KINDS}")
-        model = self._document if kind == DOCUMENT else self._query
-        return [list(map(float, v)) for v in model.encode(texts, show_progress_bar=False)]
+        return [
+            list(map(float, v))
+            for v in self._model.encode(list(payloads), show_progress_bar=False)
+        ]
+
+
+class MedCPTEncoder:
+    """Adapter for NCBI's MedCPT, following its model card exactly.
+
+    **This class exists because the obvious call would have been silently
+    wrong.** MedCPT publishes no sentence-transformers configuration, so
+    ``SentenceTransformer("ncbi/MedCPT-Query-Encoder")`` loads it anyway and
+    attaches *mean* pooling by default. MedCPT's card specifies the **[CLS]**
+    last hidden state. Mean pooling over a model trained for CLS produces
+    plausible vectors, a plausible score, and a quietly wrong answer — which
+    is the exact failure mode this project keeps finding.
+
+    Three details come from the card and none of them are guesses:
+
+    * queries and articles use **different checkpoints** with different
+      revisions (it is asymmetric);
+    * an article is a ``[title, abstract]`` **pair**, not a concatenation;
+    * ``max_length`` is **64** for a query and **512** for an article.
+    """
+
+    QUERY_MAX_TOKENS = 64
+    ARTICLE_MAX_TOKENS = 512
+
+    def __init__(self, repo: str, revision: str, article_repo: str, article_revision: str):
+        _require_revision(repo, revision)
+        _require_revision(article_repo, article_revision)
+        try:
+            import torch
+            from transformers import AutoModel, AutoTokenizer
+        except ImportError as exc:  # pragma: no cover - depends on D29
+            raise EmbeddingError(_INSTALL_HINT) from exc
+
+        self._torch = torch
+        self.name = f"{repo}+{article_repo}"
+        self.revision = f"{revision}+{article_revision}"
+        self._device = (
+            "mps" if torch.backends.mps.is_available()
+            else "cuda" if torch.cuda.is_available()
+            else "cpu"
+        )
+        self._q_tok = AutoTokenizer.from_pretrained(repo, revision=revision)
+        self._q_model = AutoModel.from_pretrained(repo, revision=revision).to(self._device).eval()
+        self._a_tok = AutoTokenizer.from_pretrained(article_repo, revision=article_revision)
+        self._a_model = (
+            AutoModel.from_pretrained(article_repo, revision=article_revision)
+            .to(self._device).eval()
+        )
+        self.dimension = int(self._q_model.config.hidden_size)
+
+    def document_payload(self, title: str, abstract: str) -> list[str]:
+        """A [title, abstract] pair, as the card specifies."""
+        return [title or "", abstract or ""]
+
+    def encode(self, payloads: list, kind: str) -> list[list[float]]:
+        if kind not in KINDS:
+            raise EmbeddingError(f"unknown kind {kind!r}; expected one of {KINDS}")
+        if kind == DOCUMENT:
+            tok, model, max_len = self._a_tok, self._a_model, self.ARTICLE_MAX_TOKENS
+            batch = [list(p) for p in payloads]
+        else:
+            tok, model, max_len = self._q_tok, self._q_model, self.QUERY_MAX_TOKENS
+            batch = [str(p) for p in payloads]
+
+        with self._torch.no_grad():
+            encoded = tok(
+                batch, truncation=True, padding=True, return_tensors="pt", max_length=max_len
+            ).to(self._device)
+            # [CLS] last hidden state — the card's representation, not mean pooling.
+            out = model(**encoded).last_hidden_state[:, 0, :]
+        return [[float(x) for x in row] for row in out.cpu()]
+
+
+def build_encoder(key: str) -> Encoder:
+    """Construct the encoder for a model key, with its pinned revisions."""
+    spec = MODELS.get(key)
+    if spec is None:
+        raise EmbeddingError(f"unknown model {key!r}; expected one of {sorted(MODELS)}")
+    if spec["loader"] == "medcpt":
+        return MedCPTEncoder(
+            spec["repo"], spec["revision"], spec["article_repo"], spec["article_revision"]
+        )
+    return SentenceTransformerEncoder(spec["repo"], spec["revision"])
