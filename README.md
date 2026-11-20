@@ -1,29 +1,119 @@
 # Folio
 
-Folio is an evidence-first reading room for precision-oncology literature.
+**A reader for clinical genomics that refuses one case in four.**
 
-> **What Folio will promise.** It retrieves published abstracts for one
-> precision-oncology case — a disease, a gene variant and a demographic — from a
-> frozen, dated corpus, and ranks them. It reports retrieval quality against
-> relevance judgments **it did not write**, never against its own labels. Every
-> claim it states must point at a passage it actually retrieved, and it declines
-> to synthesise at all when nothing it retrieved names both the disease and the
-> variant. It reports recall beside the ceiling the judgments allow, never as
-> though the ceiling were 100%.
+Folio takes a cancer case — a disease and a gene variant, like
+`non-small cell lung cancer · EGFR (D770N)` — searches 14,097 PubMed abstracts,
+and writes a short cited answer. Its real work is deciding **what the passages it
+found actually license it to claim**: whether they are evidence about the
+specific variant, or only about the gene. When they are only about the gene it
+says so and declines the variant-specific claim, rather than writing a confident
+paragraph no sentence it read supports.
+
+> **[Open the reading room →](docs/reading-room/index.html)** — forty real cases
+> with the ten retrieved passages under each one, in full. It opens by
+> double-clicking: no server, no install, no key. The
+> **[case study](docs/case-study.html)** is the whole project in about ten
+> minutes, including where it went wrong.
 
 A research tool. It summarises published literature for human review and does not
 recommend treatment.
 
-The scope is in the [corpus brief](docs/corpus-brief.md), and what the later
-milestones are allowed to do is fixed in the
-[pre-registration](docs/pre-registration.md), committed before any retrieval code
-existed. Each build step has an HTML plan approved before any of its code was
-written: [01 freezing the corpus and auditing the judgments](docs/plans/plan-01-corpus-audit.html).
+## Why this is hard, in one pair of numbers
 
-**Milestone 1 fits nothing and retrieves nothing.** It ends with a frozen corpus,
-an audit report and a pre-registration file. There is no retriever, no index, no
-query and no score anywhere in this repository, and a test fails if one appears
-before its plan is approved.
+Across the documents assessors judged relevant:
+
+| | Share of relevant documents |
+| --- | ---: |
+| The **gene symbol** appears | **93.2%** |
+| The **variant string** appears | **19.0%** |
+
+Finding the gene is easy. Finding the variant is not. So a literature search for
+a variant-specific question *succeeds* — it returns dozens of genuinely relevant,
+well-cited papers about the gene — and none of them answers the question that was
+asked. Hand those papers to a language model and you get a fluent, correctly
+cited paragraph about a variant no sentence in them mentions.
+
+**Folio makes the strength of a claim a typed property that is checked against
+the passages before any prose exists.** A claim about a specific variant that
+rests only on gene-level passages cannot be emitted, however it is worded.
+
+## The result: the held-out twenty, spent once
+
+Five plans chose the retrieval arm, the gate's threshold and the writer — three
+choices, one sample of twenty topics. The other twenty were held back, their
+judgments never opened, and **scored once against a system frozen first**:
+a sha-256 of all 29 source files, the pinned model revisions and the gate
+threshold, written to [`data/freeze.json`](data/freeze.json) before the run.
+`folio heldout` refuses to start if a single byte differs, and refuses a second
+run against the same freeze.
+
+Five predictions were committed to [the pre-registration](docs/pre-registration.md)
+before the freeze. **Four held.**
+
+| | Development | Held-out |
+| --- | ---: | ---: |
+| nDCG@10 | 0.4996 | **0.5117** |
+| P@10 | 0.5950 | 0.5500 |
+| judged@10 | 99.5% | 94.0% |
+| Topics naming a variant | 15 | 11 |
+| Variant claim declined | 6 (40.0%) | 4 (36.4%) |
+| Claims written | 29 | 26 |
+| **Assembler violations** | **0** | **0** |
+
+**The two cases the project was built for both came out right.** Topic 6 —
+EGFR D770N, 385 documents judged relevant, the variant named in **none** of
+them — was **declined**: zero variant-level passages, zero variant-level
+claims. The pre-registration had said in advance that permitting a claim here
+would mean the project had failed at the thing it exists for. Topic 25 — NRAS
+Q61H — was declined too, on a topic where **retrieval scored a perfect
+1.0000**. That is the thesis in one row: ten of ten relevant, every one about
+NRAS in melanoma, not one naming Q61H. A system that read nDCG as licence to
+answer would have been most wrong exactly where it was most confident.
+
+**The prediction that failed is the more interesting result.** It said
+retrieval would score *lower* on the held-out side, because some of 0.4996 was
+the choosing. It scored **+0.0122 higher, 95% CI −0.1566 to +0.1834** — and
+that interval is the finding. Twenty topics against twenty cannot resolve a
+selection effect of this size in either direction, so the honest reading is not
+"there was no selection effect" but **"this measurement was not sharp enough to
+see one"**.
+
+**And it surfaced something no development figure could have.** All six
+non-oncology topics in the benchmark are on the held-out side; development has
+none. The split *was* stratified — `splits.json` records
+`stratified_by: lung cancer versus other disease` — but that does not control
+for disease area, because a melanoma topic and a Brugada-syndrome topic are
+both "other". Five milestones of tuning happened on cancer:
+
+| Group | Held-out | nDCG@10 | Development | nDCG@10 |
+| --- | ---: | ---: | ---: | ---: |
+| Oncology | 14 | **0.5767** | 20 | 0.4996 |
+| Not oncology | 6 | **0.3602** | 0 | — |
+
+[The failure review](docs/failure-review.md) works through the six topics that
+scored below 0.30, assigning each a cause from the eight fixed in the plan
+**before** the run — a cause list written while reading failures is a list of
+excuses. **Five of six are "retrieval missed it". None is a gate error**, and
+"the gate was too cautious" was the obvious suspicion on topic 3 until the
+passages were checked: all ten of its top ten name ATM and not one contains
+"deletion", "deleted", "deletions" or "loss".
+
+Two gaps are recorded rather than patched: the fixed list has no category for
+"the judged pool does not cover what we retrieved" (topic 7 has 3 of its top 10
+judged at all, and all three are relevant), and the variant parser reads one
+alteration per topic where topic 10's field names two.
+
+**The report was rendered three times and the measurement happened once.** The
+first render buried the refuted prediction in a table, which is the exact
+failure the pre-registration had fixed in advance against. The renderer lives
+inside the freeze, so fixing it meant re-freezing and saying so rather than
+narrowing the rule once it became expensive. Every render's figures are
+committed and **no number moved** — `reports/heldout-*-figures.json` makes that
+checkable instead of a claim. The reasoning is a dated entry in
+[the deviations log](docs/pre-registration.md).
+
+**Full report: [`reports/heldout.md`](reports/heldout.md).**
 
 ## The benchmark, and why it is not one we wrote
 
@@ -40,9 +130,25 @@ existed, which removes the caveat instead of restating it.
 
 ## Run it
 
-From the Folio folder, with Python 3.12. **No dependencies** — the audit is
-standard library only, and nothing here needs an account, an API key or any
-spending.
+**To look at the result, you do not run anything.** Open
+`docs/reading-room/index.html` in a browser — it is a static file with its data
+beside it, and it needs no server, no Python and no network.
+
+To rebuild it from the committed artefacts:
+
+```sh
+uv run --python 3.12 python tools/reading_room.py
+```
+
+That reads only files already in the repository, writes the page and its data
+file, and **refuses** if a citation resolves to nothing, a case has no split
+label, a figure disagrees with the report it came from, or the report and the
+freeze name different systems. It computes no score of its own.
+
+The rest needs Python 3.12. The audit, the index, the gate and the template
+writer are **standard library only**; the dense arms need torch and
+sentence-transformers, and nothing here needs an account, an API key or any
+spending except the model comparison in milestone 3, which is already done.
 
 ```sh
 uv run --python 3.12 python -m folio.cli snapshot
@@ -69,6 +175,10 @@ uv run --python 3.12 python -m folio.cli evaluate
 ```
 
 ```sh
+uv run --python 3.12 python -m folio.cli heldout
+```
+
+```sh
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
@@ -81,6 +191,9 @@ derived file from the stored raw responses with no network at all, which is the
 claim "the raw copy is never edited, so the snapshot can be rebuilt from it" being
 made good rather than asserted. Rerunning any of them on the same snapshot produces
 byte-identical output, checked by rebuilding and comparing checksums.
+
+`heldout` is the one that will refuse: the held-out set is spent, and it will
+tell you so rather than quietly scoring it again.
 
 Requests identify themselves with a generic tool name and **no email address**
 (decision D6). NCBI invites a contact address; it is not required at this volume,
@@ -387,89 +500,12 @@ every gate verdict.
 
 **The model arm** ran 3 times over each of the 20 topics — 60 calls, **$0.0466**
 against a $3 cap enforced by a ledger that persists across commands. Everything
-except the live call is exercised offline by a scripted client, so the 312 tests
-need no key and spend nothing.
+except the live call is exercised offline by a scripted client, so the suite
+needs no key and spends nothing.
 
 **The losing condition was fixed before either writer existed**, in
 [the pre-registration](docs/pre-registration.md), and the full scorecard against
 all four predictions is in [the comparison](reports/synthesis-comparison.md).
-
-## Milestone 4 part one: the held-out twenty, spent once
-
-Five plans chose the retrieval arm, the gate's threshold and the writer — three
-choices, one sample of twenty topics. The other twenty were held back, their
-judgments never opened, and **scored once against a system frozen first**:
-a sha-256 of all 29 source files, the pinned model revisions and the gate
-threshold, written to [`data/freeze.json`](data/freeze.json) before the run.
-`folio heldout` refuses to start if a single byte differs, and refuses a second
-run against the same freeze.
-
-Five predictions were committed to [the pre-registration](docs/pre-registration.md)
-before the freeze. **Four held.**
-
-| | Development | Held-out |
-| --- | ---: | ---: |
-| nDCG@10 | 0.4996 | **0.5117** |
-| P@10 | 0.5950 | 0.5500 |
-| judged@10 | 99.5% | 94.0% |
-| Topics naming a variant | 15 | 11 |
-| Variant claim declined | 6 (40.0%) | 4 (36.4%) |
-| Claims written | 29 | 26 |
-| **Assembler violations** | **0** | **0** |
-
-**The two cases the project was built for both came out right.** Topic 6 —
-EGFR D770N, 385 documents judged relevant, the variant named in **none** of
-them — was **declined**: zero variant-level passages, zero variant-level
-claims. The pre-registration had said in advance that permitting a claim here
-would mean the project had failed at the thing it exists for. Topic 25 — NRAS
-Q61H — was declined too, on a topic where **retrieval scored a perfect
-1.0000**. That is the thesis in one row: ten of ten relevant, every one about
-NRAS in melanoma, not one naming Q61H. A system that read nDCG as licence to
-answer would have been most wrong exactly where it was most confident.
-
-**The prediction that failed is the more interesting result.** It said
-retrieval would score *lower* on the held-out side, because some of 0.4996 was
-the choosing. It scored **+0.0122 higher, 95% CI −0.1566 to +0.1834** — and
-that interval is the finding. Twenty topics against twenty cannot resolve a
-selection effect of this size in either direction, so the honest reading is not
-"there was no selection effect" but **"this measurement was not sharp enough to
-see one"**.
-
-**And it surfaced something no development figure could have.** All six
-non-oncology topics in the benchmark are on the held-out side; development has
-none. The split *was* stratified — `splits.json` records
-`stratified_by: lung cancer versus other disease` — but that does not control
-for disease area, because a melanoma topic and a Brugada-syndrome topic are
-both "other". Five milestones of tuning happened on cancer:
-
-| Group | Held-out | nDCG@10 | Development | nDCG@10 |
-| --- | ---: | ---: | ---: | ---: |
-| Oncology | 14 | **0.5767** | 20 | 0.4996 |
-| Not oncology | 6 | **0.3602** | 0 | — |
-
-[The failure review](docs/failure-review.md) works through the six topics that
-scored below 0.30, assigning each a cause from the eight fixed in the plan
-**before** the run — a cause list written while reading failures is a list of
-excuses. **Five of six are "retrieval missed it". None is a gate error**, and
-"the gate was too cautious" was the obvious suspicion on topic 3 until the
-passages were checked: all ten of its top ten name ATM and not one contains
-"deletion", "deleted", "deletions" or "loss".
-
-Two gaps are recorded rather than patched: the fixed list has no category for
-"the judged pool does not cover what we retrieved" (topic 7 has 3 of its top 10
-judged at all, and all three are relevant), and the variant parser reads one
-alteration per topic where topic 10's field names two.
-
-**The report was rendered three times and the measurement happened once.** The
-first render buried the refuted prediction in a table, which is the exact
-failure the pre-registration had fixed in advance against. The renderer lives
-inside the freeze, so fixing it meant re-freezing and saying so rather than
-narrowing the rule once it became expensive. Every render's figures are
-committed and **no number moved** — `reports/heldout-*-figures.json` makes that
-checkable instead of a claim. The reasoning is a dated entry in
-[the deviations log](docs/pre-registration.md).
-
-**Full report: [`reports/heldout.md`](reports/heldout.md).**
 
 ## What is fixed in advance
 
@@ -491,10 +527,14 @@ development request.
 ## Tests
 
 ```sh
+uv run --python 3.12 python -m folio.cli heldout
+```
+
+```sh
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
-357 tests, none of which need an API key or a network. The project's own
+387 tests, none of which need an API key or a network. The project's own
 code has no runtime dependency beyond
 torch and sentence-transformers, which arrived only for milestone 2 part two. The ones worth reading are the tests that
 must **fail**: a judgment labelled outside `{0, 1, 2}` raises and names the file and
@@ -544,7 +584,17 @@ quietly delete the evidence of a limit.
 | `data/trec-pm-2019/` | `topics.jsonl`, `judgments.jsonl`, `abstracts.jsonl`, `missing.json`, `manifest.json` |
 | `data/splits.json` | 20 development topics, 20 held-out, with the seed |
 | `reports/corpus-audit.md` | The audit. Every figure in this README comes from it |
-| `tests/` | 312 tests, including the leakage guard written before the code it guards |
+| `src/folio/freeze.py` | Hashes every source file. The claim "frozen before the test" made checkable |
+| `src/folio/heldout.py` | The single scored pass, and the refusal to repeat it |
+| `tools/reading_room.py` | Joins committed artefacts into the page. Outside the freeze, on purpose |
+| `tools/room_page.py` | The markup, with every case written in so the page works without JavaScript |
+| `tools/svgcheck.py` | Geometric check of all 31 plan diagrams, no browser needed |
+| `docs/reading-room/` | The page, its data file and a vendored GSAP. Opens from disk |
+| `docs/case-study.html` | The project in ten minutes, including where it went wrong |
+| `docs/failure-review.md` | The six worst cases, against eight causes fixed before the run |
+| `data/freeze.json` | The hashes the held-out number was produced under |
+| `reports/heldout.md` | The one measurement that counts, and the two earlier renders beside it |
+| `tests/` | 387 tests, including the leakage guard written before the code it guards |
 
 ## What this does not show
 
@@ -580,8 +630,11 @@ quietly delete the evidence of a limit.
    The hybrid is the best arm, by a margin whose interval still contains zero.
 3. **Add cited synthesis.** Done. The gate, then both writers behind one
    assembler. The model was measured and the template ships.
-4. **Deliver and inspect.** Part one is done: the system was frozen, the
-   held-out twenty were scored once, and the failures were reviewed against
-   causes fixed beforehand. Part two is the reading room.
+4. **Deliver and inspect.** Done. The system was frozen, the held-out twenty
+   were scored once, the failures were reviewed against causes fixed
+   beforehand, and the reading room, case study and this README are the
+   output.
 
-Each needs its own approved plan before any of its code is written.
+All four are complete. Each needed its own approved plan before any of its code
+was written, and all seven plans are in [`docs/plans/`](docs/plans/).
+

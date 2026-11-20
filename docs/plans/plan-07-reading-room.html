@@ -264,7 +264,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill approved toc-status">Approved · building</span>
+  <span class="pill approved toc-status">M4 complete · the project ships</span>
 </nav>
 
 <main class="page">
@@ -274,8 +274,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>The reading room, and the argument it has to make</h1>
   <p class="lede">Every measurement this project will ever make is finished. Six plans produced five reports, a <a class="term" href="#g-prereg">pre-registration</a> with three dated deviations, and one <a class="term" href="#g-heldout">held-out</a> number that cannot be improved. <strong>None of that is the part anyone will look at.</strong> This plan builds the part they will: a <a class="term" href="#g-reading-room">reading room</a> where you can pick a case, see the ten passages the retriever found, see which of them name the gene and which name the variant, and watch the <a class="term" href="#g-gate">gate</a> refuse. It ships <strong>no model, no server and no live query</strong> — and the most interesting decision in the plan is why offering one would make the page worse.</p>
   <div class="meta">
-    <span class="pill approved">Approved · building</span>
-    <span>Revision 2 · 20 Nov 2026</span>
+    <span class="pill approved">M4 complete · the project ships</span>
+    <span>Revision 3 · 20 Nov 2026</span>
     <span>Approved 20 Nov 2026 · D63–D74 settled as recommended</span>
     <span>Covers milestone 4, part two of two · Deliver and inspect</span>
   </div>
@@ -313,6 +313,21 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 </section>
 
 <section id="argument">
+  <div class="card">
+    <h3>Revision 3 · built, and what the plan got wrong</h3>
+    <p class="note"><b>All of it is built.</b> <a href="../reading-room/index.html">The reading room</a>, <a href="../case-study.html">the case study</a> and the rewritten README. 387 tests. Verified at 1340px and 375px, light and dark, console clean, and with the JavaScript path disabled: 40 of 40 cases visible, 420 of 420 passages at full opacity, the picker and theme toggle hidden rather than left dead.</p>
+    <p class="note"><b>The one real design change.</b> This plan said <code>room-data.js</code> would carry the passages and the page would render from it (flow 4, step 3). D69 then requires the content to be in the markup so the page works with JavaScript off — and once it is there, shipping the abstracts in the data file <em>as well</em> duplicates most of a 900 KB payload for nothing. So the data file keeps every figure, verdict and citation, which is what a reader or a script needs to <b>check</b> the page against the reports without parsing HTML, and the passage text lives in the page, once. Two tests pin this: one asserts the data file carries no abstracts, one asserts the page does.</p>
+    <p class="note"><b>Three of this plan's own numbers were wrong</b>, all in the same direction:</p>
+    <ul>
+      <li><b>448 KB was optimistic.</b> The page is <b>885 KB</b> and the data file <b>167 KB</b>. The estimate measured raw JSON; it did not count the indentation that makes a committed generated file reviewable, the markup around each passage, or the per-case metadata. Still a static file that opens instantly from disk, and still three orders of magnitude under the live path — but wrong in an approved plan.</li>
+      <li><b>&ldquo;~110 KB&rdquo; for the vendored library is 115 KB</b> (GSAP 3.12.5, 72 KB, plus ScrollTrigger, 43 KB). Close enough to have been a guess that happened to land.</li>
+      <li><b>&ldquo;28 diagrams&rdquo; was 26</b>, corrected in revision 1 before approval. The total is now 31.</li>
+    </ul>
+    <p class="note"><b>Four defects the plan did not anticipate, all found by looking at the page rather than by a test:</b> the meter and label colour classes did not match the names the renderer emits, so every bar rendered transparent; <code>.verdict b</code> was <code>display:block</code>, putting the word &ldquo;None&rdquo; inside an explanation on its own line; the picker's <code>querySelectorAll("article")</code> also matched the 400 passage articles and worked only by accident of document order; and the sticky tally ate a quarter of a phone screen, so below 900px it is now a compact strip with short labels.</p>
+    <p class="note"><b>And one claim the page made about itself was false.</b> It said &ldquo;no network request&rdquo;; the webfont stylesheet is one. It now says no inference, no API call and no key, and names the font request with its fallback. A page about not overstating what the evidence supports does not get to overstate what it does.</p>
+    <p class="note"><b>D74 stands.</b> The <code>HeldoutError</code> traceback is unfixed and named in the case study&rsquo;s &ldquo;what I would do next&rdquo;, where it is visible rather than quietly absent. <b>D73 held</b>: nothing under <code>src/folio/</code> was touched, <code>data/freeze.json</code> still verifies against the code that produced the held-out number, and a test asserts it on every run.</p>
+  </div>
+
   <div class="card">
     <h3>Revision 2 · approved</h3>
     <p class="note"><b>Approved 20 November 2026, D63–D74 settled as recommended</b> — including <b>D74</b>, which was offered for overruling and was not overruled. The <code>HeldoutError</code> traceback stays, and the case study names it rather than a fourth freeze hiding it.</p>
@@ -888,7 +903,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   </dl>
 </section>
 
-<footer>Folio · Plan 07 · revision 2 · approved 20 Nov 2026 · covers milestone 4, part two of two. Source files: <code>reports/heldout.md</code>, <code>docs/failure-review.md</code>, <code>docs/pre-registration.md</code>, <code>reports/synthesis-comparison.md</code>, <code>reports/learned-retrieval.md</code>, <code>data/freeze.json</code>, <code>data/splits.json</code>. Model sizes measured from the local Hugging Face cache on 20 Nov 2026; the payload figures from the committed corpus and run files. No figure in this plan is new — each is quoted from a committed report. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
+<footer>Folio · Plan 07 · revision 3 · approved and built 20 Nov 2026 · covers milestone 4, part two of two. Source files: <code>reports/heldout.md</code>, <code>docs/failure-review.md</code>, <code>docs/pre-registration.md</code>, <code>reports/synthesis-comparison.md</code>, <code>reports/learned-retrieval.md</code>, <code>data/freeze.json</code>, <code>data/splits.json</code>. Model sizes measured from the local Hugging Face cache on 20 Nov 2026; the payload figures from the committed corpus and run files. No figure in this plan is new — each is quoted from a committed report. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
 
 </main>
 </div>
