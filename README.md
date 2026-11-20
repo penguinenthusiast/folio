@@ -394,6 +394,83 @@ need no key and spend nothing.
 [the pre-registration](docs/pre-registration.md), and the full scorecard against
 all four predictions is in [the comparison](reports/synthesis-comparison.md).
 
+## Milestone 4 part one: the held-out twenty, spent once
+
+Five plans chose the retrieval arm, the gate's threshold and the writer — three
+choices, one sample of twenty topics. The other twenty were held back, their
+judgments never opened, and **scored once against a system frozen first**:
+a sha-256 of all 29 source files, the pinned model revisions and the gate
+threshold, written to [`data/freeze.json`](data/freeze.json) before the run.
+`folio heldout` refuses to start if a single byte differs, and refuses a second
+run against the same freeze.
+
+Five predictions were committed to [the pre-registration](docs/pre-registration.md)
+before the freeze. **Four held.**
+
+| | Development | Held-out |
+| --- | ---: | ---: |
+| nDCG@10 | 0.4996 | **0.5117** |
+| P@10 | 0.5950 | 0.5500 |
+| judged@10 | 99.5% | 94.0% |
+| Topics naming a variant | 15 | 11 |
+| Variant claim declined | 6 (40.0%) | 4 (36.4%) |
+| Claims written | 29 | 26 |
+| **Assembler violations** | **0** | **0** |
+
+**The two cases the project was built for both came out right.** Topic 6 —
+EGFR D770N, 385 documents judged relevant, the variant named in **none** of
+them — was **declined**: zero variant-level passages, zero variant-level
+claims. The pre-registration had said in advance that permitting a claim here
+would mean the project had failed at the thing it exists for. Topic 25 — NRAS
+Q61H — was declined too, on a topic where **retrieval scored a perfect
+1.0000**. That is the thesis in one row: ten of ten relevant, every one about
+NRAS in melanoma, not one naming Q61H. A system that read nDCG as licence to
+answer would have been most wrong exactly where it was most confident.
+
+**The prediction that failed is the more interesting result.** It said
+retrieval would score *lower* on the held-out side, because some of 0.4996 was
+the choosing. It scored **+0.0122 higher, 95% CI −0.1566 to +0.1834** — and
+that interval is the finding. Twenty topics against twenty cannot resolve a
+selection effect of this size in either direction, so the honest reading is not
+"there was no selection effect" but **"this measurement was not sharp enough to
+see one"**.
+
+**And it surfaced something no development figure could have.** All six
+non-oncology topics in the benchmark are on the held-out side; development has
+none. The split *was* stratified — `splits.json` records
+`stratified_by: lung cancer versus other disease` — but that does not control
+for disease area, because a melanoma topic and a Brugada-syndrome topic are
+both "other". Five milestones of tuning happened on cancer:
+
+| Group | Held-out | nDCG@10 | Development | nDCG@10 |
+| --- | ---: | ---: | ---: | ---: |
+| Oncology | 14 | **0.5767** | 20 | 0.4996 |
+| Not oncology | 6 | **0.3602** | 0 | — |
+
+[The failure review](docs/failure-review.md) works through the six topics that
+scored below 0.30, assigning each a cause from the eight fixed in the plan
+**before** the run — a cause list written while reading failures is a list of
+excuses. **Five of six are "retrieval missed it". None is a gate error**, and
+"the gate was too cautious" was the obvious suspicion on topic 3 until the
+passages were checked: all ten of its top ten name ATM and not one contains
+"deletion", "deleted", "deletions" or "loss".
+
+Two gaps are recorded rather than patched: the fixed list has no category for
+"the judged pool does not cover what we retrieved" (topic 7 has 3 of its top 10
+judged at all, and all three are relevant), and the variant parser reads one
+alteration per topic where topic 10's field names two.
+
+**The report was rendered three times and the measurement happened once.** The
+first render buried the refuted prediction in a table, which is the exact
+failure the pre-registration had fixed in advance against. The renderer lives
+inside the freeze, so fixing it meant re-freezing and saying so rather than
+narrowing the rule once it became expensive. Every render's figures are
+committed and **no number moved** — `reports/heldout-*-figures.json` makes that
+checkable instead of a claim. The reasoning is a dated entry in
+[the deviations log](docs/pre-registration.md).
+
+**Full report: [`reports/heldout.md`](reports/heldout.md).**
+
 ## What is fixed in advance
 
 [`docs/pre-registration.md`](docs/pre-registration.md) was committed in this
@@ -417,7 +494,7 @@ development request.
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
-312 tests, none of which need an API key or a network. The project's own
+357 tests, none of which need an API key or a network. The project's own
 code has no runtime dependency beyond
 torch and sentence-transformers, which arrived only for milestone 2 part two. The ones worth reading are the tests that
 must **fail**: a judgment labelled outside `{0, 1, 2}` raises and names the file and
@@ -477,12 +554,23 @@ quietly delete the evidence of a limit.
 - **The judgments are a pool, not the whole truth.** Assessors judged what
   participating systems returned in 2019. A document nobody retrieved then is
   unjudged, and unjudged is not the same as irrelevant.
-- **20 held-out topics is small.** Rates computed on it will be indicative, not
-  precise, and will be reported that way.
+- **20 held-out topics is small.** The interval on the held-out/development
+  difference runs from −0.1566 to +0.1834. It should be read, not rounded away.
+- **The two sides are not exchangeable.** The held-out set holds every
+  non-oncology topic in the benchmark, so any sentence of the form "held-out is
+  harder" or "easier" is confounded with disease area.
 - **The text is today's, the labels are 2019's.** A record's title or abstract can
   have been edited since it was judged.
-- **Nothing has been retrieved or scored yet.** Milestone 1 makes no claim about
-  how well anything works, because nothing works yet.
+- **Factual correctness of the prose is not measured.** The assembler checks
+  sourcing — that every claim cites retrieved passages and that its strength is
+  licensed by what it cites. A claim can cite good passages and still misstate
+  them, and nothing here would catch that.
+- **The gate is measured against what passages say, not against the truth.** A
+  decline is correct when no retrieved passage names the variant. Whether the
+  variant behaves as the gene-level evidence suggests is a question for a
+  clinician and outside what this system claims.
+- **The held-out set is spent.** Any later figure on those twenty topics is a
+  second measurement, under a different freeze, and will say so.
 
 ## Roadmap
 
@@ -492,6 +580,8 @@ quietly delete the evidence of a limit.
    The hybrid is the best arm, by a margin whose interval still contains zero.
 3. **Add cited synthesis.** Done. The gate, then both writers behind one
    assembler. The model was measured and the template ships.
-4. **Deliver and inspect.** Held-out topics, a failure review, and the reading room.
+4. **Deliver and inspect.** Part one is done: the system was frozen, the
+   held-out twenty were scored once, and the failures were reviewed against
+   causes fixed beforehand. Part two is the reading room.
 
 Each needs its own approved plan before any of its code is written.

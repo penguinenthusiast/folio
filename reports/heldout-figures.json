@@ -54,7 +54,7 @@
     "paired": false,
     "topics": 20
   },
-  "freeze": "567ba3d8f5b9676e",
+  "freeze": "5bd1b588bbf09f9c",
   "freeze_created": "2026-11-20",
   "gates": {
     "by_verdict": {
@@ -526,6 +526,7 @@
       "cause": "retrieval missed it",
       "judged": 1.0,
       "ndcg": 0.0793074931266774,
+      "non_oncology": true,
       "topic": 40
     },
     {
@@ -533,6 +534,7 @@
       "cause": "retrieval missed it",
       "judged": 1.0,
       "ndcg": 0.13124938519326126,
+      "non_oncology": true,
       "topic": 33
     },
     {
@@ -540,6 +542,7 @@
       "cause": "our harness, not the system",
       "judged": 0.3,
       "ndcg": 0.18638473367787411,
+      "non_oncology": false,
       "topic": 7
     },
     {
@@ -547,6 +550,7 @@
       "cause": "retrieval missed it",
       "judged": 1.0,
       "ndcg": 0.21408371436984164,
+      "non_oncology": false,
       "topic": 3
     },
     {
@@ -554,6 +558,7 @@
       "cause": "retrieval missed it",
       "judged": 1.0,
       "ndcg": 0.24987721109450703,
+      "non_oncology": true,
       "topic": 31
     },
     {
@@ -561,6 +566,7 @@
       "cause": "retrieval missed it",
       "judged": 1.0,
       "ndcg": 0.29666829553326746,
+      "non_oncology": false,
       "topic": 10
     }
   ]

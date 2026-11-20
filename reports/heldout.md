@@ -1,11 +1,11 @@
 # Folio — the held-out twenty
 
-**Frozen system `567ba3d8f5b9676e`, created 2026-11-20.**
+**Frozen system `5bd1b588bbf09f9c`, created 2026-11-20.**
 
 > **This is not the first held-out run, and here is why.**
 >
-> An earlier report was produced under freeze `179a918437a6b2f5` and is
-> kept beside this one as `heldout-179a918437a6b2f5.md`. It is not
+> An earlier report was produced under freeze `567ba3d8f5b9676e` and is
+> kept beside this one as `heldout-567ba3d8f5b9676e.md`. It is not
 > overwritten and not deleted.
 >
 > The earlier run reported the retrieval difference in a table and said
@@ -32,28 +32,39 @@ before any held-out topic had been retrieved. They are adjudicated here by
 name, in the order written, and a refuted one is set in the same type as a
 held one.
 
-**1. **REFUTED** — Retrieval will score lower on held-out than on development, because some of the 0.4996 is the choosing.**
+**1. REFUTED**
+
+> Retrieval will score lower on held-out than on development, because some of the 0.4996 is the choosing.
 
 It scored 0.5117 against 0.4996, a difference of +0.0122 (95% CI -0.1566, +0.1834). There was no drop. The interval spans zero in both directions and is wider than any selection effect twenty topics could resolve, so the honest reading is not that held-out is easier but that this comparison cannot answer the question it was set.
 
-**2. **HELD** — Topic 6 — EGFR D770N — will be declined. If the gate permits a variant-specific claim here, the project has failed at the thing it exists for.**
+**2. HELD**
+
+> Topic 6 — EGFR D770N — will be declined. If the gate permits a variant-specific claim here, the project has failed at the thing it exists for.
 
 The gate returned **gene-level evidence only** on 0 variant-level passages, and wrote 0 variant-level claims.
 
-**3. **HELD** — Topic 25 — NRAS Q61H — will be declined, and that is correct: those 233 documents are evidence about NRAS, not about Q61H.**
+**3. HELD**
+
+> Topic 25 — NRAS Q61H — will be declined, and that is correct: those 233 documents are evidence about NRAS, not about Q61H.
 
 The gate returned **gene-level evidence only**, on a topic retrieval handled perfectly. Good retrieval and a refusal are not in tension; the refusal is about what the passages say, not how well they were found.
 
-**4. **HELD** — The template will produce zero assembler violations. The property is structural; a violation means a defect twenty development topics did not expose.**
+**4. HELD**
+
+> The template will produce zero assembler violations. The property is structural; a violation means a defect twenty development topics did not expose.
 
 26 claims, 0 violations. The template takes the variant branch only when it is holding a variant-level passage, so this is a property rather than a lucky run — but it had never been exercised on these topics before.
 
-**5. **HELD** (by construction) — A smaller share of held-out topics can be gated at all — 11 against 15 — so the comparable figure is the rate, not the count.**
+**5. HELD, by construction**
+
+> A smaller share of held-out topics can be gated at all — 11 against 15 — so the comparable figure is the rate, not the count.
 
 11 of 20 held-out topics name a variant, against 15 of 20 on development. Declines: 4 and 6, which is 36.4% against 40.0%. This one was knowable from milestone 1 and is recorded because the rate is why the two sides can be compared at all.
 
-**4 of 5 held.** The one that did not is prediction 1, and
-the next section is about it rather than around it.
+**4 of 5 held.**
+The one that did not is prediction 1, and the next
+section is about it rather than around it.
 
 ## Retrieval
 
@@ -112,9 +123,10 @@ Two things follow, and they pull in opposite directions:
   scored *higher* still. Whatever the development score owed to
   selection, this measurement cannot find it.
 - **There is a real weakness here that development could not have
-  shown.** The non-oncology topics score far below the oncology ones,
-  and five of the six worst topics in the run are among them. That is a
-  finding about the system, and it was invisible until this moment by
+  shown.** The non-oncology topics average well below the oncology
+  ones, and 3 of the 6 worst topics in the run are
+  among them, including the two weakest of all. That is a finding
+  about the system, and it was invisible until this moment by
   construction.
 
 ### In plain terms

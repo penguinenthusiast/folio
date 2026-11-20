@@ -264,7 +264,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill approved toc-status">Approved · building</span>
+  <span class="pill approved toc-status">M4 part one built · the set is spent</span>
 </nav>
 
 <main class="page">
@@ -274,7 +274,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>Spending the held-out twenty, once</h1>
   <p class="lede">Five plans have been built and measured entirely on twenty development topics. The other twenty have never been retrieved, gated, written about or scored — a fact this plan checks rather than asserts. Milestone 4 <a class="term" href="#g-freeze">freeze</a>s the system, <strong>spends that set a single time</strong>, and reviews what failed against a cause list fixed before anyone looks. It is the only evidence of <a class="term" href="#g-generalisation">generalisation</a> this project will ever have, and after it the number cannot be improved without admitting it was improved.</p>
   <div class="meta">
-    <span class="pill approved">Approved · building</span>
+    <span class="pill approved">M4 part one built · the set is spent</span>
     <span>Revision 2 · 20 Nov 2026</span>
     <span>Approved 20 Nov 2026 · D53–D62 settled as recommended</span>
     <span>Covers milestone 4, part one of two · Deliver and inspect</span>
@@ -350,6 +350,22 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 </section>
 
 <section id="predictions">
+  <div class="card">
+    <h3>Revision 3 · built, run once, and what the plan got wrong</h3>
+    <p class="note"><b>The held-out twenty are spent.</b> One retrieval run, one set of gate verdicts, one set of claims, one scoring pass, under freeze <code>5bd1b588bbf09f9c</code>. <a href="../../reports/heldout.md">The report</a> and <a href="../../docs/failure-review.md">the failure review</a> are the milestone's output. <b>Four of five predictions held.</b></p>
+    <p class="note"><b>Prediction 1 was refuted, and it is the most interesting result here.</b> It said retrieval would score <em>lower</em> on held-out, because some of development's 0.4996 was the choosing. It scored <b>0.5117</b> — higher by <b>+0.0122, 95% CI −0.1566 to +0.1834</b>. The interval is the finding: twenty topics against twenty cannot resolve a selection effect of this size in either direction, so this is not "there was no selection effect" but "this measurement was not sharp enough to see one". Reporting it as a clean pass would be the same error with the opposite sign.</p>
+    <p class="note"><b>Predictions 2 and 3 held, and they were the ones that mattered.</b> Topic 6 (EGFR D770N, 385 relevant documents, the variant in none of them) was <b>declined</b>: 0 variant-level passages, 0 variant-level claims. Topic 25 (NRAS Q61H) was declined too — on a topic where <b>retrieval scored a perfect 1.0000</b>. That row is the project's thesis in one line: good retrieval and a refusal are not in tension, and a system that read nDCG as licence to answer would have got this exactly wrong at its most confident moment. Prediction 4 held as well: 26 claims, <b>zero assembler violations</b>.</p>
+    <p class="note">Four things this plan did not foresee, three of them defects in its own code:</p>
+    <ul>
+      <li><b>The split was stratified on the wrong variable, and it hid a real weakness.</b> <code>splits.json</code> records <code>stratified_by: lung cancer versus other disease</code> — which does not control for disease <em>area</em>, because a melanoma topic and a Brugada-syndrome topic are both "other". <b>All six of the benchmark's non-oncology topics landed on the held-out side; development has none.</b> So five milestones of tuning happened on cancer, and three of the six worst topics in the run — including the two weakest — are the cardiac and inherited-disease cases development could not have shown. Restricted to oncology, the only stratum both sides share, held-out scored <b>0.5767</b> against development's 0.4996, so prediction 1 fails more cleanly in the comparable stratum, not less.</li>
+      <li><b>The first report buried the prediction it refuted.</b> It put +0.0122 in a table and said nothing about prediction 1 — the exact failure pre-registration section 13 fixed in advance against. Every prediction is now adjudicated by name before any table, and a refuted one is set in the same type as a held one. Fixing it meant re-freezing, because the renderer lives inside the freeze; <b>no number moved</b>, and the figures files for all three renders are committed so that is checkable rather than claimed.</li>
+      <li><b>D62's leak check was armed against its own output.</b> It refused on any artefact named for the held-out split, which after the first run includes the run's own files — making the supersede path this plan designed impossible to use. It now distinguishes a dress rehearsal from a recorded run, and a held-out topic inside a <em>development</em> artefact is still refused either way.</li>
+      <li><b>"Both reports are kept" was a false promise in code.</b> The module docstring said so and <code>write_report</code> overwrote the file. Earlier reports now move aside named for the freeze that produced them.</li>
+    </ul>
+    <p class="note"><b>The failure review used three of its eight causes.</b> Five of the six worst topics are <em>retrieval missed it</em>; one is <em>our harness, not the system</em>. <b>Neither gate cause was used</b> — and <em>the gate was too cautious</em> was the obvious suspicion on topic 3, checked and refuted: all ten of its top ten name ATM and not one contains "deletion", "deleted", "deletions" or "loss", so there was no passage saying ATM was deleted. <em>The corpus cannot answer</em>, the most available excuse in retrieval work, was true of none of the six — the relevant documents are in the corpus every time.</p>
+    <p class="note"><b>Two gaps recorded rather than patched.</b> Topic 7 has only 3 of its top 10 judged at all and all three are relevant, so its 0.1864 measures the scoring convention more than the retrieval — and the fixed cause list has no category for "the judged pool does not cover what we retrieved". Topic 10's gene field names <em>two</em> alterations and the parser reads one. Neither got a ninth cause added, because a cause list extended while reading failures is a list of excuses.</p>
+  </div>
+
   <div class="section-head">
     <div class="eyebrow">Committed in advance</div>
     <h2>What I expect to happen</h2>
@@ -877,7 +893,7 @@ thing being prevented</div>
   </dl>
 </section>
 
-<footer>Folio · Plan 06 · revision 2 · approved 20 Nov 2026 · covers milestone 4, part one of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/corpus-audit.md</code>, <code>reports/learned-retrieval.md</code>, <code>reports/coverage-gate.md</code>, <code>reports/synthesis-comparison.md</code>. Everything stated here about the held-out topics comes from milestone 1's corpus audit; nothing has been retrieved, gated or scored on them. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
+<footer>Folio · Plan 06 · revision 3 · approved, built and run 20 Nov 2026 · covers milestone 4, part one of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/corpus-audit.md</code>, <code>reports/learned-retrieval.md</code>, <code>reports/coverage-gate.md</code>, <code>reports/synthesis-comparison.md</code>. Revisions 1 and 2 were written before anything had been retrieved, gated or scored on the held-out topics; everything they state about those topics comes from milestone 1's corpus audit. Revision 3's card reports the single scored pass. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
 
 </main>
 </div>

@@ -376,6 +376,42 @@ choices, which makes the eventual held-out run the first and only measurement of
 generalisation. It is noted here so that nobody later mistakes a development
 figure for a held-out one.
 
+### 20 November 2026 — the held-out set was scored once; the report was rendered three times
+
+Section 13 says the held-out twenty are spent once. They were: **one retrieval
+run, one set of gate verdicts, one set of claims, one scoring pass.** The run
+artefacts are byte-identical across every render, and the figures files for all
+three are committed so that this is checkable rather than asserted.
+
+What happened three times is the *rendering of the report*, under three freezes:
+
+| Freeze | What it rendered | Why it was superseded |
+| --- | --- | --- |
+| `179a918437a6b2f5` | the first report | It put the retrieval difference in a table and **said nothing about prediction 1, which it refuted.** That is the exact failure this section fixed in advance against. |
+| `567ba3d8f5b9676e` | the fixed report | Nested bold broke every prediction heading, and a sentence claimed five of the six worst topics were non-oncology when it is three. |
+| `5bd1b588bbf09f9c` | the report that ships | — |
+
+**Why this needed three freezes and not zero.** The freeze covers a sha-256 of
+every file in `src/folio/`, and the report renderer lives there. Editing it
+breaks verification, by design: `verify()` is byte-exact and the test suite
+asserts that even a whitespace-only edit counts as a change. That rule became
+inconvenient the moment a defect was in the renderer rather than in the
+pipeline, and the available moves were to narrow the freeze's scope so the
+renderer fell outside it, or to re-freeze and say so. **Narrowing a rule because
+it has just become expensive is the thing this project is built to not do**, so
+the rule held and the churn is on the record.
+
+**What a reader should take from it.** Not that the measurement was repeated —
+no number moved, and the proof is committed. What it shows is the cost of
+drawing the freeze boundary around prose as well as computation, which is a
+design decision worth doing differently next time and was not worth changing
+mid-run.
+
+**Every earlier report is kept**, named for the freeze that produced it, beside
+the one that ships. The first version of the code overwrote them while the
+module docstring promised they were kept; that was a false promise and is now
+true code.
+
 ---
 
 ## Record of the state at commit
