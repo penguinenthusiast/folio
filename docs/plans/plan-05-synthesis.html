@@ -263,7 +263,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#boundaries">Not in this plan</a></li>
     <li><a href="#glossary">Glossary</a></li>
   </ol>
-  <span class="pill approved toc-status">Template built · model arm waits on a key</span>
+  <span class="pill approved toc-status">M3 built · the template ships</span>
 </nav>
 
 <main class="page">
@@ -273,8 +273,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>Writing the answer, and proving it did not overreach</h1>
   <p class="lede">The gate has already decided what Folio is permitted to claim. This step writes the claim — twice. A <strong><a class="term" href="#g-template">template</a></strong> composes it from the classified passages with no model at all, and a <strong>bounded <a class="term" href="#g-llm">language model</a></strong> writes it as prose. Both pass through an <a class="term" href="#g-assembler">assembler</a> that checks every claim against the passages actually retrieved and rejects anything the evidence does not license. This is the project's first API key and its first spending, and the measured estimate for the whole milestone is <strong>about five cents</strong>.</p>
   <div class="meta">
-    <span class="pill approved">Template built · model arm waits on a key</span>
-    <span>Revision 3 · 19 Nov 2026</span>
+    <span class="pill approved">M3 built · the template ships</span>
+    <span>Revision 4 · 19 Nov 2026</span>
     <span>Approved 19 Nov 2026 · D43–D52 settled as recommended</span>
     <span>Covers milestone 3, part two of two · Add cited synthesis</span>
   </div>
@@ -317,7 +317,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p class="prose">These go into <code>docs/pre-registration.md</code> as a dated entry when this plan is approved, before any key is used. The pattern has earned its keep: Plan 03's five predictions came back four-held-one-exact, and the one thing nobody predicted turned out to be the most useful result in the milestone.</p>
   </div>
   <div class="card">
-    <h3>Revision 3 · built, and what is still waiting</h3>
+    <h3>Revision 4 · built, measured, and what the plan got wrong</h3>
     <p class="note"><b>The template arm is built and run</b>: 20 development topics, 29 claims, <b>zero assembler violations</b>, perfect gate fidelity, <b>$0.00</b>, and 58.0% of the passages it cited were judged relevant by the assessors. <a href="../../reports/synthesis-comparison.md">The comparison</a> currently has one column.</p>
     <p class="note"><b>The model arm is built but unrun</b>, because D44 leaves the key to you and there is none in <code>folio/.env</code>. Everything except the live call is exercised offline by a scripted client — the prompt, the parse, the failure classification and all five assembler checks — so the suite needs no key and spends nothing. One command runs it once a key is there.</p>
     <p class="note">Two corrections made while building, neither of which changes a decision:</p>
@@ -326,6 +326,15 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <li><b>The network guard fired on <code>client.py</code>, correctly.</b> It had said "only <code>fetch.py</code> may reach the network", written in milestone 1 when that was true. It now carries an allowlist with a written reason per module, like the judgment-readers list — and <code>client.py</code> had to be added deliberately rather than by loosening the rule.</li>
     </ul>
     <p class="note">One wording bug the tests caught: the template named the whole gene field, so topic 15 read "the literature names KRAS (G12V), high tumor mutational burden". A variant now has a <code>display</code> form — <code>KRAS G12V</code> — separate from the raw field.</p>
+
+    <p class="note"><b>Revision 4 — both arms have now run.</b> The full scorecard is in <a href="../../reports/synthesis-comparison.md">the comparison</a>. Three of this plan's own numbers and one of its rules were wrong:</p>
+    <ul>
+      <li><b>The cost estimate was 4.5× low.</b> This plan computed $0.00026 a call from passage text alone; the measured figure is <b>$0.00118</b>, because the estimate omitted the system prompt and the full assembled message. Sixty calls came to <b>$0.0466</b> — still trivial against the $3 cap, and still a wrong number in an approved plan.</li>
+      <li><b>The cache would have faked prediction 4.</b> Keyed on the request alone, the three runs decision D48 asks for would have been one call and two identical cache hits — the answers would have matched perfectly, prediction 4 would have been recorded as held, and the question would never have been asked. Caught before spending; the key now includes the attempt number.</li>
+      <li><b>Prediction 4 was refuted, and it decided the milestone.</b> Of 20 topics run three times at temperature 0 with identical passages, <b>1</b> produced the same claims every time and <b>18</b> varied even in claim count. Wording was expected to vary; claims were not.</li>
+      <li><b>The losing condition had no branch for what happened.</b> It required the model to <em>match</em> the template on every measure. The model was worse on rejected runs (2 of 60 against 0) and better on citation relevance (62.4% against 58.0%). Recorded as a dated deviation rather than rewritten to fit.</li>
+    </ul>
+    <p class="note"><b>Better than predicted:</b> all 13 rejected citations were formatting slips — the bare PMID <em>was</em> retrieved and the model wrote it with a <code>PMID </code> prefix. It never cited a source it had not been given. <b>The rule was not relaxed to accommodate that</b>, because relaxing a check having seen which way it moves the number is the thing this project exists not to do.</p>
   </div>
 
   <div class="ladder">
@@ -868,7 +877,7 @@ one at all</div>
   </dl>
 </section>
 
-<footer>Folio · Plan 05 · revision 3 · approved and part-built 19 Nov 2026 · covers milestone 3, part two of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/coverage-gate.md</code>, <code>reports/learned-retrieval.md</code>. Costs measured from the real prompts on 19 Nov 2026 at published prices. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
+<footer>Folio · Plan 05 · revision 4 · approved and built 19 Nov 2026 · covers milestone 3, part two of two. Source files: <code>docs/pre-registration.md</code>, <code>reports/coverage-gate.md</code>, <code>reports/learned-retrieval.md</code>. Costs measured from the real prompts on 19 Nov 2026 at published prices. A research tool: it summarises published literature for human review and does not recommend treatment.</footer>
 
 </main>
 </div>

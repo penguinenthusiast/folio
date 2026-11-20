@@ -228,6 +228,25 @@ measurement, and the case study will say so.
 Each entry is dated, states what changed and why, and is appended rather than
 replacing the rule above.
 
+### 19 November 2026 — section 12's losing condition had no branch for what happened
+
+Section 12 said: "If the model matches the template on every checkable
+measure... then **the template ships**." The measurement does not fit that
+shape. The model was **worse** on rejected runs (2 of 60 against 0) and
+**better** on citation relevance (62.4% against 58.0%), so it neither matched
+nor clearly won, and the rule is silent.
+
+**The rule is not being rewritten to fit the result.** It is recorded here as
+too binary, and the decision is made on the evidence with the reasoning stated
+in [the comparison](../reports/synthesis-comparison.md): the template ships,
+because the model's narrow advantage in coverage is bought with instability on
+19 topics of 20 — prediction 4, refuted — and a tool whose claim is that
+measurements decide cannot rest on a component that answers differently each
+time it is asked.
+
+A future losing condition should name which measures are **decisive** and which
+are merely reported, rather than requiring a sweep.
+
 ### 19 November 2026 — section 7's coverage gate is replaced, because measurement refuted it
 
 **This is the project's first substantive deviation, and the rule it replaces is

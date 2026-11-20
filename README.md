@@ -323,7 +323,53 @@ Nothing failed, a number came out, and it was wrong. That is the same shape of
 defect as milestone 1's audit question and milestone 2's MedCPT pooling, which
 is why the parser now reports what it could not type instead of defaulting.
 
-## Milestone 3 part two: the template is built, the model arm waits on a key
+## Milestone 3 part two: the model is measured, and the template ships
+
+Both writers emit **typed claims, never prose**, and both pass through one
+[assembler](src/folio/assemble.py) whose five checks are lookups rather than
+readings of a paragraph. The strongest: **a claim's level must be licensed by
+what it cites**, so a claim about a specific variant resting only on gene-level
+passages fails however it is worded.
+
+| Measure | template | model |
+| --- | ---: | ---: |
+| Claims produced | 29 | 269 |
+| Claims per answer | 1.45 | 4.48 |
+| Runs the assembler rejected | **0** | 2 of 60 |
+| Gate fidelity | **perfect** | **perfect** |
+| Cited passages judged relevant | 58.0% | **62.4%** |
+| Median latency | **0 ms** | 12,184 ms |
+| Cost | **$0.00** | $0.0466 |
+
+**The decisive finding refuted a prediction.** Section 12 predicted the three
+runs would disagree on wording but not on claims. Of 20 topics run three times
+at temperature 0 with identical passages, **only 1 produced the same claims
+every time, and on 18 even the number of claims varied.** The model gives three
+different answers nineteen times out of twenty.
+
+**Every rejected citation was a formatting slip, not a fabrication.** Of the 13
+citations the assembler refused, all 13 were PMIDs that *were* among the
+passages handed to the model — it wrote them with a `PMID ` prefix. The model
+never cited a source it had not been given. The rule was **not** relaxed to
+accommodate this: tolerating the prefix may be right, and it is a change for a
+later plan to make *before* the next measurement, not one to make having seen
+which way it moves the number.
+
+**So the template ships**, and not because the model failed. Its advantage is
+real but narrow — better-judged citations, three times the coverage — and it is
+bought with instability on nineteen topics in twenty, twelve seconds a call, and
+a cost. The gate already does the work that matters; what remains is
+composition, where determinism is cheap and variance is expensive. Ligand
+reached the same conclusion about its own fixed workflow, and this is the second
+project in the portfolio where **measuring** the language model is what kept it
+out of the shipped path.
+
+**One prediction was badly formed, and that is recorded too.** The losing
+condition required the model to *match* on every measure; it was worse on one
+and better on another, and the rule had no branch for that. It is logged as a
+dated deviation rather than rewritten to fit.
+
+## Milestone 3 part two: how it was built
 
 Both writers emit **typed claims, never prose** — each claim carrying its own
 strength and the passages it rests on — and both pass through one
@@ -339,24 +385,14 @@ incapable of overreaching — it only asserts a variant-level claim on the branc
 where it is holding a variant-level passage — and a test asserts that across
 every gate verdict.
 
-**The model arm is built but unrun**, because decision D44 leaves the
-OpenRouter key to the project owner and there is none in `folio/.env`. Running
-it is one command once a key is there:
+**The model arm** ran 3 times over each of the 20 topics — 60 calls, **$0.0466**
+against a $3 cap enforced by a ledger that persists across commands. Everything
+except the live call is exercised offline by a scripted client, so the 312 tests
+need no key and spend nothing.
 
-```bash
-uv run --python 3.12 python -m folio.cli answer --arm model --runs 3
-```
-
-The measured cost for that is about **1.5 cents**, against a $3 cap enforced by
-a ledger that persists across commands. Everything else about the arm — the
-prompt, the parse, the failure classification, the assembler — is already
-exercised offline by a scripted client, so the suite needs no key and spends
-nothing.
-
-**The losing condition was fixed before either writer existed.** If the model
-only matches the template on claims, violations, gate fidelity and citation
-relevance, **the template ships** and the model stays out of what milestone 4
-freezes. Fluency is not on the scorecard. Ligand reached exactly that outcome.
+**The losing condition was fixed before either writer existed**, in
+[the pre-registration](docs/pre-registration.md), and the full scorecard against
+all four predictions is in [the comparison](reports/synthesis-comparison.md).
 
 ## What is fixed in advance
 
@@ -381,7 +417,7 @@ development request.
 uv run --python 3.12 python -m unittest discover -s tests
 ```
 
-305 tests, none of which need an API key or a network. The project's own
+312 tests, none of which need an API key or a network. The project's own
 code has no runtime dependency beyond
 torch and sentence-transformers, which arrived only for milestone 2 part two. The ones worth reading are the tests that
 must **fail**: a judgment labelled outside `{0, 1, 2}` raises and names the file and
@@ -431,7 +467,7 @@ quietly delete the evidence of a limit.
 | `data/trec-pm-2019/` | `topics.jsonl`, `judgments.jsonl`, `abstracts.jsonl`, `missing.json`, `manifest.json` |
 | `data/splits.json` | 20 development topics, 20 held-out, with the seed |
 | `reports/corpus-audit.md` | The audit. Every figure in this README comes from it |
-| `tests/` | 305 tests, including the leakage guard written before the code it guards |
+| `tests/` | 312 tests, including the leakage guard written before the code it guards |
 
 ## What this does not show
 
@@ -454,9 +490,8 @@ quietly delete the evidence of a limit.
 2. **Benchmark retrieval.** Done. Part one built the evaluator and the BM25 bar;
    part two added dense retrieval, hybrid fusion and cross-encoder reranking.
    The hybrid is the best arm, by a margin whose interval still contains zero.
-3. **Add cited synthesis.** Part one done: the variant parser, the evidence
-   classifier and the coverage gate. Part two: the template arm is built and
-   run, the assembler is built and tested, and the model arm waits on a key.
+3. **Add cited synthesis.** Done. The gate, then both writers behind one
+   assembler. The model was measured and the template ships.
 4. **Deliver and inspect.** Held-out topics, a failure review, and the reading room.
 
 Each needs its own approved plan before any of its code is written.

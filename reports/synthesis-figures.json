@@ -1,12 +1,35 @@
 {
+  "model": {
+    "answers": 60,
+    "citation_relevance": 0.6244239631336406,
+    "cited": 434,
+    "claim_count_varies_on": 18,
+    "claims": 269,
+    "claims_per_answer": 4.483333333333333,
+    "cost_usd": 0.04664803,
+    "fabricated_citations": 0,
+    "formatting_slips": 13,
+    "gate_fidelity": "perfect",
+    "latency_ms_median": 12184,
+    "topics_run_more_than_once": 20,
+    "topics_with_identical_claims_across_runs": 1,
+    "variant_claims_on_declined": 0,
+    "violations": 2
+  },
   "template": {
     "answers": 20,
     "citation_relevance": 0.5802469135802469,
     "cited": 81,
+    "claim_count_varies_on": 0,
     "claims": 29,
+    "claims_per_answer": 1.45,
     "cost_usd": 0.0,
+    "fabricated_citations": 0,
+    "formatting_slips": 0,
     "gate_fidelity": "perfect",
     "latency_ms_median": 0,
+    "topics_run_more_than_once": 0,
+    "topics_with_identical_claims_across_runs": 0,
     "variant_claims_on_declined": 0,
     "violations": 0
   }

@@ -1,0 +1,51 @@
+[
+  {
+    "attempt": 2,
+    "reason": "cites a passage that was not retrieved; variant-level claim on gene-level sources; cites a passage that was not retrieved",
+    "topic": 23,
+    "violations": [
+      {
+        "check": "cites a passage that was not retrieved",
+        "detail": "claim 'AURKA gene amplification has been associated wit' cites ['PMID 25288231'], which was not among the 10 passages handed to this writer",
+        "topic": 23
+      },
+      {
+        "check": "variant-level claim on gene-level sources",
+        "detail": "claim 'AURKA gene amplification has been associated wit' is asserted at variant level but every passage it cites ([]) is []. A claim may not be stronger than the evidence under it.",
+        "topic": 23
+      },
+      {
+        "check": "cites a passage that was not retrieved",
+        "detail": "claim 'While most tumors exhibit elevated AURKA protein' cites ['PMID 23539442'], which was not among the 10 passages handed to this writer",
+        "topic": 23
+      }
+    ]
+  },
+  {
+    "attempt": 3,
+    "reason": "cites a passage that was not retrieved; cites a passage that was not retrieved; cites a passage that was not retrieved; cites a passage that was not retrieved",
+    "topic": 27,
+    "violations": [
+      {
+        "check": "cites a passage that was not retrieved",
+        "detail": "claim 'KRAS is one of the most frequently mutated oncog' cites ['PMID 26578706', 'PMID 27807303', 'PMID 29455666'], which was not among the 10 passages handed to this writer",
+        "topic": 27
+      },
+      {
+        "check": "cites a passage that was not retrieved",
+        "detail": "claim 'Despite its prevalence, no direct KRAS inhibitor' cites ['PMID 26578706', 'PMID 27807303', 'PMID 26714748', 'PMID 29455666'], which was not among the 10 passages handed to this writer",
+        "topic": 27
+      },
+      {
+        "check": "cites a passage that was not retrieved",
+        "detail": "claim 'Potential therapeutic strategies for KRAS-mutant' cites ['PMID 27807303', 'PMID 26578706'], which was not among the 10 passages handed to this writer",
+        "topic": 27
+      },
+      {
+        "check": "cites a passage that was not retrieved",
+        "detail": "claim 'Patients with KRAS-mutant tumors have been noted' cites ['PMID 19349489', 'PMID 23524403'], which was not among the 10 passages handed to this writer",
+        "topic": 27
+      }
+    ]
+  }
+]

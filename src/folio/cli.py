@@ -984,6 +984,30 @@ def cmd_compare(args) -> int:
     return 0
 
 
+def _classify_failures(failures, per_topic) -> dict:
+    """Separate a formatting slip from a fabrication.
+
+    A citation the assembler rejected is not automatically an invented source.
+    If the bare PMID *was* in the retrieved set and the model merely wrote it
+    with a prefix, that is a formatting habit — the distinction Ligand drew
+    when its one rejected run "wrote a similarity into a field typed for
+    identifiers, which is a formatting slip rather than a fabrication."
+    """
+    import re
+
+    retrieved = {t: {v.pmid for v in vs} for t, vs in per_topic.items()}
+    slips = fabrications = 0
+    for f in failures:
+        topic = f["topic"]
+        for v in f.get("violations", []):
+            for m in re.finditer(r"'(?:PMID )?(\d{6,9})'", v.get("detail", "")):
+                if m.group(1) in retrieved.get(topic, set()):
+                    slips += 1
+                else:
+                    fabrications += 1
+    return {"formatting_slips": slips, "fabricated_citations": fabrications}
+
+
 def _score_arm(answers, failures, per_topic, verdicts, relevance):
     claims = sum(len(a.claims) for a in answers)
     cited, cited_relevant = 0, 0
@@ -997,10 +1021,17 @@ def _score_arm(answers, failures, per_topic, verdicts, relevance):
                     cited_relevant += 1
             if c.level == "variant" and gv is not None and gv.declined:
                 variant_on_declined += 1
+    stability = _stability(answers)
+    kinds = _classify_failures(failures, per_topic)
     return {
+        **kinds,
+        "claims_per_answer": (claims / len(answers)) if answers else 0.0,
         "answers": len(answers),
         "claims": claims,
         "violations": len(failures),
+        "topics_with_identical_claims_across_runs": stability["identical"],
+        "topics_run_more_than_once": stability["repeated"],
+        "claim_count_varies_on": stability["count_varies"],
         "gate_fidelity": "perfect" if variant_on_declined == 0 else f"{variant_on_declined} breaches",
         "variant_claims_on_declined": variant_on_declined,
         "citation_relevance": (cited_relevant / cited) if cited else 0.0,
@@ -1009,6 +1040,34 @@ def _score_arm(answers, failures, per_topic, verdicts, relevance):
         "latency_ms_median": (
             sorted(a.latency_ms for a in answers)[len(answers) // 2] if answers else 0
         ),
+    }
+
+
+def _stability(answers) -> dict:
+    """Prediction 4: do repeated runs disagree on claims, or only on wording?
+
+    Wording is expected to vary. What matters is whether the *structure* —
+    each claim's level and the passages it cites — is the same, because that
+    is what the assembler checks and what a reader would act on.
+    """
+    by_topic: dict[int, list] = {}
+    for a in answers:
+        by_topic.setdefault(a.topic, []).append(a)
+    repeated = {t: v for t, v in by_topic.items() if len(v) > 1}
+    identical = 0
+    count_varies = 0
+    for topic, runs in repeated.items():
+        shapes = {
+            frozenset((c.level, frozenset(c.cites)) for c in a.claims) for a in runs
+        }
+        if len(shapes) == 1:
+            identical += 1
+        if len({len(a.claims) for a in runs}) > 1:
+            count_varies += 1
+    return {
+        "identical": identical,
+        "repeated": len(repeated),
+        "count_varies": count_varies,
     }
 
 
@@ -1023,21 +1082,106 @@ def _write_comparison(root, arms, verdicts):
     rows = [
         ("Answers produced", "answers", "{:,}"),
         ("Claims produced", "claims", "{:,}"),
-        ("Assembler violations", "violations", "{:,}"),
+        ("Claims per answer", "claims_per_answer", "{:.2f}"),
+        ("Runs the assembler rejected", "violations", "{:,}"),
+        ("...rejected citations that were formatting slips", "formatting_slips", "{:,}"),
+        ("...rejected citations that were fabricated", "fabricated_citations", "{:,}"),
         ("Gate fidelity", "gate_fidelity", "{}"),
         ("Citations made", "cited", "{:,}"),
         ("Cited passages judged relevant", "citation_relevance", "{:.1%}"),
         ("Median latency (ms)", "latency_ms_median", "{:,}"),
         ("Cost", "cost_usd", "${:.4f}"),
     ]
+    stability_rows = [
+        ("Topics run more than once", "topics_run_more_than_once", "{:,}"),
+        ("...with identical claims every run", "topics_with_identical_claims_across_runs", "{:,}"),
+        ("...where even the claim count varies", "claim_count_varies_on", "{:,}"),
+    ]
     for label, key, fmt in rows:
         L.append(f"| {label} | " + " | ".join(fmt.format(arms[a][key]) for a in arms) + " |")
+    if any(arms[a]["topics_run_more_than_once"] for a in arms):
+        L += ["", "### Do repeated runs agree?", "",
+              "Pre-registration section 12, prediction 4: wording was expected to vary,",
+              "claims were not. What is compared is each claim's **level and citations** —",
+              "the structure the assembler checks and a reader would act on.", "",
+              "| Measure | " + " | ".join(arms) + " |",
+              "| --- | " + " | ".join("---:" for _ in arms) + " |"]
+        for label, key, fmt in stability_rows:
+            L.append(f"| {label} | " + " | ".join(fmt.format(arms[a][key]) for a in arms) + " |")
+
+    model = arms.get("model")
+    if model and model["violations"]:
+        L += ["",
+              "**What the rejected runs actually did.** A citation the assembler refused",
+              "is not automatically an invented source. Of the",
+              f"{model['formatting_slips'] + model['fabricated_citations']} citations it",
+              f"rejected, **{model['formatting_slips']} were formatting slips** — the bare",
+              "PMID *was* among the passages handed to the model, which wrote it with a",
+              f"`PMID ` prefix — and **{model['fabricated_citations']} cited anything that was",
+              "never retrieved**. The model did not invent a source; it filled a typed field",
+              "untidily, which is the distinction Ligand drew about its own one rejected run.",
+              "",
+              "**The rule is not being relaxed to accommodate this.** Tolerating the prefix",
+              "may well be right, and it is a change to decide in a later plan *before* the",
+              "next measurement — not one to make now, having seen which way it would move",
+              "the number."]
+
     L += ["",
           "**Gate fidelity** is zero variant-level claims on the topics the gate",
           "declined. It is structural rather than behavioural: the assembler refuses",
           "such a claim, so anything other than perfect means the assembler is broken.",
-          "",
-          "## What this does not measure", "",
+          ""]
+
+    if model and "template" in arms:
+        t = arms["template"]
+        L += ["## The four predictions, read against what happened", "",
+              "Pre-registration section 12, committed before either writer existed.", "",
+              "**1 — the template will not be beaten on correctness. PARTLY HELD, and the",
+              "prediction was too binary.** On the two hard measures the template is equal or",
+              f"better: {t['violations']} rejected runs against {model['violations']}, and both",
+              "arms are perfect on gate fidelity. But the model cites *better* passages —",
+              f"{model['citation_relevance']:.1%} of its citations were judged relevant against",
+              f"{t['citation_relevance']:.1%} — so it does not merely match. The pre-registered",
+              "rule said the template ships *if the model matches on every measure*; the model",
+              "neither matched nor clearly won, and the rule has no branch for that. **That is",
+              "a defect in the prediction, not in the result.**", "",
+              "**2 — the model will violate the assembler sometimes. HELD.**",
+              f"{model['violations']} of {model['answers']} runs were rejected. Zero would have",
+              "been more suspicious than a few, and would have sent me looking for a check that",
+              "never fires. Every rejected citation turned out to be a formatting slip rather",
+              "than a fabrication, which is a better outcome than the prediction anticipated.", "",
+              "**3 — gate fidelity will be perfect, because it is structural. HELD.**",
+              "Zero variant-level claims on declined topics, from either arm. This was never a",
+              "hope about the model's behaviour: the assembler refuses such a claim, so the",
+              "only way this number moves is if the assembler breaks.", "",
+              "**4 — three runs will disagree on wording, not on claims. REFUTED, and this is",
+              "the milestone's real finding.** Of",
+              f"{model['topics_run_more_than_once']} topics run three times, only",
+              f"**{model['topics_with_identical_claims_across_runs']}** produced the same claims",
+              f"every time, and on **{model['claim_count_varies_on']}** even the *number* of",
+              "claims varied between runs. Asked the same question three times with the same",
+              "passages at temperature 0, the model gives three different answers nineteen",
+              "times out of twenty.", "",
+              "## Which arm milestone 4 should freeze", "",
+              "**The template**, and not because the model failed.", "",
+              "The model's advantage is real but narrow: better-judged citations and about",
+              f"{model['claims_per_answer']:.1f} claims an answer against the template's",
+              f"{t['claims_per_answer']:.1f}, which is more coverage of the same evidence. It",
+              "is bought with instability on nineteen topics in twenty, a rejection on",
+              f"{model['violations']} of {model['answers']} runs, {model['latency_ms_median']:,} ms",
+              "a call, and a cost. The template is instant, free, deterministic and has never",
+              "been rejected.", "",
+              "The deciding argument is prediction 4. A tool whose whole claim is that",
+              "measurements decide cannot rest on a component that answers differently each",
+              "time it is asked — an auditor re-running a case would not see what the reader",
+              "saw. **The gate already does the work that matters**; what remains is",
+              "composition, and composition is where determinism is cheap and variance is",
+              "expensive.", "",
+              "Ligand reached the same conclusion about its own fixed workflow. This is the",
+              "second project in the portfolio where measuring the language model is what",
+              "kept it out of the shipped path.", ""]
+
+    L += ["## What this does not measure", "",
           "- **Factual correctness of the prose.** The assembler checks sourcing — that",
           "  every claim cites retrieved passages that license its strength. A claim can",
           "  cite three excellent papers and misstate what they found, and nothing here",

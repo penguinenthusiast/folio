@@ -356,5 +356,59 @@ class TestModelArmWithAScriptedClient(unittest.TestCase):
         self.assertIn("cites", synth.system_prompt())
 
 
+class TestRunToRunStability(unittest.TestCase):
+    """Prediction 4 asks whether repeated runs disagree on claims.
+
+    Wording is expected to vary. What is compared is each claim's level and
+    citations — the structure the assembler checks and a reader would act on.
+    """
+
+    @staticmethod
+    def _answer(topic, specs, texts=None):
+        return Answer(
+            topic=topic, arm="model",
+            claims=tuple(
+                Claim(text=(texts[i] if texts else f"claim {i}"), level=level,
+                      cites=tuple(cites))
+                for i, (level, cites) in enumerate(specs)
+            ),
+        )
+
+    def _stability(self, answers):
+        from folio.cli import _stability
+        return _stability(answers)
+
+    def test_three_identical_runs_count_as_agreeing(self):
+        runs = [self._answer(1, [(GENE, ["10"])]) for _ in range(3)]
+        self.assertEqual(self._stability(runs)["identical"], 1)
+
+    def test_different_wording_with_the_same_structure_still_agrees(self):
+        """The whole point: prose varies, claims should not."""
+        a = self._answer(2, [(GENE, ["10"])], texts=["one phrasing"])
+        b = self._answer(2, [(GENE, ["10"])], texts=["a quite different phrasing"])
+        self.assertEqual(self._stability([a, b])["identical"], 1)
+
+    def test_a_different_level_counts_as_disagreement(self):
+        a = self._answer(3, [(GENE, ["10"])])
+        b = self._answer(3, [(VARIANT, ["10"])])
+        self.assertEqual(self._stability([a, b])["identical"], 0)
+
+    def test_different_citations_count_as_disagreement(self):
+        a = self._answer(4, [(GENE, ["10"])])
+        b = self._answer(4, [(GENE, ["20"])])
+        self.assertEqual(self._stability([a, b])["identical"], 0)
+
+    def test_a_varying_claim_count_is_reported_separately(self):
+        a = self._answer(5, [(GENE, ["10"])])
+        b = self._answer(5, [(GENE, ["10"]), (GENE, ["20"])])
+        out = self._stability([a, b])
+        self.assertEqual(out["count_varies"], 1)
+        self.assertEqual(out["identical"], 0)
+
+    def test_a_topic_run_once_is_not_counted_as_repeated(self):
+        out = self._stability([self._answer(6, [(GENE, ["10"])])])
+        self.assertEqual(out["repeated"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
