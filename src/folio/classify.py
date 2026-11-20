@@ -29,6 +29,12 @@ GENE_LEVEL = "gene-level"
 NEITHER = "neither"
 CLASSES = (VARIANT_LEVEL, GENE_LEVEL, NEITHER)
 
+#: How far down a ranking the gate looks. Ten, because the gate's threshold is
+#: a count of variant-level passages *among the ones a reader would see*, and
+#: nDCG@10 is the primary metric. Named here rather than repeated at each call
+#: site so the development and held-out sides cannot drift apart.
+DEPTH = 10
+
 
 class ClassifyError(ValueError):
     pass

@@ -12,13 +12,13 @@ import collections
 import json
 import sys
 import time
-import time
 from datetime import date
 from pathlib import Path
 
 from . import SNAPSHOT, embed as embed_mod, evaluate as evaluate_mod, fetch, fuse as fuse_mod
 from . import manifest as manifest_mod
 from . import assemble as assemble_mod, classify as classify_mod, client as client_mod
+from . import freeze as freeze_mod, heldout as heldout_mod
 from . import gate as gate_mod, metrics, parse, synth as synth_mod, template as template_mod
 from . import query as query_mod, records, rerank as rerank_mod, variants as variants_mod
 from . import retrieve, splits
@@ -1199,6 +1199,360 @@ def _write_comparison(root, arms, verdicts):
 
 
 # ---------------------------------------------------------------------------
+# Milestone 4, part one: the freeze and the single held-out pass
+# ---------------------------------------------------------------------------
+
+SRC_DIR = Path(__file__).resolve().parent
+
+
+def _model_revisions():
+    out = {k: v["revision"] for k, v in embed_mod.MODELS.items()}
+    for k, v in embed_mod.MODELS.items():
+        if v.get("article_revision"):
+            out[f"{k}.article"] = v["article_revision"]
+    return out
+
+
+def cmd_freeze(args) -> int:
+    root = _root(args)
+    split = splits.load(root / "data" / "splits.json")
+    heldout = set(splits.topics_in(split, "heldout"))
+
+    # D62: check the claim before freezing against it.
+    leaks = freeze_mod.heldout_leaks(root, heldout)
+    if leaks:
+        print("the held-out set is not untouched; refusing to freeze:", file=sys.stderr)
+        for x in leaks:
+            print(f"  {x}", file=sys.stderr)
+        return 1
+    print(f"  held-out leak check: clean across every committed artefact")
+
+    path = root / "data" / freeze_mod.FREEZE_FILE
+    if path.exists() and not args.supersede:
+        existing = freeze_mod.Freeze.load(path)
+        print(
+            f"a freeze already exists ({existing.digest}, created {existing.created}). "
+            "Pass --supersede to replace it; the new report will say it is not the first.",
+            file=sys.stderr,
+        )
+        return 1
+
+    threshold = gate_mod.read_thresholds(root / "data" / gate_mod.THRESHOLDS_FILE)
+    frozen = freeze_mod.build(
+        SRC_DIR, models=_model_revisions(), gate_threshold=threshold,
+        retrieval_run="hybrid-bio", writer="template",
+        created=date.today().isoformat(),
+        note="milestone 3 compared the template against a language model and the "
+             "template won; no model is in this path",
+    )
+    frozen.write(path)
+    print(f"  froze {len(frozen.sources)} source files at digest {frozen.digest}")
+    print(f"  retrieval {frozen.retrieval_run} · gate threshold {frozen.gate_threshold} "
+          f"· writer {frozen.writer} · no model")
+    return 0
+
+
+def cmd_heldout(args) -> int:
+    root = _root(args)
+    path = root / "data" / freeze_mod.FREEZE_FILE
+    frozen = freeze_mod.Freeze.load(path)
+    threshold = gate_mod.read_thresholds(root / "data" / gate_mod.THRESHOLDS_FILE)
+
+    problems = freeze_mod.verify(frozen, SRC_DIR, gate_threshold=threshold,
+                                 models=_model_revisions())
+    if problems:
+        print(f"the system differs from freeze {frozen.digest}; scoring nothing:",
+              file=sys.stderr)
+        for x in problems:
+            print(f"  {x}", file=sys.stderr)
+        print("\n  Re-freeze deliberately with `folio freeze --supersede` if the change "
+              "is intended. The report will then say it is not the first run.",
+              file=sys.stderr)
+        return 1
+    print(f"  freeze {frozen.digest} verified across {len(frozen.sources)} source files")
+
+    reports = root / "reports"
+    heldout_mod.check_not_already_run(reports, frozen.digest)
+
+    is_first = not (reports / heldout_mod.REPORT).exists()
+    if not frozen.retrieval_run.startswith("hybrid-"):
+        print(f"freeze names retrieval run {frozen.retrieval_run!r}; this runner only "
+              "reproduces a hybrid arm", file=sys.stderr)
+        return 1
+    args.split = "heldout"
+    args.model = frozen.retrieval_run.split("hybrid-", 1)[1]
+    args.depth = classify_mod.DEPTH
+    return _run_heldout(root, args, frozen, threshold, is_first)
+
+
+def _run_heldout(root, args, frozen, threshold, is_first) -> int:
+    """The single scored pass. Retrieval, gate, writer, score — once.
+
+    Everything here reproduces the frozen arm rather than choosing one. There
+    is no flag to try a different retriever, a different threshold or a second
+    writer, because a held-out set with options attached is a development set
+    with a stricter name.
+    """
+    data, documents, topics = _load_corpus(args)
+    split = splits.load(root / "data" / "splits.json")
+    wanted = set(splits.topics_in(split, "heldout"))
+    chosen = [t for t in topics if t.number in wanted]
+    if len(chosen) != len(wanted):
+        print("the held-out split names topics the snapshot lacks", file=sys.stderr)
+        return 1
+    print(f"  {len(chosen)} held-out topics, never retrieved before")
+
+    # ---- retrieval: the frozen arm, hybrid-bio = RRF(bm25-s2, dense-bio) ----
+    try:
+        from . import dense as dense_mod
+        encoder = embed_mod.build_encoder(args.model)
+        store = _load_store(args, documents, encoder)
+    except Exception as exc:
+        print(f"the dense half of the frozen arm is unavailable: {exc}", file=sys.stderr)
+        print("  The frozen run cannot be reproduced, so nothing is scored.",
+              file=sys.stderr)
+        return 1
+
+    index = Index.build(documents)
+    bm25 = retrieve.run_strategy(index, chosen, "s2")
+    dense_ranked = dense_mod.rank_queries(
+        store, {t.number: _query_text(t) for t in chosen}, encoder, limit=retrieve.DEPTH
+    )
+    fused = fuse_mod.fuse_runs(
+        {
+            "bm25-s2": {r.topic: list(r.pmids) for r in bm25},
+            "dense-bio": {t: [p for p, _ in rows] for t, rows in dense_ranked.items()},
+        },
+        limit=retrieve.DEPTH,
+    )
+    ranked = [
+        retrieve.Ranked(topic=t, pmids=tuple(p for p, _ in rows),
+                        scores=tuple(s for _, s in rows))
+        for t, rows in sorted(fused.items())
+    ]
+    run_path = root / "runs" / f"{frozen.retrieval_run}.heldout.run"
+    rows = retrieve.write_run(run_path, ranked, frozen.retrieval_run)
+    print(f"  wrote {run_path.name}  ({rows:,} rows, RRF k={fuse_mod.K})")
+
+    run = retrieve.read_run(run_path)
+    evaluate_mod.check_split(run, split, "heldout")
+    evaluate_mod.check_degeneracy(run, set(documents), frozen.retrieval_run)
+
+    # ---- gate and writer ----
+    texts = {p: d.text for p, d in documents.items()}
+    variants, unparsed = variants_mod.parse_all({t.number: t.gene for t in chosen})
+    if unparsed:
+        print(f"  topics whose gene field did not parse: {unparsed}", file=sys.stderr)
+
+    per_topic_verdicts: dict[int, list] = {}
+    verdicts: dict[int, gate_mod.TopicVerdict] = {}
+    answers = []
+    violations: list[tuple[int, str]] = []
+    classes: dict[str, int] = {}
+    for r in ranked:
+        vs = classify_mod.classify_ranking(list(r.pmids), texts, variants[r.topic],
+                                           depth=args.depth)
+        per_topic_verdicts[r.topic] = vs
+        for v in vs:
+            classes[v.label] = classes.get(v.label, 0) + 1
+        gv = gate_mod.decide(r.topic, variants[r.topic], vs, threshold=threshold)
+        verdicts[r.topic] = gv
+        answer = template_mod.write(r.topic, variants[r.topic], vs, gv)
+        # Non-strict: prediction 4 asks what the violation count *is*. Running
+        # strict would turn the measurement into a crash and report nothing.
+        _, vios = assemble_mod.assemble(answer, vs, gv, strict=False)
+        violations.extend((r.topic, f"{v.check}: {v.detail}") for v in vios)
+        answers.append(answer)
+    gate_mod.check_degeneracy(list(verdicts.values()))
+
+    out_dir = root / "runs" / "answers"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "template.heldout.jsonl").write_text(
+        "".join(json.dumps(a.to_json(), sort_keys=True) + "\n" for a in answers),
+        encoding="utf-8")
+    if violations:
+        (out_dir / "template.heldout.violations.json").write_text(
+            json.dumps([{"topic": t, "detail": d} for t, d in violations], indent=2) + "\n",
+            encoding="utf-8")
+
+    # ---- score: the judgments for these topics, opened for the first time ----
+    relevance = evaluate_mod.relevance_by_topic(data / "judgments.jsonl")
+    scored = evaluate_mod.score_run(run, relevance, label="heldout",
+                                    title_only=index.title_only)
+    dev_run = retrieve.read_run(root / "runs" / f"{frozen.retrieval_run}.dev.run")
+    dev_scored = evaluate_mod.score_run(dev_run, relevance, label="dev",
+                                        title_only=index.title_only)
+    # The two sides are *different topics*, so the paired bootstrap does not
+    # apply; each side is resampled independently.
+    difference = _unpaired_difference(scored, dev_scored)
+
+    gates = heldout_mod.gate_rates(list(verdicts.values()))
+    dev_gates = _dev_gate_rates(root, documents, topics, threshold, depth=args.depth)
+    summary = _answer_summary(root, answers, relevance, len(violations))
+
+    def topic_card(n):
+        if n not in verdicts:
+            return None
+        gv = verdicts[n]
+        a = next(x for x in answers if x.topic == n)
+        return {
+            "verdict": gv.verdict,
+            "variant_level": gv.variant_level,
+            "gene_level": gv.gene_level,
+            "neither": gv.neither,
+            "claims": len(a.claims),
+            "variant_claims": sum(1 for c in a.claims if c.level == "variant"),
+            "note": a.note,
+        }
+
+    six, twentyfive = topic_card(6), topic_card(25)
+    report = heldout_mod.write_report(
+        root / "reports" / heldout_mod.REPORT,
+        freeze_digest=frozen.digest, freeze_created=frozen.created,
+        retrieval=scored.aggregate, dev_retrieval=dev_scored.aggregate,
+        difference=difference, gates=gates, dev_gates=dev_gates,
+        answers=summary, topic_six=six, topic_twentyfive=twentyfive,
+        classes=classes, is_first=is_first,
+    )
+    (root / "reports" / heldout_mod.FIGURES).write_text(
+        json.dumps({
+            "freeze": frozen.digest,
+            "freeze_created": frozen.created,
+            "is_first": is_first,
+            "retrieval": scored.aggregate,
+            "dev_retrieval": dev_scored.aggregate,
+            "difference": difference,
+            "gates": gates,
+            "dev_gates": dev_gates,
+            "answers": summary,
+            "classes": classes,
+            "unparsed": unparsed,
+            "violations": [{"topic": t, "detail": d} for t, d in violations],
+            "topic_six": six,
+            "topic_twentyfive": twentyfive,
+            "per_topic": {str(t): v for t, v in scored.per_topic.items()},
+            "verdicts": {
+                str(t): {"verdict": v.verdict, "declined": v.declined,
+                         "variant_level": v.variant_level, "gene_level": v.gene_level,
+                         "neither": v.neither, "kind": v.kind}
+                for t, v in verdicts.items()
+            },
+        }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    print(f"wrote {report}")
+    print(f"  nDCG@10  heldout {scored.aggregate['ndcg@10']:.4f}  "
+          f"dev {dev_scored.aggregate['ndcg@10']:.4f}  "
+          f"-> {metrics.format_difference(difference)}")
+    print(f"  gate     declined {gates['declined']} of {gates['gateable']} gateable "
+          f"({gates['decline_rate']:.1%}); dev {dev_gates['decline_rate']:.1%}")
+    print(f"  writer   {summary['claims']} claims, {summary['violations']} violations, "
+          f"{summary['citation_relevance']:.1%} of cited passages judged relevant")
+    if six:
+        print(f"  TOPIC 6  {six['verdict']}  "
+              f"(variant-level passages {six['variant_level']}, "
+              f"variant-level claims {six['variant_claims']})")
+    if twentyfive:
+        print(f"  TOPIC 25 {twentyfive['verdict']}  "
+              f"(variant-level passages {twentyfive['variant_level']})")
+    return 0
+
+
+def _unpaired_difference(a, b) -> dict:
+    """Mean difference between two *different* sets of topics.
+
+    ``metrics.bootstrap_difference`` pairs topic against topic and refuses when
+    the two sides differ, which is correct for comparing two arms on the same
+    topics and wrong here: these are twenty topics against a different twenty.
+    So each side is resampled independently and the difference of the two
+    resampled means is collected. The interval is wider than a paired one, as
+    it should be — nothing cancels.
+    """
+    import random
+
+    xs = [v["ndcg@10"] for v in a.per_topic.values()]
+    ys = [v["ndcg@10"] for v in b.per_topic.values()]
+    if not xs or not ys:
+        raise metrics.MetricError("one side has no topics, so no difference exists")
+    point = metrics.mean(xs) - metrics.mean(ys)
+    rng = random.Random(metrics.SEED)
+    diffs = []
+    for _ in range(metrics.RESAMPLES):
+        sx = [xs[rng.randrange(len(xs))] for _ in xs]
+        sy = [ys[rng.randrange(len(ys))] for _ in ys]
+        diffs.append(metrics.mean(sx) - metrics.mean(sy))
+    diffs.sort()
+    lo = diffs[int(0.025 * metrics.RESAMPLES)]
+    hi = diffs[int(0.975 * metrics.RESAMPLES) - 1]
+    return {"difference": point, "low": lo, "high": hi,
+            "topics": len(xs), "paired": False,
+            "excludes_zero": lo > 0 or hi < 0}
+
+
+def _dev_gate_rates(root, documents, topics, threshold, *, depth) -> dict:
+    """The development side of the gate comparison, recomputed the same way.
+
+    Read from the committed development run rather than from M3a's report, so
+    both sides of the table come out of one code path.
+    """
+    split = splits.load(root / "data" / "splits.json")
+    dev = set(splits.topics_in(split, "dev"))
+    chosen = [t for t in topics if t.number in dev]
+    run = retrieve.read_run(root / "runs" / "hybrid-bio.dev.run")
+    texts = {p: d.text for p, d in documents.items()}
+    variants, _ = variants_mod.parse_all({t.number: t.gene for t in chosen})
+    out = []
+    for t in sorted(run):
+        vs = classify_mod.classify_ranking([p for p, _ in run[t]], texts,
+                                           variants[t], depth=depth)
+        out.append(gate_mod.decide(t, variants[t], vs, threshold=threshold))
+    return heldout_mod.gate_rates(out)
+
+
+def _answer_summary(root, answers, relevance, violations: int) -> dict:
+    """The writer's two sides, counted identically."""
+    from .claims import Answer
+
+    dev_path = root / "runs" / "answers" / "template.dev.jsonl"
+    dev = [Answer.from_json(json.loads(line))
+           for line in dev_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    dev_violations = 0
+    failures = root / "runs" / "answers" / "template.dev.failures.json"
+    if failures.exists():
+        payload = json.loads(failures.read_text(encoding="utf-8"))
+        dev_violations = len(payload) if isinstance(payload, list) else int(
+            payload.get("violations", 0))
+
+    def cited(rows):
+        total = relevant = 0
+        for a in rows:
+            for claim in a.claims:
+                for pmid in claim.cites:
+                    total += 1
+                    if relevance.get(a.topic, {}).get(pmid, 0) > 0:
+                        relevant += 1
+        return (relevant / total) if total else 0.0, total
+
+    rate, cites = cited(answers)
+    dev_rate, dev_cites = cited(dev)
+    claims = sum(len(a.claims) for a in answers)
+    dev_claims = sum(len(a.claims) for a in dev)
+    return {
+        "topics": len(answers),
+        "claims": claims,
+        "claims_per_topic": claims / len(answers) if answers else 0.0,
+        "citations": cites,
+        "violations": violations,
+        "citation_relevance": rate,
+        "dev_topics": len(dev),
+        "dev_claims": dev_claims,
+        "dev_claims_per_topic": dev_claims / len(dev) if dev else 0.0,
+        "dev_citations": dev_cites,
+        "dev_violations": dev_violations,
+        "dev_citation_relevance": dev_rate,
+    }
+
+
+# ---------------------------------------------------------------------------
 
 
 def main(argv=None) -> int:
@@ -1266,6 +1620,14 @@ def main(argv=None) -> int:
                    help="write the frozen thresholds file (development only)")
     p.add_argument("--split", default="dev", choices=list(splits.SPLIT_NAMES))
     p.set_defaults(func=cmd_gate)
+
+    p = sub.add_parser("freeze", help="record exactly which code will run")
+    p.add_argument("--supersede", action="store_true",
+                   help="replace an existing freeze; the next report says it is not the first")
+    p.set_defaults(func=cmd_freeze)
+
+    p = sub.add_parser("heldout", help="spend the held-out twenty, once")
+    p.set_defaults(func=cmd_heldout)
 
     p = sub.add_parser("answer", help="write the cited answer for each topic")
     p.add_argument("--arm", default="template", choices=["template", "model"])
