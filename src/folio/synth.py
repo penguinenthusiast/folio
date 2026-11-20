@@ -77,6 +77,7 @@ def write(
     documents: dict[str, Document],
     gate_verdict: TopicVerdict,
     client,
+    attempt: int = 1,
 ) -> tuple[Answer | None, str]:
     """Ask once. Returns (answer, failure reason).
 
@@ -87,7 +88,7 @@ def write(
     user = build_user_message(
         variant, disease, demographic, verdicts, documents, gate_verdict
     )
-    reply = client.complete(system_prompt(), user)
+    reply = client.complete(system_prompt(), user, attempt=attempt)
     try:
         claims, note = parse_response(reply.text)
     except ResponseError as exc:

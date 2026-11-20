@@ -918,7 +918,7 @@ def cmd_answer(args) -> int:
             topic = topics[t]
             a, why = synth_mod.write(
                 t, variants[t], topic.disease, topic.demographic,
-                per_topic[t], documents, verdicts[t], client,
+                per_topic[t], documents, verdicts[t], client, attempt=attempt,
             )
             if a is None:
                 failures.append({"topic": t, "attempt": attempt, "reason": why})

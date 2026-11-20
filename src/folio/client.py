@@ -99,9 +99,17 @@ class Ledger:
 # ---------------------------------------------------------------------------
 
 
-def _key(model: str, system: str, user: str) -> str:
+def _key(model: str, system: str, user: str, attempt: int = 1) -> str:
+    """Cache key, including which attempt this is.
+
+    Without ``attempt`` the three runs decision D48 asks for would collapse into
+    one call and two cache hits, identical by construction — and prediction 4,
+    which asks whether repeated runs disagree, would be unmeasurable while
+    appearing to have been measured. Including it keeps re-running a command
+    free while making each of the three a genuine separate call.
+    """
     digest = hashlib.sha256()
-    for part in (model, str(TEMPERATURE), system, user):
+    for part in (model, str(TEMPERATURE), system, user, str(attempt)):
         digest.update(part.encode())
         digest.update(b"\0")
     return digest.hexdigest()[:32]
@@ -127,8 +135,8 @@ class Client:
     def has_key(self) -> bool:
         return bool(self._key)
 
-    def complete(self, system: str, user: str) -> Reply:
-        cache_key = _key(self.model, system, user)
+    def complete(self, system: str, user: str, attempt: int = 1) -> Reply:
+        cache_key = _key(self.model, system, user, attempt)
         cached = self.cache_dir / f"{cache_key}.json"
         if cached.exists():
             d = json.loads(cached.read_text(encoding="utf-8"))
@@ -202,7 +210,7 @@ class ScriptedClient:
         self.calls: list[tuple[str, str]] = []
         self.has_key = True
 
-    def complete(self, system: str, user: str) -> Reply:
+    def complete(self, system: str, user: str, attempt: int = 1) -> Reply:
         self.calls.append((system, user))
         if not self._replies:
             raise ClientError("the scripted client ran out of replies")

@@ -272,6 +272,17 @@ class TestLedgerAndClient(unittest.TestCase):
         self.assertEqual(reply.cost_usd, 0.0)
         self.assertEqual(len(c.calls), 1)
 
+    def test_three_runs_are_three_calls_not_one_and_two_cache_hits(self):
+        """Decision D48 asks for three runs per topic, and prediction 4 asks
+        whether they disagree. Keyed on the request alone, runs 2 and 3 would
+        be cache hits of run 1 — identical by construction, with the question
+        appearing to have been measured."""
+        from folio.client import _key
+        first = _key("m", "sys", "user", 1)
+        second = _key("m", "sys", "user", 2)
+        self.assertNotEqual(first, second)
+        self.assertEqual(second, _key("m", "sys", "user", 2))
+
     def test_the_scripted_client_runs_out_rather_than_inventing(self):
         c = ScriptedClient([])
         with self.assertRaises(ClientError):
