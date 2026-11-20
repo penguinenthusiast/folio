@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Folio — the reading room</title>
+<meta name="description" content="A retrieval system for clinical genomics that refuses to answer when the literature does not reach the question. Forty cases, with the evidence underneath each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap">
+<style>
+/* Folio's reading room. Palette and fonts match docs/plans/*.html so the
+   portfolio reads as one system; the layout does not, because a plan is a
+   document and this is an instrument. */
+:root {
+  --bg: #f7f7f8; --surface: #ffffff; --raise: #fbfaf9;
+  --fg: #221f1d; --muted: #6a6560; --faint: #8d8782;
+  --line: #dcd7d2; --line-soft: #ebe7e3;
+  --accent: #8c4a2f; --accent-wash: #f0e3d3;
+  --variant: #2f7a5b; --variant-wash: #e1f0e8;
+  --gene: #8a6508; --gene-wash: #f6ecd8;
+  --neither: #8d8782; --neither-wash: #eeebe8;
+  --learn: #6b4f8a; --learn-wash: #efe9f6;
+  --code-bg: #f0eeeb;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171514; --surface: #201d1b; --raise: #272320; --fg: #ece7e2;
+    --muted: #a9a29b; --faint: #8b847d; --line: #3b3632; --line-soft: #2e2a27;
+    --accent: #e0a07c; --accent-wash: #3a2a1e;
+    --variant: #74c39e; --variant-wash: #1d3329;
+    --gene: #e0b45e; --gene-wash: #3a2f1a;
+    --neither: #8b847d; --neither-wash: #2a2624;
+    --learn: #c3a9e3; --learn-wash: #2b2337; --code-bg: #262220; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171514; --surface: #201d1b; --raise: #272320; --fg: #ece7e2;
+  --muted: #a9a29b; --faint: #8b847d; --line: #3b3632; --line-soft: #2e2a27;
+  --accent: #e0a07c; --accent-wash: #3a2a1e;
+  --variant: #74c39e; --variant-wash: #1d3329;
+  --gene: #e0b45e; --gene-wash: #3a2f1a;
+  --neither: #8b847d; --neither-wash: #2a2624;
+  --learn: #c3a9e3; --learn-wash: #2b2337; --code-bg: #262220; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 16px/1.65 var(--sans);
+  overflow-x: hidden;
+}
+.wrap {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding-inline: max(16px, env(safe-area-inset-left, 16px));
+}
+.col { width: min(68ch, 100%); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.18; margin: 0; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.6rem); letter-spacing: -0.015em; }
+h2 { font-size: clamp(1.5rem, 3.6vw, 2.2rem); }
+h3 { font-size: 1.12rem; }
+p { margin: 0 0 1em; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+.eyebrow {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--faint);
+}
+.lede { font-size: clamp(1.05rem, 2.2vw, 1.22rem); color: var(--fg); }
+.muted { color: var(--muted); }
+.big-num {
+  font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1; letter-spacing: -0.02em;
+}
+
+/* ---- rhythm ---- */
+section { padding-block: clamp(56px, 9vw, 108px); }
+section + section { border-top: 1px solid var(--line-soft); }
+.rule { height: 1px; background: var(--line-soft); margin-block: 28px; }
+
+/* ---- hero ---- */
+#hero { padding-top: clamp(40px, 7vw, 76px); }
+#hero .claim {
+  font-family: var(--serif); font-size: clamp(1.25rem, 2.8vw, 1.7rem);
+  line-height: 1.4; margin-block: 28px 0; max-width: 30ch;
+}
+#hero .claim b { color: var(--accent); font-weight: 600; }
+.headline-grid {
+  display: grid; gap: 18px; margin-top: 40px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.stat {
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  padding: 16px 18px;
+}
+.stat .k { display: block; font-family: var(--mono); font-size: 0.72rem;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+.stat .v { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+.stat small { display: block; color: var(--muted); font-size: 0.84rem; margin-top: 6px; line-height: 1.45; }
+
+/* ---- the guided case ---- */
+.case-head { max-width: 62ch; }
+.case-head .tag {
+  display: inline-block; font-family: var(--mono); font-size: 0.74rem;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--muted); margin-right: 8px; margin-bottom: 10px;
+}
+.case-head .tag.held { border-color: var(--accent); color: var(--accent); }
+.stage { display: grid; gap: 28px; margin-top: 36px; align-items: start; }
+@media (min-width: 900px) { .stage { grid-template-columns: 330px 1fr; gap: 44px; } }
+
+/* Narrow screens get a compact sticky strip: the three counts side by side and
+   the verdict on one line, about 90px tall. Wide screens get the full panel.
+   A phone cannot spare a quarter of its screen for a tally, and dropping the
+   tally on mobile would lose the one thing the scroll is there to show. */
+.tally { position: sticky; top: 0; z-index: 20; }
+.tally-inner {
+  border: 1px solid var(--line); border-radius: 0 0 14px 14px; background: var(--surface);
+  padding: 11px 14px; box-shadow: 0 6px 18px -14px rgba(0,0,0,.5);
+}
+.tally h3 { font-size: 0.78rem; font-family: var(--mono); font-weight: 400;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); margin-bottom: 9px; }
+.bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bar .grp { min-width: 0; }
+.bar .row { display: grid; gap: 1px; font-size: 0.74rem; line-height: 1.25; }
+.bar .row .dot { color: var(--muted); }
+.bar .row .long { display: none; }
+.bar .row .short { display: inline; }
+.bar .meter { margin-top: 5px; height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.verdict-slot { margin-top: 10px; padding-top: 9px; }
+.verdict { padding: 8px 10px; font-size: 0.82rem; }
+.verdict > b { font-size: 0.9rem; }
+.verdict .why { display: none; }
+@media (min-width: 900px) {
+  .tally { top: 28px; }
+  .tally-inner { border-radius: 14px; padding: 18px 20px; box-shadow: none; }
+  .tally h3 { font-family: var(--serif); font-size: 0.95rem; font-weight: 600;
+    text-transform: none; letter-spacing: 0; color: var(--fg); margin-bottom: 14px; }
+  .bar { grid-template-columns: 1fr; gap: 10px; }
+  .bar .row { grid-template-columns: 1fr auto; align-items: center; gap: 10px; font-size: 0.88rem; }
+  .bar .row .dot { color: inherit; }
+  .bar .row .long { display: inline; }
+  .bar .row .short { display: none; }
+  .bar .meter { height: 8px; }
+  .verdict-slot { margin-top: 18px; padding-top: 16px; }
+  .verdict { padding: 12px 14px; font-size: 0.92rem; }
+  .verdict > b { font-size: 1.02rem; }
+  .verdict .why { display: inline; }
+}
+.bar .meter i { display: block; height: 100%; width: 0%; border-radius: 999px; transition: width .35s ease; }
+/* Two naming schemes meet here: a passage's class is the classifier's own
+   label ("variant-level"), a claim's is its strength ("variant"). Both get the
+   same colour, and both are named explicitly rather than matched loosely. */
+.row.variant-level .dot, .lab.variant-level, .lab.variant { color: var(--variant); }
+.row.gene-level .dot, .lab.gene-level, .lab.gene { color: var(--gene); }
+.row.neither .dot, .lab.neither { color: var(--neither); }
+.row .count { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.bar .meter.variant-level i { background: var(--variant); }
+.bar .meter.gene-level i { background: var(--gene); }
+.bar .meter.neither i { background: var(--neither); }
+.verdict-slot { border-top: 1px solid var(--line-soft); }
+.verdict {
+  border-radius: 10px; line-height: 1.45;
+  background: var(--gene-wash); border: 1px solid color-mix(in srgb, var(--gene) 35%, transparent);
+}
+.verdict.permitted { background: var(--variant-wash); border-color: color-mix(in srgb, var(--variant) 35%, transparent); }
+.verdict > b { display: block; font-family: var(--serif); margin-bottom: 4px; }
+.verdict .why b { color: var(--fg); }
+.verdict .why { color: var(--muted); font-size: 0.86rem; }
+
+/* ---- passages ---- */
+.passages { display: grid; gap: 14px; }
+.passage {
+  border: 1px solid var(--line); border-left: 3px solid var(--line);
+  border-radius: 10px; background: var(--surface); padding: 15px 17px;
+}
+.passage.variant-level { border-left-color: var(--variant); }
+.passage.gene-level { border-left-color: var(--gene); }
+.passage.neither { border-left-color: var(--neither); }
+.passage .meta {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline;
+  font-family: var(--mono); font-size: 0.74rem; color: var(--faint); margin-bottom: 7px;
+}
+.passage .meta .rank { color: var(--fg); }
+.passage .ttl { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; line-height: 1.35; margin-bottom: 7px; }
+.passage .abs { font-size: 0.9rem; color: var(--muted); line-height: 1.6; margin: 0; }
+.passage .abs.clip { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.passage .more {
+  margin-top: 8px; font-family: var(--mono); font-size: 0.76rem; color: var(--accent);
+  background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline;
+}
+.html .passage .more { display: inline; }
+.no-js .passage .more { display: none; }
+.lab {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em;
+  padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor;
+}
+.passage mark { background: var(--accent-wash); color: var(--fg); padding: 0 2px; border-radius: 3px; }
+
+/* ---- note / aside ---- */
+.aside {
+  border-left: 3px solid var(--learn); background: var(--learn-wash);
+  border-radius: 0 10px 10px 0; padding: 16px 18px; margin-block: 28px;
+}
+.aside .label {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--learn); margin-bottom: 7px;
+}
+.aside p { font-size: 0.93rem; line-height: 1.6; margin-bottom: 0; }
+.aside p + p { margin-top: 0.8em; }
+.callout {
+  border: 1px solid var(--accent); border-radius: 12px;
+  background: var(--accent-wash); padding: 18px 20px; margin-block: 28px;
+}
+.callout p { margin-bottom: 0; }
+.callout p + p { margin-top: 0.8em; }
+
+/* ---- the answer ---- */
+.answer { border: 1px solid var(--line); border-radius: 12px; background: var(--raise); padding: 18px 20px; }
+.claim { padding-block: 10px; }
+.claim + .claim { border-top: 1px solid var(--line-soft); }
+.claim .lvl { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; }
+.claim p { margin: 6px 0 0; font-size: 0.96rem; }
+.claim .cites { margin-top: 7px; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+.claim .cites a { text-decoration: none; border-bottom: 1px dotted currentColor; }
+
+/* ---- picker ---- */
+.picker { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 24px 8px; }
+.picker button {
+  font-family: var(--mono); font-size: 0.8rem; padding: 6px 11px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.picker button:hover { border-color: var(--accent); }
+.picker button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.picker button .d { color: var(--accent); }
+.picker button[aria-pressed="true"] .d { color: var(--bg); }
+.no-js .picker { display: none; }
+.filter-note { font-size: 0.86rem; color: var(--muted); }
+.js #all-cases > article { display: none; }
+.js #all-cases > article.active { display: block; }
+.no-js #all-cases > article + article { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--line-soft); }
+
+/* ---- tables ---- */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: 0.9rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); }
+th { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+th.num { text-align: right; }
+
+ul.plain { padding-left: 1.1em; }
+ul.plain li { margin-bottom: 0.6em; }
+
+footer {
+  padding-block: 40px 64px; color: var(--muted); font-size: 0.85rem; line-height: 1.6;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* ---- motion: enhancement only ---- */
+.js .reveal { opacity: 0; transform: translateY(14px); }
+.js .passage.pending { opacity: .32; }
+.js .passage.pending .lab { opacity: 0; }
+.no-js .reveal, .no-js .passage { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+  .js .passage.pending { opacity: 1 !important; }
+  .js .passage.pending .lab { opacity: 1 !important; }
+  * { transition: none !important; animation: none !important; }
+}
+.theme-toggle {
+  position: fixed; right: 14px; bottom: 14px; z-index: 50;
+  font-family: var(--mono); font-size: 0.74rem; padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer;
+}
+.no-js .theme-toggle { display: none; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 16px; background: var(--surface); padding: 10px 14px; border-radius: 8px; z-index: 99; }
+</style>
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<a class="skip" href="#all-cases">Skip to all forty cases</a>
+
+<main>
+<!--BODY-->
+</main>
+
+<footer>
+  <div class="wrap col">
+    <p><b>Folio</b> · an evidence-first research reading room · built against <a href="https://trec.nist.gov/data/precmed2019.html">TREC Precision Medicine 2019</a>. Frozen system <code><!--FREEZE--></code>. Every figure on this page is quoted from a committed report; nothing here was computed to be displayed.</p>
+    <p><b>A research tool.</b> It summarises published literature for human review. It does not recommend treatment, and nothing on this page is medical advice.</p>
+    <p>Generated by <code>tools/reading_room.py</code> from committed artefacts. No model runs on this page: no inference, no API call and no key. The only external request is the webfont stylesheet, which has system fallbacks. <a href="../../reports/heldout.md">The held-out report</a> · <a href="../failure-review.md">The failure review</a> · <a href="../case-study.html">The case study</a> · <a href="../plans/plan-07-reading-room.html">How this page was planned</a></p>
+  </div>
+</footer>
+
+<button class="theme-toggle" id="theme" type="button">light / dark</button>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="room-data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
+
+  // ---- theme ----------------------------------------------------------
+  var toggle = document.getElementById("theme");
+  try {
+    var saved = localStorage.getItem("folio-theme");
+    if (saved) document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {}
+  toggle.addEventListener("click", function () {
+    var now = document.documentElement.getAttribute("data-theme");
+    if (!now) {
+      now = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    var next = now === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("folio-theme", next); } catch (e) {}
+    if (hasGsap) ScrollTrigger.refresh();
+  });
+
+  // ---- "show the whole abstract" -------------------------------------
+  // The abstracts ship in full (decision D65) and are clamped for reading,
+  // never truncated: a reader checking a refusal must be able to search the
+  // entire passage for the variant the gate says is absent.
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest(".more");
+    if (!btn) return;
+    var abs = btn.parentElement.querySelector(".abs");
+    var open = abs.classList.toggle("clip");
+    btn.textContent = open ? "show the whole abstract" : "show less";
+  });
+
+  // ---- the case picker ------------------------------------------------
+  var all = document.getElementById("all-cases");
+  if (all) {
+    // ":scope >" matters: every passage is an <article> too, so a descendant
+    // selector here would walk 440 elements instead of 40 and would only work
+    // by accident of document order.
+    var articles = Array.prototype.slice.call(all.querySelectorAll(":scope > article"));
+    var buttons = Array.prototype.slice.call(document.querySelectorAll(".picker button"));
+    function show(topic) {
+      articles.forEach(function (a) {
+        a.classList.toggle("active", a.dataset.topic === String(topic));
+      });
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.topic === String(topic) ? "true" : "false");
+      });
+      if (hasGsap) ScrollTrigger.refresh();
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () { show(b.dataset.topic); });
+    });
+    show(articles.length ? articles[0].dataset.topic : null);
+  }
+
+  // ---- the tally ------------------------------------------------------
+  // Each stage counts its own passages as they arrive. The numbers are read
+  // from the DOM, not from a table, so the page cannot display a count that
+  // disagrees with the passages beside it.
+  function wireStage(stage) {
+    var passages = Array.prototype.slice.call(stage.querySelectorAll(".passage"));
+    var counts = { "variant-level": 0, "gene-level": 0, "neither": 0 };
+    var total = passages.length;
+    var rows = {};
+    ["variant-level", "gene-level", "neither"].forEach(function (k) {
+      rows[k] = stage.querySelector('[data-count="' + k + '"]');
+    });
+    var meters = {};
+    ["variant-level", "gene-level", "neither"].forEach(function (k) {
+      meters[k] = stage.querySelector('[data-meter="' + k + '"]');
+    });
+    var slot = stage.querySelector(".verdict-slot");
+
+    function paint() {
+      Object.keys(counts).forEach(function (k) {
+        if (rows[k]) rows[k].textContent = counts[k];
+        if (meters[k]) meters[k].style.width = (total ? counts[k] / total * 100 : 0) + "%";
+      });
+      if (slot) slot.style.opacity = (counts["variant-level"] + counts["gene-level"] + counts["neither"]) === total ? 1 : 0.25;
+    }
+
+    if (reduced || !hasGsap) {
+      passages.forEach(function (p) {
+        p.classList.remove("pending");
+        counts[p.dataset.label] += 1;
+      });
+      paint();
+      if (slot) slot.style.opacity = 1;
+      return;
+    }
+
+    passages.forEach(function (p) { p.classList.add("pending"); });
+    paint();
+    passages.forEach(function (p) {
+      ScrollTrigger.create({
+        trigger: p,
+        start: "top 78%",
+        end: "bottom 22%",
+        onEnter: function () {
+          if (p.dataset.counted) return;
+          p.dataset.counted = "1";
+          p.classList.remove("pending");
+          counts[p.dataset.label] += 1;
+          paint();
+          gsap.fromTo(p, { y: 12, opacity: 0.32 },
+            { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" });
+        },
+        onLeaveBack: function () {
+          if (!p.dataset.counted) return;
+          delete p.dataset.counted;
+          p.classList.add("pending");
+          counts[p.dataset.label] -= 1;
+          paint();
+        }
+      });
+    });
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll(".stage")).forEach(wireStage);
+
+  // ---- section reveals ------------------------------------------------
+  if (hasGsap && !reduced) {
+    gsap.utils.toArray(".reveal").forEach(function (el) {
+      gsap.to(el, {
+        opacity: 1, y: 0, duration: 0.6, ease: "power2.out",
+        scrollTrigger: { trigger: el, start: "top 88%", once: true }
+      });
+    });
+  } else {
+    Array.prototype.slice.call(document.querySelectorAll(".reveal")).forEach(function (el) {
+      el.style.opacity = 1; el.style.transform = "none";
+    });
+  }
+})();
+</script>
+</body>
+</html>
