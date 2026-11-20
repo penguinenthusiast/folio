@@ -54,7 +54,7 @@
     "paired": false,
     "topics": 20
   },
-  "freeze": "179a918437a6b2f5",
+  "freeze": "567ba3d8f5b9676e",
   "freeze_created": "2026-11-20",
   "gates": {
     "by_verdict": {
@@ -73,7 +73,7 @@
     "gateable": 11,
     "topics": 20
   },
-  "is_first": true,
+  "is_first": false,
   "per_topic": {
     "10": {
       "judged@10": 1.0,
@@ -306,9 +306,40 @@
     "title_only_in_top10": 31,
     "title_only_relevant_in_top10": 10
   },
+  "strata": [
+    {
+      "dev_ndcg": 0.4995514478146247,
+      "dev_topics": 20,
+      "name": "Oncology",
+      "ndcg": 0.576679343843927,
+      "topics": 14
+    },
+    {
+      "dev_ndcg": null,
+      "dev_topics": 0,
+      "name": "Not oncology",
+      "ndcg": 0.36018773855508934,
+      "topics": 6
+    },
+    {
+      "dev_ndcg": null,
+      "dev_topics": null,
+      "name": "Names a variant",
+      "ndcg": 0.5264224997941072,
+      "topics": 11
+    },
+    {
+      "dev_ndcg": null,
+      "dev_topics": null,
+      "name": "Bare gene",
+      "ndcg": 0.4937766386011484,
+      "topics": 9
+    }
+  ],
   "topic_six": {
     "claims": 1,
     "gene_level": 10,
+    "ndcg": 0.6216966993238303,
     "neither": 0,
     "note": "Folio declines a claim specific to EGFR D770N: of the 10 passages retrieved, none names it. 10 discuss the gene.",
     "variant_claims": 0,
@@ -318,6 +349,7 @@
   "topic_twentyfive": {
     "claims": 1,
     "gene_level": 10,
+    "ndcg": 1.0,
     "neither": 0,
     "note": "Folio declines a claim specific to NRAS Q61H: of the 10 passages retrieved, none names it. 10 discuss the gene.",
     "variant_claims": 0,
@@ -487,5 +519,49 @@
       "verdict": "variant-specific claim permitted"
     }
   },
-  "violations": []
+  "violations": [],
+  "worst": [
+    {
+      "case": "malignant hyperthermia / RYR1",
+      "cause": "retrieval missed it",
+      "judged": 1.0,
+      "ndcg": 0.0793074931266774,
+      "topic": 40
+    },
+    {
+      "case": "long QT syndrome / KCNQ1",
+      "cause": "retrieval missed it",
+      "judged": 1.0,
+      "ndcg": 0.13124938519326126,
+      "topic": 33
+    },
+    {
+      "case": "non-small cell lung cancer / EGFR (T790M)",
+      "cause": "our harness, not the system",
+      "judged": 0.3,
+      "ndcg": 0.18638473367787411,
+      "topic": 7
+    },
+    {
+      "case": "prostate cancer / ATM deletion",
+      "cause": "retrieval missed it",
+      "judged": 1.0,
+      "ndcg": 0.21408371436984164,
+      "topic": 3
+    },
+    {
+      "case": "aortic aneurysm / ACTA2",
+      "cause": "retrieval missed it",
+      "judged": 1.0,
+      "ndcg": 0.24987721109450703,
+      "topic": 31
+    },
+    {
+      "case": "mucosal melanoma / KIT (L576P), KIT amplification",
+      "cause": "retrieval missed it",
+      "judged": 1.0,
+      "ndcg": 0.29666829553326746,
+      "topic": 10
+    }
+  ]
 }

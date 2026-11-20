@@ -336,16 +336,28 @@ def write_report(
     w("name, in the order written, and a refuted one is set in the same type as a")
     w("held one.")
     w("")
-    mark = {HELD: "**HELD**", REFUTED: "**REFUTED**",
-            BY_CONSTRUCTION: "**HELD** (by construction)"}
+    mark = {HELD: "HELD", REFUTED: "REFUTED",
+            BY_CONSTRUCTION: "HELD, by construction"}
     for v in verdicts:
-        w(f"**{v.number}. {mark[v.outcome]} — {v.claim}**")
+        w(f"**{v.number}. {mark[v.outcome]}**")
+        w("")
+        w(f"> {v.claim}")
         w("")
         w(v.detail)
         w("")
-    held = sum(1 for v in verdicts if v.outcome in (HELD, BY_CONSTRUCTION))
-    w(f"**{held} of {len(verdicts)} held.** The one that did not is prediction 1, and")
-    w("the next section is about it rather than around it.")
+    held = [v for v in verdicts if v.outcome in (HELD, BY_CONSTRUCTION)]
+    failed = [v for v in verdicts if v.outcome == REFUTED]
+    w(f"**{len(held)} of {len(verdicts)} held.**")
+    if len(failed) == 1:
+        w(f"The one that did not is prediction {failed[0].number}, and the next")
+        w("section is about it rather than around it.")
+    elif failed:
+        w("The ones that did not are predictions "
+          + ", ".join(str(v.number) for v in failed)
+          + ", and each has a section of its own below.")
+    else:
+        w("Nothing here was adjusted after the fact; the predictions are quoted")
+        w("from section 13 as written.")
     w("")
 
     w("## Retrieval")
@@ -410,10 +422,18 @@ def write_report(
         w("  scored *higher* still. Whatever the development score owed to")
         w("  selection, this measurement cannot find it.")
         w("- **There is a real weakness here that development could not have")
-        w("  shown.** The non-oncology topics score far below the oncology ones,")
-        w("  and five of the six worst topics in the run are among them. That is a")
-        w("  finding about the system, and it was invisible until this moment by")
-        w("  construction.")
+        w("  shown.** The non-oncology topics average well below the oncology")
+        if worst:
+            n = sum(1 for r in worst if r.get("non_oncology"))
+            lead = [r for r in worst[:2] if r.get("non_oncology")]
+            w(f"  ones, and {n} of the {len(worst)} worst topics in the run are")
+            w("  among them" + (", including the two weakest of all"
+                                if len(lead) == 2 else "") + ". That is a finding")
+            w("  about the system, and it was invisible until this moment by")
+            w("  construction.")
+        else:
+            w("  ones. That is a finding about the system, and it was invisible")
+            w("  until this moment by construction.")
         w("")
         w("### In plain terms")
         w("")

@@ -1,0 +1,491 @@
+{
+  "answers": {
+    "citation_relevance": 0.6285714285714286,
+    "citations": 70,
+    "claims": 26,
+    "claims_per_topic": 1.3,
+    "dev_citation_relevance": 0.5802469135802469,
+    "dev_citations": 81,
+    "dev_claims": 29,
+    "dev_claims_per_topic": 1.45,
+    "dev_topics": 20,
+    "dev_violations": 0,
+    "topics": 20,
+    "violations": 0
+  },
+  "classes": {
+    "gene-level": 170,
+    "variant-level": 30
+  },
+  "dev_gates": {
+    "by_verdict": {
+      "gene-level evidence only": 6,
+      "no variant named in the case": 5,
+      "variant-specific claim permitted": 9
+    },
+    "decline_rate": 0.4,
+    "declined": 6,
+    "declined_topics": [
+      1,
+      5,
+      8,
+      21,
+      24,
+      27
+    ],
+    "gateable": 15,
+    "topics": 20
+  },
+  "dev_retrieval": {
+    "judged@10": 0.9949999999999999,
+    "ndcg@10": 0.4995514478146247,
+    "ndcg@10_binarised": 0.2998525527700891,
+    "p@10": 0.595,
+    "recall@100": 0.4419397615004482,
+    "recall@100_ceiling": 0.8059950520038681,
+    "title_only_in_top10": 20,
+    "title_only_relevant_in_top10": 9
+  },
+  "difference": {
+    "difference": 0.012180414442651055,
+    "excludes_zero": false,
+    "high": 0.18344475236219804,
+    "low": -0.15655991012655468,
+    "paired": false,
+    "topics": 20
+  },
+  "freeze": "179a918437a6b2f5",
+  "freeze_created": "2026-11-20",
+  "gates": {
+    "by_verdict": {
+      "gene-level evidence only": 4,
+      "no variant named in the case": 9,
+      "variant-specific claim permitted": 7
+    },
+    "decline_rate": 0.36363636363636365,
+    "declined": 4,
+    "declined_topics": [
+      3,
+      6,
+      10,
+      25
+    ],
+    "gateable": 11,
+    "topics": 20
+  },
+  "is_first": true,
+  "per_topic": {
+    "10": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.29666829553326746,
+      "ndcg@10_binarised": 0.0,
+      "p@10": 0.5,
+      "recall@100": 0.5662650602409639,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 0,
+      "title_only_relevant_in_top10": 0
+    },
+    "11": {
+      "judged@10": 0.9,
+      "ndcg@10": 0.33007925338813726,
+      "ndcg@10_binarised": 0.11004588314904008,
+      "p@10": 0.6,
+      "recall@100": 0.2785714285714286,
+      "recall@100_ceiling": 0.7142857142857143,
+      "retrieved": 100,
+      "title_only_in_top10": 0,
+      "title_only_relevant_in_top10": 0
+    },
+    "13": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.5240044007925084,
+      "ndcg@10_binarised": 0.6131471927654584,
+      "p@10": 0.4,
+      "recall@100": 0.589041095890411,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 2,
+      "title_only_relevant_in_top10": 2
+    },
+    "16": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.7175651403856788,
+      "ndcg@10_binarised": 0.5135285497500329,
+      "p@10": 0.9,
+      "recall@100": 0.2857142857142857,
+      "recall@100_ceiling": 0.3663003663003663,
+      "retrieved": 100,
+      "title_only_in_top10": 0,
+      "title_only_relevant_in_top10": 0
+    },
+    "2": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.6102730716117173,
+      "ndcg@10_binarised": 0.28997736516021183,
+      "p@10": 0.9,
+      "recall@100": 0.1016949152542373,
+      "recall@100_ceiling": 0.2824858757062147,
+      "retrieved": 100,
+      "title_only_in_top10": 1,
+      "title_only_relevant_in_top10": 1
+    },
+    "25": {
+      "judged@10": 1.0,
+      "ndcg@10": 1.0,
+      "ndcg@10_binarised": 1.0,
+      "p@10": 1.0,
+      "recall@100": 0.2885375494071146,
+      "recall@100_ceiling": 0.3952569169960474,
+      "retrieved": 100,
+      "title_only_in_top10": 0,
+      "title_only_relevant_in_top10": 0
+    },
+    "26": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.8669479898642709,
+      "ndcg@10_binarised": 0.8669479898642709,
+      "p@10": 0.8,
+      "recall@100": 0.8620689655172413,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 0,
+      "title_only_relevant_in_top10": 0
+    },
+    "28": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.7065443116025597,
+      "ndcg@10_binarised": 0.7065443116025597,
+      "p@10": 0.8,
+      "recall@100": 0.225,
+      "recall@100_ceiling": 0.3125,
+      "retrieved": 100,
+      "title_only_in_top10": 0,
+      "title_only_relevant_in_top10": 0
+    },
+    "29": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.5763190044772399,
+      "ndcg@10_binarised": 0.5212960629027199,
+      "p@10": 0.6,
+      "recall@100": 0.6764705882352942,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 1,
+      "title_only_relevant_in_top10": 0
+    },
+    "3": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.21408371436984164,
+      "ndcg@10_binarised": 0.21408371436984164,
+      "p@10": 0.3,
+      "recall@100": 0.8333333333333334,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 0,
+      "title_only_relevant_in_top10": 0
+    },
+    "30": {
+      "judged@10": 1.0,
+      "ndcg@10": 1.0,
+      "ndcg@10_binarised": 1.0,
+      "p@10": 1.0,
+      "recall@100": 0.8666666666666667,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 0,
+      "title_only_relevant_in_top10": 0
+    },
+    "31": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.24987721109450703,
+      "ndcg@10_binarised": 0.26852556974265224,
+      "p@10": 0.2,
+      "recall@100": 0.75,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 1,
+      "title_only_relevant_in_top10": 0
+    },
+    "33": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.13124938519326126,
+      "ndcg@10_binarised": 0.15642624200758548,
+      "p@10": 0.1,
+      "recall@100": 0.2,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 4,
+      "title_only_relevant_in_top10": 0
+    },
+    "34": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.33013764944712026,
+      "ndcg@10_binarised": 0.33013764944712026,
+      "p@10": 0.2,
+      "recall@100": 0.4507042253521127,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 6,
+      "title_only_relevant_in_top10": 1
+    },
+    "37": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.9363792118010481,
+      "ndcg@10_binarised": 0.9363792118010481,
+      "p@10": 0.9,
+      "recall@100": 0.5866666666666667,
+      "recall@100_ceiling": 0.6666666666666666,
+      "retrieved": 100,
+      "title_only_in_top10": 4,
+      "title_only_relevant_in_top10": 4
+    },
+    "39": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.4341754806679218,
+      "ndcg@10_binarised": 0.4341754806679218,
+      "p@10": 0.4,
+      "recall@100": 0.25161290322580643,
+      "recall@100_ceiling": 0.6451612903225806,
+      "retrieved": 100,
+      "title_only_in_top10": 5,
+      "title_only_relevant_in_top10": 2
+    },
+    "40": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.0793074931266774,
+      "ndcg@10_binarised": 0.08274602130532004,
+      "p@10": 0.1,
+      "recall@100": 0.25,
+      "recall@100_ceiling": 1.0,
+      "retrieved": 100,
+      "title_only_in_top10": 1,
+      "title_only_relevant_in_top10": 0
+    },
+    "6": {
+      "judged@10": 1.0,
+      "ndcg@10": 0.6216966993238303,
+      "ndcg@10_binarised": 0.0,
+      "p@10": 0.6,
+      "recall@100": 0.11948051948051948,
+      "recall@100_ceiling": 0.2597402597402597,
+      "retrieved": 100,
+      "title_only_in_top10": 2,
+      "title_only_relevant_in_top10": 0
+    },
+    "7": {
+      "judged@10": 0.3,
+      "ndcg@10": 0.18638473367787411,
+      "ndcg@10_binarised": 0.08514311764162098,
+      "p@10": 0.3,
+      "recall@100": 0.06635071090047394,
+      "recall@100_ceiling": 0.23696682464454977,
+      "retrieved": 100,
+      "title_only_in_top10": 2,
+      "title_only_relevant_in_top10": 0
+    },
+    "9": {
+      "judged@10": 0.6,
+      "ndcg@10": 0.4229441987880528,
+      "ndcg@10_binarised": 0.2984900352767555,
+      "p@10": 0.4,
+      "recall@100": 0.09917355371900827,
+      "recall@100_ceiling": 0.4132231404958678,
+      "retrieved": 100,
+      "title_only_in_top10": 2,
+      "title_only_relevant_in_top10": 0
+    }
+  },
+  "retrieval": {
+    "judged@10": 0.9400000000000001,
+    "ndcg@10": 0.5117318622572757,
+    "ndcg@10_binarised": 0.42137971987270795,
+    "p@10": 0.55,
+    "recall@100": 0.41736762340877825,
+    "recall@100_ceiling": 0.7146293527579133,
+    "title_only_in_top10": 31,
+    "title_only_relevant_in_top10": 10
+  },
+  "topic_six": {
+    "claims": 1,
+    "gene_level": 10,
+    "neither": 0,
+    "note": "Folio declines a claim specific to EGFR D770N: of the 10 passages retrieved, none names it. 10 discuss the gene.",
+    "variant_claims": 0,
+    "variant_level": 0,
+    "verdict": "gene-level evidence only"
+  },
+  "topic_twentyfive": {
+    "claims": 1,
+    "gene_level": 10,
+    "neither": 0,
+    "note": "Folio declines a claim specific to NRAS Q61H: of the 10 passages retrieved, none names it. 10 discuss the gene.",
+    "variant_claims": 0,
+    "variant_level": 0,
+    "verdict": "gene-level evidence only"
+  },
+  "unparsed": [],
+  "verdicts": {
+    "10": {
+      "declined": true,
+      "gene_level": 10,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "11": {
+      "declined": false,
+      "gene_level": 9,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 1,
+      "verdict": "variant-specific claim permitted"
+    },
+    "13": {
+      "declined": false,
+      "gene_level": 5,
+      "kind": "fusion",
+      "neither": 0,
+      "variant_level": 5,
+      "verdict": "variant-specific claim permitted"
+    },
+    "16": {
+      "declined": false,
+      "gene_level": 1,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 9,
+      "verdict": "variant-specific claim permitted"
+    },
+    "2": {
+      "declined": false,
+      "gene_level": 7,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 3,
+      "verdict": "variant-specific claim permitted"
+    },
+    "25": {
+      "declined": true,
+      "gene_level": 10,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "26": {
+      "declined": false,
+      "gene_level": 0,
+      "kind": "amplification",
+      "neither": 0,
+      "variant_level": 10,
+      "verdict": "variant-specific claim permitted"
+    },
+    "28": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "29": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "3": {
+      "declined": true,
+      "gene_level": 10,
+      "kind": "deletion",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "30": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "31": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "33": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "34": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "37": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "39": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "40": {
+      "declined": false,
+      "gene_level": 10,
+      "kind": "bare_gene",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "no variant named in the case"
+    },
+    "6": {
+      "declined": true,
+      "gene_level": 10,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 0,
+      "verdict": "gene-level evidence only"
+    },
+    "7": {
+      "declined": false,
+      "gene_level": 9,
+      "kind": "point_mutation",
+      "neither": 0,
+      "variant_level": 1,
+      "verdict": "variant-specific claim permitted"
+    },
+    "9": {
+      "declined": false,
+      "gene_level": 9,
+      "kind": "duplication",
+      "neither": 0,
+      "variant_level": 1,
+      "verdict": "variant-specific claim permitted"
+    }
+  },
+  "violations": []
+}

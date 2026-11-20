@@ -1550,7 +1550,9 @@ def _worst_topics(root, scored, by_number, limit: int = 6) -> list[dict]:
         if entry is None:
             rows.append({"topic": topic, "case": "—", "ndcg": metric["ndcg@10"],
                          "judged": metric["judged@10"],
-                         "cause": "**unassigned — see the review**"})
+                         "cause": "**unassigned — see the review**",
+                         "non_oncology": bool(
+                             t and heldout_mod.is_non_oncology(t.disease))})
             continue
         rows.append({
             "topic": topic,
@@ -1558,6 +1560,7 @@ def _worst_topics(root, scored, by_number, limit: int = 6) -> list[dict]:
             "ndcg": metric["ndcg@10"],
             "judged": metric["judged@10"],
             "cause": heldout_mod.assign_cause(entry["cause"]),
+            "non_oncology": bool(t and heldout_mod.is_non_oncology(t.disease)),
         })
     return rows
 
