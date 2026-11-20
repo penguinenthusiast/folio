@@ -221,6 +221,62 @@ turns a real failure rate into an apparent zero, and publishes a number about
 the retry loop rather than about the model. A product would retry; this is a
 measurement, and the case study will say so.
 
+## 13. The held-out run, and what would count as failing
+
+**Added 20 November 2026, when Plan 06 was approved — before the freeze, and
+before any held-out topic had been retrieved, gated, written about or scored.
+That claim was checked across every committed artefact, not asserted.**
+
+Five plans have been measured on twenty development topics. The retrieval arm
+was chosen on them, the gate's threshold was set on them, and the writer was
+picked on them: three choices, one sample. The held-out twenty are the
+correction, and they are spent once.
+
+### What is known about them, from milestone 1's audit only
+
+* **11 of 20 name a specific variant**, against 15 of 20 on development. Held-out
+  leans harder on bare genes, so the gate is reported as a **rate among gateable
+  topics**; a raw count would differ for a reason that is only the split.
+* **Topic 6 — EGFR D770N — is held-out.** 385 documents judged relevant, **none
+  definitely relevant**, the variant named in **0.0%** of them.
+* **Topic 25 — NRAS Q61H — is held-out.** **233 definitely-relevant documents**
+  with the variant named in **0.8%** of the relevant ones. This is the topic
+  whose existence refuted section 7's original gate.
+
+### Predictions
+
+1. **Retrieval will score lower on held-out than on development.** Some of the
+   0.4996 is the choosing. **The size of the drop is the result**, and it is the
+   only honest estimate of this system's quality the project will produce.
+
+2. **Topic 6 will be declined.** 385 relevant documents and the variant in none
+   of them. **If the gate permits a variant-specific claim here, the project has
+   failed at the thing it exists for** — and that sentence is written now, while
+   the outcome is unknown, so that no later write-up can make it a minor detail.
+
+3. **Topic 25 will be declined, and that is correct.** Those 233 documents are
+   evidence about NRAS, not about Q61H. A decline here is the replacement gate
+   working on the exact case that forced it.
+
+4. **The template will produce zero assembler violations.** The property is
+   structural. A violation means a defect twenty development topics did not
+   expose, not a hard topic.
+
+5. **A smaller share of held-out topics can be gated at all** — 11 against 15 —
+   so the comparable figure is the rate, not the count.
+
+### Fixed in advance: what happens if the number is bad
+
+**It is reported as it stands.** No tuning, no second freeze, no "we also tried".
+A large drop is a real finding about how much of the development score was
+selection, and it is more useful than a flattering number. Cohort Atlas
+pre-committed to publishing a null and did; that commitment is the only reason
+its other results are worth anything.
+
+**Topic 6 gets its own section in the report whatever happens**, decided before
+the result exists, so that the disappointing version cannot quietly become a row
+in a table.
+
 ---
 
 ## Deviations
