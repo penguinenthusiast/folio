@@ -1,0 +1,42 @@
+{
+  "_comment": [
+    "Assigned by hand after reading the retrieved passages for each topic, using",
+    "only the eight causes fixed in Plan 06 decision D58 before the run. folio",
+    "refuses an assignment that is not on that list, so the judgement has to be",
+    "made inside the vocabulary chosen before the result existed.",
+    "The 'cause' here explains the topic's low nDCG@10, which is a retrieval",
+    "number. Where a topic also exposed a gate or parser limit, that is in",
+    "'also' and written up in docs/failure-review.md -- it is not folded into",
+    "the cause, because the cause column answers one question."
+  ],
+  "40": {
+    "cause": "retrieval missed it",
+    "evidence": "All 8 documents judged relevant contain the string 'malignant hyperthermia', and 7 of the 8 contain 'RYR1'. Two of the 8 reached the top 100 and one reached the top 10. The terms are in the documents and the retriever did not find them.",
+    "gate_was_right": null
+  },
+  "33": {
+    "cause": "retrieval missed it",
+    "evidence": "The top five retrieved documents all name long QT syndrome and KCNQ1 and all five were judged explicitly not relevant. The five relevant documents are genotype-phenotype papers, two of which never name KCNQ1 in title or abstract. The retriever matched the words and missed what the assessor meant by relevant.",
+    "gate_was_right": null
+  },
+  "7": {
+    "cause": "our harness, not the system",
+    "evidence": "Only 3 of the top 10 carry a relevance label at all (judged@10 = 30%, against 100% on sixteen of the twenty topics). All three judged documents are relevant, at labels 1, 2 and 1. nDCG scores the other seven as irrelevant because that is the scoring convention for an unjudged document, not because anyone judged them so. The retrieval here may be fine; this measurement cannot tell.",
+    "also": "The nearest fitting cause on the fixed list. The list has no category for 'the judged pool does not cover what we retrieved', which is what actually happened, and that gap is recorded rather than patched."
+  },
+  "3": {
+    "cause": "retrieval missed it",
+    "evidence": "15 of the 18 relevant documents reached the top 100 (recall@100 0.833 against a ceiling of 1.000) and 3 of them reached the top 10. This is a ranking failure rather than a recall failure: the documents were found and then placed below irrelevant ones.",
+    "gate_was_right": "Verified. All ten of the top ten name ATM and not one contains 'deletion', 'deleted', 'deletions' or 'loss'. There was no passage saying ATM was deleted, so the decline was correct rather than cautious."
+  },
+  "31": {
+    "cause": "retrieval missed it",
+    "evidence": "16 relevant documents, 12 of them within the top 100 (recall@100 0.750, ceiling 1.000), 2 in the top 10. Same shape as topic 3: found, then ranked badly.",
+    "gate_was_right": null
+  },
+  "10": {
+    "cause": "retrieval missed it",
+    "evidence": "83 relevant documents, recall@100 0.566 against a ceiling of 1.000, P@10 0.50. The retrieval is mediocre rather than broken.",
+    "also": "This topic's gene field is 'KIT (L576P), KIT amplification' -- two alterations. The parser consumed L576P and left 'amplification' in the remainder, so the gate reasoned about one of the two and could not license an amplification-level claim at all. That is cause 8, 'our harness, not the system', and it is a limitation of the variant parser rather than of this topic's score."
+  }
+}

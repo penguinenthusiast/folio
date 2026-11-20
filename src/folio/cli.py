@@ -1219,13 +1219,21 @@ def cmd_freeze(args) -> int:
     heldout = set(splits.topics_in(split, "heldout"))
 
     # D62: check the claim before freezing against it.
-    leaks = freeze_mod.heldout_leaks(root, heldout)
+    spent = (root / "reports" / heldout_mod.REPORT).exists()
+    leaks = freeze_mod.heldout_leaks(root, heldout, after_run=spent)
     if leaks:
         print("the held-out set is not untouched; refusing to freeze:", file=sys.stderr)
         for x in leaks:
             print(f"  {x}", file=sys.stderr)
         return 1
-    print(f"  held-out leak check: clean across every committed artefact")
+    if spent:
+        earlier = heldout_mod.earlier_digest(
+            (root / "reports" / heldout_mod.REPORT).read_text(encoding="utf-8"))
+        print(f"  held-out leak check: no development artefact names a held-out topic")
+        print(f"  a run is already on record under freeze {earlier}; the next report "
+              "will say it is not the first")
+    else:
+        print("  held-out leak check: clean across every committed artefact")
 
     path = root / "data" / freeze_mod.FREEZE_FILE
     if path.exists() and not args.supersede:
@@ -1300,6 +1308,9 @@ def _run_heldout(root, args, frozen, threshold, is_first) -> int:
     if len(chosen) != len(wanted):
         print("the held-out split names topics the snapshot lacks", file=sys.stderr)
         return 1
+    by_number = {t.number: t for t in chosen}
+    dev_by_number = {t.number: t for t in topics
+                     if t.number in set(splits.topics_in(split, "dev"))}
     print(f"  {len(chosen)} held-out topics, never retrieved before")
 
     # ---- retrieval: the frozen arm, hybrid-bio = RRF(bm25-s2, dense-bio) ----
@@ -1397,6 +1408,7 @@ def _run_heldout(root, args, frozen, threshold, is_first) -> int:
         a = next(x for x in answers if x.topic == n)
         return {
             "verdict": gv.verdict,
+            "ndcg": scored.per_topic.get(n, {}).get("ndcg@10", float("nan")),
             "variant_level": gv.variant_level,
             "gene_level": gv.gene_level,
             "neither": gv.neither,
@@ -1406,13 +1418,29 @@ def _run_heldout(root, args, frozen, threshold, is_first) -> int:
         }
 
     six, twentyfive = topic_card(6), topic_card(25)
+    strata = _strata(scored, dev_scored, verdicts, by_number, dev_by_number)
+    worst = _worst_topics(root, scored, by_number)
+
+    # The promise at the top of heldout.py: both reports are kept.
+    report_path = root / "reports" / heldout_mod.REPORT
+    superseded = ""
+    if not is_first and report_path.exists():
+        superseded = heldout_mod.earlier_digest(
+            report_path.read_text(encoding="utf-8"))
+        kept = heldout_mod.preserve_earlier_report(report_path, superseded)
+        figures_path = root / "reports" / heldout_mod.FIGURES
+        if figures_path.exists():
+            figures_path.replace(
+                figures_path.with_name(f"heldout-{superseded}-figures.json"))
+        print(f"  kept the earlier report as {kept.name}")
     report = heldout_mod.write_report(
         root / "reports" / heldout_mod.REPORT,
         freeze_digest=frozen.digest, freeze_created=frozen.created,
         retrieval=scored.aggregate, dev_retrieval=dev_scored.aggregate,
         difference=difference, gates=gates, dev_gates=dev_gates,
         answers=summary, topic_six=six, topic_twentyfive=twentyfive,
-        classes=classes, is_first=is_first,
+        classes=classes, is_first=is_first, strata=strata, worst=worst,
+        superseded=superseded,
     )
     (root / "reports" / heldout_mod.FIGURES).write_text(
         json.dumps({
@@ -1426,6 +1454,8 @@ def _run_heldout(root, args, frozen, threshold, is_first) -> int:
             "dev_gates": dev_gates,
             "answers": summary,
             "classes": classes,
+            "strata": strata,
+            "worst": worst,
             "unparsed": unparsed,
             "violations": [{"topic": t, "detail": d} for t, d in violations],
             "topic_six": six,
@@ -1455,6 +1485,81 @@ def _run_heldout(root, args, frozen, threshold, is_first) -> int:
         print(f"  TOPIC 25 {twentyfive['verdict']}  "
               f"(variant-level passages {twentyfive['variant_level']})")
     return 0
+
+
+FAILURE_CAUSES = "failure-causes.json"
+
+
+def _strata(scored, dev_scored, verdicts, by_number, dev_by_number) -> list[dict]:
+    """Groups within which the two sides are actually comparable.
+
+    Made after the result was seen, and labelled that way in the report. It is
+    here because the aggregate difference is confounded: every non-oncology
+    topic in the benchmark is on the held-out side.
+    """
+    def mean_over(rows, topics):
+        xs = [rows[t]["ndcg@10"] for t in topics if t in rows]
+        return metrics.mean(xs) if xs else None
+
+    held = scored.per_topic
+    dev = dev_scored.per_topic
+    groups = []
+
+    for name, pick in (
+        ("Oncology", lambda n, t: not heldout_mod.is_non_oncology(t.disease)),
+        ("Not oncology", lambda n, t: heldout_mod.is_non_oncology(t.disease)),
+    ):
+        h = [n for n, t in by_number.items() if pick(n, t)]
+        d = [n for n, t in dev_by_number.items() if pick(n, t)]
+        groups.append({
+            "name": name, "topics": len(h), "ndcg": mean_over(held, h) or 0.0,
+            "dev_topics": len(d), "dev_ndcg": mean_over(dev, d),
+        })
+
+    gateable = [n for n, v in verdicts.items() if v.kind != "bare_gene"]
+    bare = [n for n, v in verdicts.items() if v.kind == "bare_gene"]
+    groups.append({"name": "Names a variant", "topics": len(gateable),
+                   "ndcg": mean_over(held, gateable) or 0.0,
+                   "dev_topics": None, "dev_ndcg": None})
+    groups.append({"name": "Bare gene", "topics": len(bare),
+                   "ndcg": mean_over(held, bare) or 0.0,
+                   "dev_topics": None, "dev_ndcg": None})
+    return groups
+
+
+def _worst_topics(root, scored, by_number, limit: int = 6) -> list[dict]:
+    """The weakest topics, each with a cause from the list Plan 06 fixed.
+
+    The causes are *assigned by hand* in ``docs/failure-causes.json`` after
+    reading the evidence, because deciding why a topic failed is a judgement
+    over passages and cannot honestly be computed. What the code does is
+    refuse an assignment that is not on the fixed list, so the judgement has
+    to be made inside the vocabulary chosen before the result existed.
+    """
+    path = root / "docs" / FAILURE_CAUSES
+    if not path.exists():
+        return []
+    assigned = {int(k): v for k, v in
+                json.loads(path.read_text(encoding="utf-8")).items()
+                if not k.startswith("_")}
+    rows = []
+    for topic, metric in sorted(scored.per_topic.items(),
+                                key=lambda kv: kv[1]["ndcg@10"])[:limit]:
+        t = by_number.get(topic)
+        entry = assigned.get(topic)
+        if entry is None:
+            rows.append({"topic": topic, "case": "—", "ndcg": metric["ndcg@10"],
+                         "judged": metric["judged@10"],
+                         "cause": "**unassigned — see the review**"})
+            continue
+        rows.append({
+            "topic": topic,
+            "case": f"{t.disease} / {t.gene}" if t else "—",
+            "ndcg": metric["ndcg@10"],
+            "judged": metric["judged@10"],
+            "cause": heldout_mod.assign_cause(entry["cause"]),
+        })
+    return rows
 
 
 def _unpaired_difference(a, b) -> dict:

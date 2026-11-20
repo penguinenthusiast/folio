@@ -189,7 +189,7 @@ EXEMPT_REPORTS = {
 }
 
 
-def heldout_leaks(root: Path, heldout: set[int]) -> list[str]:
+def heldout_leaks(root: Path, heldout: set[int], *, after_run: bool = False) -> list[str]:
     """Decision D62: check the claim rather than asserting it.
 
     Scans every committed run file, answers file and report figure for a
@@ -199,16 +199,25 @@ def heldout_leaks(root: Path, heldout: set[int]) -> list[str]:
     The check reports what it cannot classify. A digit-keyed block under a key
     it does not recognise comes back as a problem, not a pass, because a scan
     that quietly understands nothing is indistinguishable from a clean tree.
+
+    ``after_run`` says a held-out report already exists, which changes what an
+    artefact named for the split means. Before the first run it means a dress
+    rehearsal, and a rehearsal spends the set as surely as the real thing. Once
+    a run is on record it means the run happened, and refusing on it would make
+    the supersede path the plan designed impossible to use — the check would
+    have been armed against its own output. A held-out topic appearing in a
+    *development* artefact is a leak either way, and is still refused.
     """
     problems: list[str] = []
 
     runs = root / "runs"
     if runs.exists():
-        for path in sorted(runs.rglob("*")):
-            if path.is_file() and "heldout" in path.name:
-                problems.append(
-                    f"an artefact already names the held-out split: {path.name}"
-                )
+        if not after_run:
+            for path in sorted(runs.rglob("*")):
+                if path.is_file() and "heldout" in path.name:
+                    problems.append(
+                        f"an artefact already names the held-out split: {path.name}"
+                    )
         for path in sorted(runs.glob("*.run")):
             if "heldout" in path.name:
                 continue

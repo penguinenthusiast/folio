@@ -382,12 +382,62 @@ class TestTheLeakCheck(unittest.TestCase):
                 json.dumps({"per_topic": {"6": {"relevant": 385}}}), encoding="utf-8")
             self.assertEqual(freeze.heldout_leaks(root, self.HELD), [])
 
-    def test_this_project_is_clean_right_now(self):
-        """Run against the real tree, because D62 is a claim about this repo."""
+    def test_a_rehearsal_before_the_first_run_is_refused(self):
+        """A rehearsal spends the set as surely as the real thing."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "runs").mkdir()
+            (root / "runs" / "hybrid-bio.heldout.run").write_text(
+                "6 Q0 123 1 9.0 hybrid-bio\n", encoding="utf-8")
+            problems = freeze.heldout_leaks(root, self.HELD, after_run=False)
+        self.assertTrue(any("already names the held-out split" in p for p in problems),
+                        problems)
+
+    def test_the_same_artefact_after_a_recorded_run_is_not(self):
+        """Otherwise the check would be armed against its own output and the
+        supersede path the plan designed could never be used."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "runs").mkdir()
+            (root / "runs" / "hybrid-bio.heldout.run").write_text(
+                "6 Q0 123 1 9.0 hybrid-bio\n", encoding="utf-8")
+            self.assertEqual(freeze.heldout_leaks(root, self.HELD, after_run=True), [])
+
+    def test_a_development_artefact_still_leaks_after_a_run(self):
+        """The relaxation is narrow: only artefacts named for the split."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "runs").mkdir()
+            (root / "runs" / "bm25-s2.dev.run").write_text(
+                "6 Q0 123 1 9.0 bm25-s2\n", encoding="utf-8")
+            problems = freeze.heldout_leaks(root, self.HELD, after_run=True)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("[6]", problems[0])
+
+    def test_no_development_artefact_in_this_project_names_a_held_out_topic(self):
+        """Run against the real tree, because D62 is a claim about this repo.
+
+        The held-out set has now been spent, so artefacts named for the split
+        exist and are expected. What must still hold -- and what the whole
+        project rests on -- is that nothing on the development side ever saw a
+        held-out topic.
+        """
         root = Path(__file__).resolve().parents[1]
         split = json.loads((root / "data" / "splits.json").read_text(encoding="utf-8"))
         held = set(split["heldout"])
-        self.assertEqual(freeze.heldout_leaks(root, held), [])
+        spent = (root / "reports" / heldout.REPORT).exists()
+        self.assertEqual(freeze.heldout_leaks(root, held, after_run=spent), [])
+
+    def test_the_artefacts_named_for_the_split_are_the_expected_ones(self):
+        """A file named for the held-out split that no run produced would mean
+        a rehearsal happened. There are exactly two, and both are outputs."""
+        root = Path(__file__).resolve().parents[1]
+        if not (root / "reports" / heldout.REPORT).exists():
+            self.skipTest("the held-out set has not been spent yet")
+        named = sorted(p.name for p in (root / "runs").rglob("*")
+                       if p.is_file() and "heldout" in p.name)
+        self.assertEqual(named, ["hybrid-bio.heldout.run", "template.heldout.jsonl"],
+                         f"unexpected held-out artefacts: {named}")
 
 
 class TestEveryModuleIsClassified(unittest.TestCase):
