@@ -33,6 +33,23 @@ LABELS = {
 
 JUDGED = {2: "definitely relevant", 1: "partially relevant", 0: "not relevant"}
 
+#: F-3. Some PubMed records carry the abstract twice: the English one, then a
+#: translation appended after it. In this corpus the translation is always
+#: Chinese and always comes second -- measured across the six shipped records,
+#: the English runs to at least 64% of the text before any of it appears. So a
+#: reader is never left without English; they are left wondering what the tail
+#: is. The ranges below cover the other scripts a biomedical corpus might carry
+#: so the check does not go quietly blind if the snapshot ever changes.
+TRANSLATED_SCRIPTS = re.compile(
+    r"[\u4e00-\u9fff\u3400-\u4dbf\u3040-\u30ff\uac00-\ud7af"
+    r"\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff]"
+)
+TRANSLATED_MIN = 20
+
+
+def has_translation(abstract: str) -> bool:
+    return len(TRANSLATED_SCRIPTS.findall(abstract)) >= TRANSLATED_MIN
+
 
 def e(text) -> str:
     return html.escape(str(text), quote=True)
@@ -59,6 +76,11 @@ def passage_html(p: dict) -> str:
     judged = p.get("judged")
     judged_txt = (f'<span title="NIST assessor label">{e(JUDGED.get(judged, "unjudged"))}</span>'
                   if judged is not None else '<span title="never assessed">unjudged</span>')
+    translated = (
+        '<span class="lab translated" title="This record repeats its abstract in '
+        'translation after the English one. The English is complete; gene and '
+        'variant names stay in Latin script in both.">English, then a translation</span>'
+        if has_translation(p["abstract"]) else "")
     body = (_mark(p["abstract"], p.get("matched", []))
             if p["abstract"].strip()
             else '<em>This record has no abstract in the snapshot — title only. '
@@ -72,6 +94,7 @@ def passage_html(p: dict) -> str:
             <span><a href="https://pubmed.ncbi.nlm.nih.gov/{e(p['pmid'])}/">PMID {e(p['pmid'])}</a></span>
             <span>{judged_txt}</span>
             <span class="lab {cls}">{e(label)}</span>
+            {translated}
           </div>
           <div class="ttl">{e(p['title'])}</div>
           <p class="abs{clip}">{body}</p>
@@ -178,12 +201,28 @@ def case_article(case: dict) -> str:
 
 
 def picker(cases: list[dict]) -> str:
+    """F-5. The buttons used to announce as "dot one", "two", "dot three".
+
+    The dot means *Folio refused this case* and had no text alternative, there
+    was no case name anywhere, and the region that changes was not announced.
+    Every label below is built from the case object, which already held all of
+    it. The same label becomes the `title`, which gives sighted readers a way
+    to find a case by disease instead of clicking through forty numbers.
+    """
     buttons = ""
     for c in cases:
-        mark = '<span class="d">·</span> ' if c["verdict"]["declined"] else ""
+        declined = c["verdict"]["declined"]
+        mark = '<span class="d" aria-hidden="true">·</span> ' if declined else ""
+        side = ("held out" if c["split"] == "heldout" else "development")
+        verdict = ("Folio refused a variant-specific claim" if declined
+                   else c["verdict"]["verdict"])
+        name = (f'Topic {c["topic"]} — {c["disease"]}, {c["gene"]} — '
+                f'{side} — {verdict}')
         buttons += (f'<button type="button" data-topic="{c["topic"]}" '
-                    f'aria-pressed="false">{mark}{c["topic"]}</button>\n')
-    return f'<div class="picker">\n{buttons}</div>'
+                    f'aria-pressed="false" aria-label="{e(name)}" '
+                    f'title="{e(name)}">{mark}{c["topic"]}</button>\n')
+    return ('<div class="picker" role="group" aria-label="Pick a case to inspect">\n'
+            f'{buttons}</div>')
 
 
 def render(payload: dict) -> str:
@@ -271,6 +310,12 @@ def render(payload: dict) -> str:
         <p><b>Try to prove it wrong.</b> Every abstract above is here in full, not clipped. Open them
         and search for <code>D770N</code>. If you find it, the gate was wrong to refuse and this page
         is making a false claim about its own system.</p>
+        <p class="muted" style="font-size:0.92rem">Four of these ten records repeat their abstract in
+        Chinese after the English one, and are marked <span class="lab translated">English, then a
+        translation</span>. The English is complete on its own, and gene and variant names stay in
+        Latin script in both halves &mdash; so the search works either way. It is flagged because an
+        unexplained block of another script at the end of a passage looks like something has gone
+        wrong, and nothing has.</p>
       </div>
     </div>
   </div>
@@ -321,7 +366,7 @@ def render(payload: dict) -> str:
 {picker(payload['cases'])}
       <p class="filter-note">Pick a case. The anatomy is the same one you just scrolled through.</p>
     </div>
-    <div id="all-cases" style="margin-top:28px">
+    <div id="all-cases" style="margin-top:28px" aria-live="polite">
 {chr(10).join(case_article(c) for c in payload['cases'])}
     </div>
   </div>

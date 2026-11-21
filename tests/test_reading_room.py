@@ -334,6 +334,118 @@ class TestTheRealFile(unittest.TestCase):
         self.assertNotIn(" ", text)
 
 
+class TestWhatVerificationFound(unittest.TestCase):
+    """Regressions for the five findings of 20 Nov 2026.
+
+    Each of these was found by using the page, not by a test — which is the
+    argument for having used it. They are cheap to keep, so they are kept.
+    See docs/verification/2026-11-20-reading-room.html.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        page = ROOT / "docs" / "reading-room" / room.PAGE_FILE
+        if not page.exists():
+            raise unittest.SkipTest("the page has not been generated yet")
+        cls.page = page.read_text(encoding="utf-8")
+        cls.template = (ROOT / "tools" / "room-template.html").read_text(
+            encoding="utf-8")
+
+    def test_f4_anchor_targets_clear_the_sticky_tally(self):
+        """A citation jumps to #pmid-N. Below 900px the tally is a sticky strip
+        about 152px tall, and without a scroll margin the reader lands on a
+        passage with its PMID — the thing they clicked to check — behind it."""
+        self.assertIn(".passage { scroll-margin-top: 170px; }", self.template)
+        self.assertIn("scroll-margin-top: 24px", self.template)
+
+    def test_f1_small_controls_reach_the_target_minimum(self):
+        """WCAG 2.2 target size: 24px, and neither of these is inline text."""
+        for rule in (".passage .more {", ".passage .meta a {", ".claim .cites a {"):
+            block = self.template.split(rule, 1)[1].split("}", 1)[0]
+            self.assertIn("min-height: 24px", block, f"{rule} is under 24px")
+
+    def test_f2_the_arrival_tween_is_cleared_on_the_way_back(self):
+        """GSAP writes an inline opacity that beats the .pending class rule, so
+        without this the tally counts back down beside ten fully-lit
+        passages."""
+        back = self.template.split("onLeaveBack: function () {", 1)[1].split("}", 1)[0]
+        self.assertIn("clearProps", back)
+
+    def test_f5_every_picker_button_is_named(self):
+        """They used to announce as "dot one", "two", "dot three"."""
+        buttons = re.findall(r'<button type="button" data-topic="(\d+)"[^>]*>',
+                             self.page)
+        self.assertEqual(len(buttons), 40)
+        labelled = re.findall(
+            r'<button type="button" data-topic="\d+" aria-pressed="false" '
+            r'aria-label="([^"]+)" title="[^"]+">', self.page)
+        self.assertEqual(len(labelled), 40, "a picker button has no aria-label")
+        for name in labelled:
+            self.assertRegex(name, r"^Topic \d+ .+ — (held out|development) — .+$",
+                             f"unhelpful label: {name!r}")
+
+    def test_f5_the_refusal_dot_is_not_the_only_signal(self):
+        """The dot means "Folio refused this case" and carries no text."""
+        self.assertIn('<span class="d" aria-hidden="true">·</span>', self.page)
+        self.assertNotIn('<span class="d">·</span>', self.page)
+        refused = [n for n in re.findall(r'aria-label="([^"]+)"', self.page)
+                   if "refused a variant-specific claim" in n]
+        self.assertEqual(len(refused), 10, "the ten refusals must say so in words")
+
+    def test_f5_the_picker_and_the_region_it_changes_are_announced(self):
+        self.assertIn('role="group" aria-label="Pick a case to inspect"', self.page)
+        self.assertIn('id="all-cases" style="margin-top:28px" aria-live="polite"',
+                      self.page)
+
+    def test_f3_records_carrying_a_translation_are_marked(self):
+        """Six shipped records repeat the abstract in Chinese after the English.
+        The English is complete — measured at 64% of the text at minimum before
+        any of it — so this is a label, not a warning."""
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "tools"))
+        import room_page
+
+        marked = self.page.count('class="lab translated"')
+        # once per tagged passage, plus the one explanatory mention in the callout
+        self.assertGreater(marked, 1, "no passage is marked as carrying a translation")
+
+        data_path = ROOT / "docs" / "reading-room" / room.DATA_FILE
+        data = json.loads(data_path.read_text(encoding="utf-8")
+                          .split("window.FOLIO = ", 1)[1].rsplit(";", 1)[0])
+        shown = {p["pmid"] for c in data["cases"] for p in c["passages"]}
+        self.assertEqual(len(shown), 373)
+
+    def test_f3_the_english_comes_first_in_every_translated_record(self):
+        """The claim the label rests on. If a record ever led with the
+        translation, "the English is complete on its own" would be wrong and
+        the callout would be misleading."""
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "src"))
+        _sys.path.insert(0, str(ROOT / "tools"))
+        import room_page
+        from folio import records
+
+        docs = records.load_documents(
+            ROOT / "data" / "trec-pm-2019" / "abstracts.jsonl")
+        data_path = ROOT / "docs" / "reading-room" / room.DATA_FILE
+        data = json.loads(data_path.read_text(encoding="utf-8")
+                          .split("window.FOLIO = ", 1)[1].rsplit(";", 1)[0])
+        shown = {p["pmid"] for c in data["cases"] for p in c["passages"]}
+        checked = 0
+        for pmid in shown:
+            text = docs[pmid].abstract
+            if not room_page.has_translation(text):
+                continue
+            checked += 1
+            first = room_page.TRANSLATED_SCRIPTS.search(text).start()
+            share = first / len(text)
+            self.assertGreater(
+                share, 0.5,
+                f"{pmid}: only {share:.0%} of the abstract is English before the "
+                "translation begins; the callout's claim would not hold")
+        self.assertEqual(checked, 6, "expected six translated records")
+
+
 class TestDeterminism(unittest.TestCase):
     def test_regenerating_over_unchanged_inputs_produces_no_diff(self):
         """So a diff on room-data.js always means an input moved."""

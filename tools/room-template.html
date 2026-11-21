@@ -176,6 +176,11 @@ section + section { border-top: 1px solid var(--line-soft); }
 
 /* ---- passages ---- */
 .passages { display: grid; gap: 14px; }
+/* F-4: a citation jumps to #pmid-N. Below 900px the tally is a sticky strip
+   about 152px tall, so without this the reader lands on a passage with its
+   PMID -- the thing they clicked to check -- hidden behind the bar. */
+.passage { scroll-margin-top: 170px; }
+@media (min-width: 900px) { .passage { scroll-margin-top: 24px; } }
 .passage {
   border: 1px solid var(--line); border-left: 3px solid var(--line);
   border-radius: 10px; background: var(--surface); padding: 15px 17px;
@@ -184,16 +189,21 @@ section + section { border-top: 1px solid var(--line-soft); }
 .passage.gene-level { border-left-color: var(--gene); }
 .passage.neither { border-left-color: var(--neither); }
 .passage .meta {
-  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline;
-  font-family: var(--mono); font-size: 0.74rem; color: var(--faint); margin-bottom: 7px;
+  display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline;
+  font-family: var(--mono); font-size: 0.74rem; color: var(--faint); margin-bottom: 5px;
 }
+/* F-1: same reason as .more -- a PMID link is a target, not running text. */
+.passage .meta a { display: inline-block; padding: 4px 0; min-height: 24px; }
 .passage .meta .rank { color: var(--fg); }
 .passage .ttl { font-family: var(--serif); font-size: 1.02rem; font-weight: 600; line-height: 1.35; margin-bottom: 7px; }
 .passage .abs { font-size: 0.9rem; color: var(--muted); line-height: 1.6; margin: 0; }
 .passage .abs.clip { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .passage .more {
-  margin-top: 8px; font-family: var(--mono); font-size: 0.76rem; color: var(--accent);
-  background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline;
+  margin-top: 4px; font-family: var(--mono); font-size: 0.76rem; color: var(--accent);
+  background: none; border: 0; cursor: pointer; text-decoration: underline;
+  /* F-1: WCAG 2.2 target size. The text is 16px tall; the padding carries it
+     to 24px without moving anything around it. */
+  padding: 4px 0; min-height: 24px;
 }
 .html .passage .more { display: inline; }
 .no-js .passage .more { display: none; }
@@ -202,6 +212,9 @@ section + section { border-top: 1px solid var(--line-soft); }
   padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor;
 }
 .passage mark { background: var(--accent-wash); color: var(--fg); padding: 0 2px; border-radius: 3px; }
+/* F-3: six of the shipped records append a translation of the abstract after
+   the English one. Unsignalled, that tail reads as noise. */
+.passage .meta .translated { color: var(--learn); border-color: currentColor; }
 
 /* ---- note / aside ---- */
 .aside {
@@ -227,8 +240,12 @@ section + section { border-top: 1px solid var(--line-soft); }
 .claim + .claim { border-top: 1px solid var(--line-soft); }
 .claim .lvl { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; }
 .claim p { margin: 6px 0 0; font-size: 0.96rem; }
-.claim .cites { margin-top: 7px; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
-.claim .cites a { text-decoration: none; border-bottom: 1px dotted currentColor; }
+.claim .cites { margin-top: 4px; font-family: var(--mono); font-size: 0.76rem; color: var(--muted);
+  display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; }
+/* F-1: these are the links the reader clicks to check a citation, so they are
+   targets rather than running text and need the same 24px as the others. */
+.claim .cites a { text-decoration: none; border-bottom: 1px dotted currentColor;
+  display: inline-block; padding: 4px 0; min-height: 24px; }
 
 /* ---- picker ---- */
 .picker { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 24px 8px; }
@@ -420,6 +437,10 @@ footer {
         onLeaveBack: function () {
           if (!p.dataset.counted) return;
           delete p.dataset.counted;
+          // F-2: the arrival tween wrote an inline opacity, which beats the
+          // .pending class rule. Without clearing it the tally counts back
+          // down beside ten passages that stay fully lit.
+          gsap.set(p, { clearProps: "opacity,transform" });
           p.classList.add("pending");
           counts[p.dataset.label] -= 1;
           paint();

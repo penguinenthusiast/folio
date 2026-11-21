@@ -256,7 +256,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#verified">What held up</a></li>
     <li><a href="#fixes">Proposed fixes</a></li>
   </ol>
-  <span class="pill toc-status">3 major · 2 minor · 0 blockers</span>
+  <span class="pill approved toc-status">all five fixed · re-verified</span>
 </nav>
 
 <div class="page">
@@ -266,7 +266,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h1>Using the reading room as a reviewer who has never seen it</h1>
   <p class="lede">Sixteen steps across five journeys: a cold reviewer on desktop, a sceptic trying to falsify the flagship refusal, a reader following a citation, a phone visitor, and a keyboard user. <strong>No blockers. Three major findings, two minor.</strong> The argument lands and the scroll-driven scene works exactly as designed going forward — but the page's own central invitation, <em>&ldquo;open these ten abstracts and search for D770N&rdquo;</em>, runs into something the build never checked.</p>
   <div class="meta">
-    <span class="pill">3 major · 2 minor</span>
+    <span class="pill approved">All five fixed and re-verified</span>
     <span>20 Nov 2026</span>
     <span>1440×900 dark · 390×844 light · keyboard · no-GSAP fallback</span>
     <span>Page under test: <code>docs/reading-room/index.html</code></span>
@@ -274,6 +274,28 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="card" style="border-left:4px solid var(--accent)">
     <h3 style="margin:0">The one that matters</h3>
     <p><b>Four of the ten passages in the guided topic 6 case are substantially Chinese.</b> That is the case the page is built around, and the case where it asks the reader to check its refusal by reading. The refusal is still <em>correct</em> — a variant code is Latin script in any language, so <code>D770N</code> would be findable — but the page says &ldquo;read them&rdquo; without saying so, and a reader who hits a wall of Chinese will reasonably conclude they cannot check it.</p>
+  </div>
+  <div class="card" style="border-left:4px solid var(--done)">
+    <h3 style="margin:0">Resolved 20 November 2026 — and one of these findings was partly wrong</h3>
+    <p class="note">All five are fixed, re-verified by re-running the exact step that found each, and
+    pinned by eight new tests. <b>F-3's severity and its description did not survive the fix.</b></p>
+    <p class="note"><b>I reported that four of topic 6's ten passages are &ldquo;substantially
+    Chinese&rdquo; and that a reader could not check them. Measuring properly before fixing showed
+    that is not what those records are.</b> All six translated records in the corpus are
+    <em>bilingual, English first</em>: the English abstract runs to <b>at least 64% of the text</b>
+    — 385 Latin characters at minimum — before any Chinese appears, after a 摘要 marker. A reader
+    opening one gets the complete English abstract and can check it. What they actually hit is an
+    unexplained block of another script at the end, which looks like something has broken.</p>
+    <p class="note">So <b>F-3 drops from major to minor</b> and the fix changed with it: not a
+    warning that the passage is unreadable, but a label saying the record carries a translation, and
+    a sentence in the callout saying the English is complete and variant codes stay in Latin script
+    in both halves. <b>The original finding is left standing above, unedited</b>, because a
+    verification report that quietly corrects itself is worth less than one that shows where its
+    own first reading was wrong.</p>
+    <p class="note"><b>One finding grew.</b> F-1's first fix covered the abstract toggles and the
+    PMID links and left the citation links in the answer block at 58×17 — the very links the F-4
+    journey clicks. Caught by re-running the probe, which fell from 66 small targets to 9 and only
+    then to 0.</p>
   </div>
 </header>
 
@@ -311,6 +333,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p class="note"><b>Why it is major rather than cosmetic.</b> The page ends topic 6 with: <em>&ldquo;Every abstract above is here in full, not clipped. Open them and search for <code>D770N</code>. If you find it, the gate was wrong to refuse and this page is making a false claim about its own system.&rdquo;</em> That invitation is the strongest thing on the page, and it is the one the flagship case cannot quite honour as written. A reader who takes it up finds 4 of 10 in a script they may not read, and has no way to know whether that undermines the claim.</p>
     <p class="note"><b>It does not.</b> The classifier matches literal strings, and <code>D770N</code> and <code>EGFR</code> are Latin script inside a Chinese abstract — so the refusal is sound and the check still works. <b>The page simply never says so.</b></p>
     <p class="note"><b>Smallest fix.</b> A <code>non-English</code> tag in the passage meta row where the record is translated (<code>room_page.py</code>, <code>passage_html</code>), and one sentence added to the <em>try to prove it wrong</em> callout: a variant code appears in Latin script even in a translated abstract, so the search still works. Both are content, not mechanism.</p>
+      <p class="note" style="color:var(--done)"><b>Fixed, and downgraded to minor.</b> Records carrying a translation are now labelled <code>English, then a translation</code> in the passage meta, and the callout explains that the English is complete and that gene and variant names stay in Latin script in both halves. Re-verified on mobile: the label renders on passages #1 and #2 of topic 6. Two tests pin it, one of which asserts the English-first property the callout’s claim rests on — if a record ever led with the translation, that sentence would become false and the test fails.</p>
   </div>
 
   <div class="card" id="f4">
@@ -319,6 +342,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p class="note">Measured: target top 59px, sticky bar bottom 152px. The reader clicked a citation to verify it and arrives at a passage whose identifier is covered.</p>
     <p class="note"><b>On desktop it is a near miss rather than a hit</b> — the tally is a left column there so nothing is obscured, but the target still lands flush at <code>top: 0</code> with no breathing room.</p>
     <p class="note"><b>Smallest fix.</b> <code>.passage { scroll-margin-top: 170px; }</code> below 900px and <code>24px</code> above it, in <code>room-template.html</code>. One rule.</p>
+      <p class="note" style="color:var(--done)"><b>Fixed.</b> <code>scroll-margin-top: 170px</code> below 900px, <code>24px</code> above. Re-ran step 10 at 390×844: the target now lands at <b>209px against a bar bottom of 181px</b> (was 59 against 152, with 93px hidden), and the PMID is visible. A test asserts both rules are present.</p>
   </div>
 
   <div class="card" id="f5">
@@ -327,6 +351,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p class="note">So a screen-reader user hears forty buttons named &ldquo;middle dot one&rdquo;, &ldquo;two&rdquo;, &ldquo;middle dot three&rdquo;, activates one, and is told nothing about what changed. The distinction the page cares most about — <b>held out versus development</b> — is invisible until you have already picked.</p>
     <p class="note"><b>The same gap hits sighted users more mildly.</b> Forty unlabelled numbers give no way to find <em>the NRAS case</em> without clicking through. One fix solves both.</p>
     <p class="note"><b>Smallest fix.</b> In <code>room_page.py</code>'s <code>picker()</code>: <code>aria-label</code> and <code>title</code> per button — <em>&ldquo;Topic 6 — non-small cell lung cancer, EGFR (D770N) — held out — refused&rdquo;</em> — plus <code>aria-hidden="true"</code> on the dot span, <code>role="group"</code> and a label on <code>.picker</code>, and <code>aria-live="polite"</code> on <code>#all-cases</code>. The data for every one of those labels is already in the case object.</p>
+      <p class="note" style="color:var(--done)"><b>Fixed.</b> Every button now carries <code>aria-label</code> and <code>title</code> — <em>&ldquo;Topic 6 — non-small cell lung cancer, EGFR (D770N) — held out — Folio refused a variant-specific claim&rdquo;</em> — the dot is <code>aria-hidden</code>, the picker is a labelled group and <code>#all-cases</code> is a polite live region. Re-verified: 40 of 40 labelled, 0 unnamed controls on the page. Three tests pin it, including one asserting that exactly ten labels say a claim was refused.</p>
   </div>
 
   <div class="card" id="f2">
@@ -335,6 +360,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p class="note"><b>Cause.</b> GSAP's arrival tween writes an inline <code>opacity: 1</code>. On the way back <code>onLeaveBack</code> re-adds the <code>pending</code> class, and the class rule loses to the inline style. Confirmed directly: <code>pendingClass: 4, actuallyDimmed: 0</code>.</p>
     <p class="note"><b>Why only minor.</b> The first pass is correct — on a fresh load 9 of 10 are properly dimmed (0.94, 0.76, 0.32, 0.32 …), so a first-time reader never sees it. It costs the reversibility the plan claimed, and it leaves the tally saying &ldquo;2&rdquo; beside ten fully-lit passages.</p>
     <p class="note"><b>Smallest fix.</b> In <code>onLeaveBack</code>, <code>gsap.set(p, { clearProps: "opacity,transform" })</code> before re-adding the class.</p>
+      <p class="note" style="color:var(--done)"><b>Fixed.</b> <code>gsap.set(p, { clearProps: "opacity,transform" })</code> in <code>onLeaveBack</code>. Re-verified by scrolling gradually rather than jumping: down gives tally 10 with 0 dimmed, back up gives tally 2 with <b>8 pending and 8 actually dimmed</b>. The first re-test showed 7 of 8 and that was a sampling artefact of jumping, not a partial fix.</p>
   </div>
 
   <div class="card" id="f1">
@@ -343,6 +369,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p class="note">They are wide enough to hit with a mouse; on a phone they are a thin line of text next to other thin lines of text.</p>
     <p class="note"><b>Smallest fix.</b> <code>padding: 4px 0</code> on <code>.more</code> and on <code>.meta a</code>, which buys the height without moving anything else.</p>
     <p class="note"><b>Not a finding:</b> the probe reported nothing else — no horizontal overflow at either width, no clipped text, no overlapping text, no unnamed form controls, no images without alternatives.</p>
+      <p class="note" style="color:var(--done)"><b>Fixed, in two passes.</b> <code>padding: 4px 0; min-height: 24px</code> on the abstract toggles, the PMID links and — after the probe caught the omission — the citation links in the answer block. The probe now reports <b>0 small targets and 0 unnamed controls</b> at 390×844 and at 1440×900, down from 66.</p>
   </div>
 </section>
 
