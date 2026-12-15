@@ -224,8 +224,56 @@ dl.glossary dd { margin: 2px 0 0; color: var(--muted); font-size: 0.93rem; }
 
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 20px; }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&amp;family=Zen+Maru+Gothic:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="bathhouse/reader.css">
+<script defer src="bathhouse/reader.js"></script>
 </head>
-<body>
+<body data-room="folio">
+<!-- bathhouse:begin -->
+<div id="study-start" class="bh-cover" data-project="folio">
+  <div class="bh-landscape" aria-hidden="true">
+    <div class="bh-painting">
+      <img class="bh-art" src="bathhouse/shrine.jpg" fetchpriority="high" alt="">
+      <canvas class="bh-air" width="1200" height="675"></canvas>
+      <img class="bh-friend" alt="" src="bathhouse/owl-spirit.png">
+      <img class="bh-visitor" alt="" src="bathhouse/umbrella-spirit.png">
+    </div>
+  </div>
+  <div class="bh-bar">
+    <a class="bh-home" href="#study-start"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span>The fox shrine</span></a>
+    <span class="bh-current">Folio</span>
+    <button class="bh-contents" aria-haspopup="dialog" aria-label="Contents" data-open="chapters"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v14q5-3 10 0 5-3 10 0V5q-5-3-10 1v13"/></svg><span>Contents</span></button>
+    <button class="bh-quiet" aria-pressed="false" aria-label="Quiet mode"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2 9.2 9.2 0 1 0 20.8 14.3ZM17 2v7m-3.5-3.5h7"/></svg><span>Quiet mode</span></button>
+    <i class="bh-progress"></i>
+  </div>
+  <div class="bh-copy">
+    <div class="bh-eyeline"><i></i>Case study 04 &nbsp;·&nbsp; Medical research search</div>
+    <div class="bh-title">Folio<svg class="bh-seal" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 11l12 13h14l12-13-2 22c-3 10-10 18-17 21-7-3-14-11-17-21z"/><path d="M21 34c3-2 6-2 8 1M43 34c-3-2-6-2-8 1"/><path d="M32 29c-3-3-3-7 0-11 3 4 3 8 0 11z"/></svg></div>
+    <svg class="bh-swash" aria-hidden="true" viewBox="0 0 310 13"><path d="M0 7Q8 2 24 3L206 1l96 3-59 1 67 3-118-1 45 3-163-1-53 3Z"/><path d="M12 11L278 8 42 12Z"/></svg>
+    <p>When a paper mentions a gene but says nothing about the exact change, what can a search tool honestly claim?</p>
+    <div class="bh-actions"><a href="#short-version">Start reading <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a><a href="#heldout">See results <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+  </div>
+  <button class="bh-host" data-open="guide" aria-haspopup="dialog"><img alt="" src="bathhouse/fox.png"><span><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> Ask the fox</span></button>
+  <svg class="bh-edge" viewBox="0 0 1440 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10q55-6 135-4l-9 1 89-2 80 2 73-2 116 5-32-2 192 5 90-2 17 1 48-4 79-1 50-3 94 2-14-1 109 3 57-2 122 5-15-2 159 1v16H0Z"/></svg>
+</div>
+<div class="bh-summary" id="short-version">
+  <div class="bh-intro"><div class="bh-label"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> The short version</div><h2>Knowing when to say less</h2><p>Eleven new questions named a specific genetic change. In four cases, Folio could show broader evidence about the gene but couldn’t support a claim about that exact change.</p></div>
+  <div class="bh-figure"><div class="bh-label">One wish tablet per question</div><div class="bh-ema"><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-yes"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M10 31l6 6 10-13" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-yes"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M10 31l6 6 10-13" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-yes"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M10 31l6 6 10-13" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-yes"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M10 31l6 6 10-13" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-yes"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M10 31l6 6 10-13" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-yes"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M10 31l6 6 10-13" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-yes"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M10 31l6 6 10-13" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-no"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M12 25l12 12M12 37l12-12" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-no"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M12 25l12 12M12 37l12-12" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-no"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M12 25l12 12M12 37l12-12" fill="none" stroke-width="2.5"/></svg><svg viewBox="0 0 36 49" aria-hidden="true" class="bh-no"><path d="M18 13Q10 0 18 1Q26 1 18 13" fill="none"/><path d="M2 18L18 7L34 18V46H2Z"/><path d="M2 21L18 11L34 21M2 42H34" fill="none" opacity=".5"/><circle cx="18" cy="15" r="1.4"/><path d="M12 25l12 12M12 37l12-12" fill="none" stroke-width="2.5"/></svg></div><div class="bh-counts"><span>7 exact matches</span><span>4 broader only</span></div>
+    <details><summary>How to read this figure</summary><p>The seven checked tablets represent questions with evidence for the exact change. On the four marked with a cross, Folio withheld that claim. A cross tells you what the retrieved passages could support, not what exists in all research.</p></details>
+  </div>
+</div>
+<dialog class="bh-dialog" id="chapters" aria-labelledby="bh-contents-title">
+  <form method="dialog"><button aria-label="Close"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div class="bh-label">Case study 04 &nbsp;·&nbsp; Folio</div><h2 id="bh-contents-title">Contents</h2>
+  <nav aria-label="Jump to chapter"><a class="bh-first" href="#short-version"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q12 12 1 12Q12 12 12 23Q12 12 23 12Q12 12 12 1Z"/></svg> The short version</a><ol><li><a href="#overview"><small>00</small>Overview</a></li><li><a href="#decision"><small>01</small>The decision</a></li><li><a href="#data"><small>02</small>The data</a></li><li><a href="#baselines"><small>03</small>The baselines</a></li><li><a href="#gate"><small>04</small>The gate</a></li><li><a href="#writer"><small>05</small>The writer</a></li><li><a href="#heldout"><small>06</small>Held-out results</a></li><li><a href="#can"><small>07</small>What it can do</a></li><li><a href="#cannot"><small>08</small>Limits</a></li><li><a href="#wrong"><small>09</small>Where I was wrong</a></li><li><a href="#next"><small>10</small>Next steps</a></li><li><a href="#try"><small>11</small>Try it</a></li></ol></nav>
+  <button class="bh-ask" data-open="guide"><img src="bathhouse/fox.png" alt="">Ask the fox <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+</dialog>
+<dialog class="bh-dialog" id="guide" aria-labelledby="bh-guide-title">
+  <form method="dialog"><button aria-label="Close"><svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <div class="bh-guide-head"><img src="bathhouse/fox.png" alt=""><div><div class="bh-label">Folio</div><h2 id="bh-guide-title">A reader’s guide</h2></div></div>
+  <dl><div><dt>Variant</dt><dd>A specific change in a gene. Here, a paper has to name that change to support a claim about it.</dd></div><div><dt>Abstract</dt><dd>The short summary at the beginning of a research paper.</dd></div><div><dt>Retrieval</dt><dd>Finding and ranking passages that might help answer the question.</dd></div><div><dt>Declined</dt><dd>Folio did not have enough evidence for the specific claim. The reader can still inspect the broader sources.</dd></div></dl><nav class="bh-jumps" aria-label="Reading shortcuts"><a href="#gate">How it works <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a href="#heldout">Results <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a href="#cannot">Limits <svg class="bh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></nav>
+</dialog>
+<!-- bathhouse:end -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -350,6 +398,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="eyebrow">Milestone 3, part one</div>
     <h2>The gate: knowing when to say nothing</h2>
   </div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/owl-spirit.png"><div><strong>How the test works</strong>A gene is like a book title. A particular change is like a sentence in that book. Finding the title alone can’t tell you what the sentence says.</div></aside><!-- note:end -->
   <p class="prose">The gate classifies each of the top ten passages as <strong>variant-level</strong> (it names the specific change), <strong>gene-level</strong> (it names the gene and nothing more), or <strong>neither</strong>, and decides from the counts alone. One variant-level passage permits a variant-specific claim. Zero of them, with gene-level evidence present, yields <em>gene-level evidence only</em> — a refusal that still returns what it has.</p>
   <div class="card">
     <h3>The gate this project originally pre-registered was wrong</h3>
@@ -399,6 +448,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="eyebrow">Milestone 4</div>
     <h2>The one measurement that counts</h2>
   </div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/fox.png"><div><strong>Reading the results</strong>Compare the two examples. Even a perfect list of relevant papers can leave the exact question unanswered.</div></aside><!-- note:end -->
   <p class="prose">Everything above was measured on the same twenty topics that chose it. Before the other twenty were touched, the system was <strong>frozen</strong>: a sha-256 of all 29 source files, the pinned model revisions and the gate threshold, written to a committed file. The runner refuses to start if a single byte differs, and refuses a second run against the same freeze. Five predictions were committed first. <strong>Four held.</strong></p>
   <div class="grid2">
     <div class="card">
@@ -443,6 +493,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <div class="eyebrow">Limits</div>
     <h2>What it cannot do</h2>
   </div>
+<!-- note:begin --><aside class="bh-note"><img loading="lazy" alt="" src="bathhouse/umbrella-spirit.png"><div><strong>What to keep in mind</strong>A citation tells you where a statement came from. You still need to check whether the statement describes that source accurately.</div></aside><!-- note:end -->
   <div class="card">
     <ul>
       <li><b>It cannot take your case.</b> The retrieval arm needs 879 MB of model weights — MedCPT is asymmetric, so query and article encoders are separate 418 MB checkpoints. The reading room ships forty real cases instead of one live demo, and a BM25-only search box was refused because it would return different passages and could reach a different verdict than the system every number here describes.</li>
