@@ -1,0 +1,129 @@
+:root{
+ --bg:#fcf3e9;--surface:#fffaf1;--raise:#fff7ec;--fg:#362023;--muted:#664d4b;--faint:#71534c;
+ --line:#d9c5b3;--line-soft:#e6d4c4;--accent:#993b27;--accent-wash:#f7e1ce;
+ --variant:#206149;--gene:#89550a;--neither:#6a5967;--learn:#713b53;--learn-wash:#f8e9e0
+}
+:root[data-theme=dark]{--bg:#22171c;--surface:#302027;--raise:#39242a;--line:#64464a;--line-soft:#50373b;--fg:#fff1dc;--muted:#dfc9be;--faint:#d5bab1;--accent:#ffb08c;--neither:#c2acb2}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme=light]){--bg:#22171c;--surface:#302027;--raise:#39242a;--line:#64464a;--line-soft:#50373b;--fg:#fff1dc;--muted:#dfc9be;--faint:#d5bab1;--accent:#ffb08c;--neither:#c2acb2}
+}
+body{font-size:17px}
+.wrap{width:min(90%,1240px);padding:0}
+.wrap.col{width:min(90%,76ch)}
+h2,.case-head h3{font:800 clamp(28px,2.4vw,40px)/1.24 var(--display);letter-spacing:-.033em;text-wrap:balance}
+h3{font-size:21px}
+section{padding-block:clamp(42px,5vw,75px)}
+#hero{padding-block:clamp(28px,3.3vw,54px) 22px}
+.eyebrow,.stat .k,.aside .label,.tally h3{font:700 15px/1.45 var(--round);letter-spacing:.03em;text-transform:none;color:var(--accent)}
+.eyebrow{display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"✦";font-size:16px}
+.chapters #theme{margin-left:auto;width:38px;flex:none}
+.chapters .help{margin:0}
+.chapters .track{position:relative}
+.lesson{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;font:500 18px/1.58 var(--round)}
+.lesson h2{margin:10px 0 16px}
+.lesson p{margin:0;max-width:48ch;text-wrap:pretty}
+.lesson b,.lesson strong{color:var(--accent)}
+.rack{display:flex;gap:clamp(13px,2.2vw,36px);justify-content:center;position:relative;padding-top:19px;margin:0 auto;max-width:455px}
+.rack:before{content:"";position:absolute;top:6px;height:6px;left:1%;right:1%;background:linear-gradient(#8d402c,#c16e46 45%,#632f23 80%);clip-path:polygon(0 32%,5% 0,100% 13%,97% 84%,30% 98%,2% 80%)}
+.rack button{position:relative;border:0;background:transparent;color:#52301e;cursor:pointer;width:clamp(82px,8vw,115px);padding:0;filter:drop-shadow(0 4px 2px #4f230e26);transform-origin:50% -12px;transition:transform .4s ease}
+.rack button:before{content:"";position:absolute;z-index:1;left:calc(50% - 3px);top:-18px;height:33%;width:6px;background:linear-gradient(90deg,#733b2e,#c55d3a,#862d1c);border-radius:50%}
+.rack button span{display:grid;place-content:center;font:800 clamp(14px,1.26vw,19px)/1.18 var(--display);background:linear-gradient(165deg,#fbe0a4,#e5ad6f),url(../bathhouse/paper.svg);background-blend-mode:multiply;aspect-ratio:1.11;padding-top:13%;clip-path:polygon(1% 21%,50% 0,99% 21%,100% 98%,1% 100%);box-shadow:inset 0 -4px #73341f63}
+.rack button[aria-pressed=true] span{color:#fff6df;background:linear-gradient(145deg,#b84d2d,#842619)}
+.rack button[aria-pressed=true]:before{background:#62382c}
+.rack button:hover{transform:rotate(-4deg)}
+.rack button:focus-visible{outline-color:var(--accent)}
+.lesson-key{margin:14px auto 0;min-height:3.15em;text-align:center;font-size:16px}
+.lesson-key p{margin:auto}
+.background{border-block:1px solid var(--line);margin-top:28px}
+.background summary,.jump-answer,#selected-case{cursor:pointer;color:var(--accent);font:700 17px/1.4 var(--round);padding-block:15px}
+.background .col{margin-top:24px}
+.background h2{margin-top:10px}
+.background .headline-grid{margin:30px 0}
+.stat,.passage,.tally-inner,.answer,.aside,.callout,.tablewrap{border-radius:4px}
+.stat .v{color:var(--accent);font:800 32px/1.3 var(--display)}
+.stat small{font:500 15px/1.5 var(--round)}
+#case-6{border-top:0;padding-top:30px}
+:is(#case-6,#case-25,#all-cases-wrap) .wrap>.col:first-child{position:relative}
+:is(#case-6,#case-25,#all-cases-wrap) .wrap>.col:first-child:after{content:"";position:absolute;left:calc(100% + 4vw);top:0;width:clamp(150px,22vw,340px);height:190px;pointer-events:none;background:var(--guest) center 70%/33% auto no-repeat,url(../bathhouse/shrine.jpg) center/cover;mask-image:radial-gradient(ellipse closest-side,black 42%,transparent)}
+#case-6{--guest:url(../bathhouse/fox.png)}
+#case-25{--guest:url(../bathhouse/owl-spirit.png)}
+#all-cases-wrap{--guest:url(../bathhouse/umbrella-spirit.png)}
+.case-head{margin-top:26px;max-width:74ch}
+.case-head .tag,.lab{font:700 14px/1.36 var(--round);letter-spacing:0;text-transform:none}
+.case-head .tag{border-radius:4px}
+.jump-answer,#selected-case{display:inline-block;text-underline-offset:4px}
+.stage{margin-top:10px;grid-template-columns:minmax(0,1fr)}
+.tally{top:52px}
+.tally-inner{box-shadow:0 5px 15px #3314240a}
+.passage .ttl{font-size:20px}
+.passage .abs{font-size:16px;line-height:1.68}
+.passage .more,.claim .cites a{font:700 15px/1.5 var(--round);min-height:34px}
+.passage:target,.answer:target{outline:2px solid var(--accent);outline-offset:2px}
+.passage{scroll-margin-top:180px}
+.answer{scroll-margin-top:56px}
+.js .passage.pending{opacity:.7}
+.still .passage.pending,.still .passage.pending .lab,.still .reveal,.no-js .passage{opacity:1!important;transform:none!important}
+.no-js .passage .abs.clip{display:block;overflow:visible}
+.no-js .rack button{cursor:default}
+.no-js .lesson-key p{margin-bottom:12px}
+.case-lookup{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.case-lookup label{flex:1 1 190px;display:grid;gap:7px;font:700 15px var(--round);min-width:0}
+.case-lookup label:first-child{flex-grow:2}
+.case-lookup :is(input,select,button){font:400 16px var(--sans);color:var(--fg);background:var(--surface);border:1px solid var(--line);height:46px;border-radius:4px;padding:0 10px;min-width:0;width:100%}
+.case-lookup button{width:auto;cursor:pointer;color:var(--accent);font-weight:600}
+#matches,.filter-note{font:500 15px/1.5 var(--round);margin:10px 0 0;color:var(--muted)}
+.picker{margin:12px 0 0;gap:7px}
+.picker button{height:42px;min-width:44px;font:700 16px var(--round);border-radius:4px;padding:0 7px}
+.no-js :is(.case-lookup,.filter-note,#selected-case),#selected-case[hidden],.picker button[hidden]{display:none}
+#selected-case{padding-bottom:2px}
+@media(min-width:900px){
+ .stage{grid-template-columns:320px minmax(0,1fr);gap:36px}
+ .tally{top:84px}
+ .tally-inner:before{content:"";display:block;height:86px;margin:-18px -20px 15px;background:linear-gradient(90deg,#140d1b44,transparent),url(../bathhouse/shrine.jpg) 50% 51%/cover}
+ .bar .row{font-size:16px}
+ .passage{scroll-margin-top:18px}
+}
+@media(max-width:1150px){:is(#case-6,#case-25,#all-cases-wrap) .wrap>.col:first-child:after{display:none}}
+@media(max-width:900px){
+ .lesson{grid-template-columns:1fr;gap:20px}
+ .lesson p{max-width:60ch}
+ .chapters .help{margin:0}
+ .chapters #theme{width:28px}
+ .rack{max-width:365px}
+ .headline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:801px) and (max-width:899px){.tally{top:60px}}
+@media(max-width:600px){
+ .lesson{font-size:17px}
+ .tally-inner{padding:9px 11px}
+ .tally h3{font-size:13px;margin-bottom:5px}
+ .verdict-slot{margin-top:7px;padding-top:6px}
+ .verdict{padding:5px 7px}
+ .verdict>b{margin:0}
+ .passage{padding:14px}
+ .headline-grid{grid-template-columns:1fr}
+ .stat small{font-size:16px}
+ .rack button{width:29%}
+ .rack button span{font-size:15px}
+ .case-lookup label:first-child{flex-basis:100%}
+ .picker button{min-width:40px;height:40px}
+ .tally{z-index:21}
+}
+
+.chapters select{display:none}
+.case-names,.chapters select{font:700 16px/1.4 var(--round);background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:4px;min-width:0;height:44px;padding:3px 10px;text-overflow:ellipsis}
+.case-names{display:block;width:100%;margin-top:14px}
+.case-names[hidden]{display:none}
+@media(max-width:665px){
+ .js .chapters .track{display:none}
+ .chapters select{display:block;flex:1;border:0;background:transparent;padding-left:0}
+ .chapters .help span{display:inline}
+ .chapters .help img{width:31px}
+}
+@media(max-width:385px){.chapters .help span{display:none}}
+@media(max-height:565px){.tally-inner:before{display:none}.tally{position:relative;top:0}}
+/* Jump straight to a reference, even when the animation library restores
+   smooth scrolling inline. A section may span dozens of phone screens. */
+html.js,html.js body{scroll-behavior:auto!important}
+@media(max-width:600px){.case-lookup input{width:100%}}

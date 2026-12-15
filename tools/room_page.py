@@ -71,7 +71,7 @@ def _mark(abstract: str, needles: list[str]) -> str:
 # ---------------------------------------------------------------------------
 
 
-def passage_html(p: dict) -> str:
+def passage_html(p: dict, scope: str) -> str:
     label, cls, _short = LABELS.get(p["label"], (p["label"], "neither", p["label"]))
     judged = p.get("judged")
     judged_txt = (f'<span title="NIST assessor label">{e(JUDGED.get(judged, "unjudged"))}</span>'
@@ -86,9 +86,9 @@ def passage_html(p: dict) -> str:
             else '<em>This record has no abstract in the snapshot — title only. '
                  '476 of the corpus’s 14,097 documents are like this.</em>')
     clip = ' clip' if len(p["abstract"]) > 460 else ''
-    more = ('<button class="more" type="button">show the whole abstract</button>'
+    more = ('<button class="more" type="button" aria-expanded="false">show the whole abstract</button>'
             if clip else '')
-    return f"""        <article class="passage {cls}" data-label="{e(p['label'])}" id="pmid-{e(p['pmid'])}">
+    return f"""        <article class="passage {cls}" data-label="{e(p['label'])}" id="{scope}pmid-{e(p['pmid'])}">
           <div class="meta">
             <span class="rank">#{p['rank']}</span>
             <span><a href="https://pubmed.ncbi.nlm.nih.gov/{e(p['pmid'])}/">PMID {e(p['pmid'])}</a></span>
@@ -108,12 +108,13 @@ def tally_html(case: dict, heading: str) -> str:
     rows = ""
     for key in ("variant-level", "gene-level", "neither"):
         label, cls, short = LABELS[key]
+        count = sum(p["label"] == key for p in case["passages"])
         # Row and meter are wrapped together so the narrow layout can put the
         # three groups side by side instead of stacking a tall sticky panel
         # over a quarter of a phone screen.
         rows += f"""            <div class="grp {cls}">
-              <div class="row {cls}"><span class="dot"><span class="long">{e(label)}</span><span class="short">{e(short)}</span></span><span class="count" data-count="{key}">0</span></div>
-              <div class="meter {cls}"><i data-meter="{key}"></i></div>
+              <div class="row {cls}"><span class="dot"><span class="long">{e(label)}</span><span class="short">{e(short)}</span></span><span class="count" data-count="{key}">{count}</span></div>
+              <div class="meter {cls}"><i data-meter="{key}" style="width:{count * 10}%"></i></div>
             </div>
 """
     why = (f"{v['variant_level']} of the ten passages name "
@@ -122,6 +123,8 @@ def tally_html(case: dict, heading: str) -> str:
         why = (f"<b>None</b> of the ten passages names "
                f"{case['variant']['display']}. {v['gene_level']} name the gene "
                "and nothing more, so that is all Folio is allowed to say.")
+    if not case["variant"]["names_a_variant"]:
+        why = "The question names a gene without asking about a particular change."
     return f"""      <div class="tally">
         <div class="tally-inner">
           <h3>{e(heading)}</h3>
@@ -137,14 +140,14 @@ def tally_html(case: dict, heading: str) -> str:
       </div>"""
 
 
-def answer_html(case: dict) -> str:
+def answer_html(case: dict, scope: str = "") -> str:
     if not case["claims"]:
         return ('<div class="answer"><p class="muted">No claim was written for '
                 'this case.</p></div>')
     claims = ""
     for c in case["claims"]:
         cites = " ".join(
-            f'<a href="#pmid-{e(p)}">{e(p)}</a>' for p in c.get("cites", []))
+            f'<a href="#{scope}pmid-{e(p)}">{e(p)}</a>' for p in c.get("cites", []))
         lvl = "variant-level claim" if c["level"] == "variant" else "gene-level claim"
         claims += f"""          <div class="claim">
             <span class="lab {e(c['level'])}">{e(lvl)}</span>
@@ -180,8 +183,8 @@ def case_head(case: dict, *, heading_level="h2") -> str:
       </div>"""
 
 
-def stage(case: dict, heading: str) -> str:
-    passages = "\n".join(passage_html(p) for p in case["passages"])
+def stage(case: dict, heading: str, scope: str = "") -> str:
+    passages = "\n".join(passage_html(p, scope) for p in case["passages"])
     return f"""    <div class="stage">
 {tally_html(case, heading)}
       <div class="passages">
@@ -191,12 +194,14 @@ def stage(case: dict, heading: str) -> str:
 
 
 def case_article(case: dict) -> str:
+    # A PMID may occur in more than one case. Keep citations in the current one.
+    scope = f"topic-{case['topic']}-"
     return f"""  <article data-topic="{case['topic']}">
 {case_head(case, heading_level='h3')}
-{stage(case, 'What the ten passages are evidence of')}
+{stage(case, 'What the ten passages are evidence of', scope)}
     <div class="rule"></div>
     <h3>What Folio said</h3>
-{answer_html(case)}
+{answer_html(case, scope)}
   </article>"""
 
 
@@ -235,9 +240,30 @@ def render(payload: dict) -> str:
 
     body = f"""<section id="hero">
   <div class="wrap">
-    <div class="col">
+    <div class="lesson">
+      <div>
+        <div class="eyebrow">A quick example</div>
+        <h2>What counts as a match?</h2>
+        <p>Imagine you’re looking for <strong>D770N</strong>, a specific change in the <strong>EGFR</strong> gene. Pick a wish tablet to see how Folio would label a passage.</p>
+      </div>
+      <div class="tablets">
+        <div class="rack" role="group" aria-label="Example passage mentions">
+          <button type="button" aria-pressed="true"><span>EGFR<br>D770N</span></button>
+          <button type="button" aria-pressed="false"><span>EGFR<br>only</span></button>
+          <button type="button" aria-pressed="false"><span>Another<br>gene</span></button>
+        </div>
+        <div class="lesson-key" aria-live="polite">
+          <p><b>Exact change.</b> This passage names both the gene and the change you asked about.</p>
+          <p><b>Gene only.</b> A paper about EGFR alone can’t answer a question about D770N.</p>
+          <p><b>Neither.</b> A passage about a different gene gives no evidence about this change.</p>
+        </div>
+      </div>
+    </div>
+    <details class="background" id="background">
+      <summary>About Folio and its test results</summary>
+      <div class="col">
       <div class="eyebrow">Folio · evidence-first research reading room</div>
-      <h1>When the literature does not reach the question</h1>
+      <h2>When the literature does not reach the question</h2>
       <p class="claim">A system that reads papers for a clinical case should be able to say
         <b>&ldquo;the evidence does not reach this&rdquo;</b> &mdash; out loud, rather than
         going quiet or guessing.</p>
@@ -272,6 +298,7 @@ def render(payload: dict) -> str:
         retrieved, at a strength those passages license.</small>
       </div>
     </div>
+    </details>
   </div>
 </section>
 
@@ -363,7 +390,14 @@ def render(payload: dict) -> str:
       choosing the retriever, the threshold or the writer, and twenty <b>development</b> topics, which
       chose all three. Each is labelled, because a reader is entitled to know which is which. Cases
       Folio refused are marked <span class="d" style="color:var(--accent)">·</span>.</p>
+      <div class="case-lookup">
+        <label>Find a case<input type="search" id="find" placeholder="Gene, disease or topic number" autocomplete="off"></label>
+        <label>Show<select id="outcome"><option value="">All outcomes</option><option value="exact">Exact change found</option><option value="declined">Specific claim declined</option><option value="general">No change requested</option></select></label>
+        <button type="button" id="clear-picker">Clear</button>
+      </div>
+      <div id="matches" role="status"></div>
 {picker(payload['cases'])}
+      <a id="selected-case" href="#all-cases"></a>
       <p class="filter-note">Pick a case. The anatomy is the same one you just scrolled through.</p>
     </div>
     <div id="all-cases" style="margin-top:28px" aria-live="polite">

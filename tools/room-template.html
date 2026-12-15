@@ -303,9 +303,43 @@ footer {
 .skip:focus { left: 16px; top: 16px; background: var(--surface); padding: 10px 14px; border-radius: 8px; z-index: 99; }
 </style>
 <script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700;800&amp;family=Zen+Maru+Gothic:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="../bathhouse/garden.css">
+<link rel="stylesheet" href="shrine.css">
 </head>
 <body>
-<a class="skip" href="#all-cases">Skip to all forty cases</a>
+<a class="skip" href="#all-cases-wrap">Skip to all forty cases</a>
+
+<header class="entry" id="entrance">
+  <div class="panorama" aria-hidden="true"><div class="paint">
+    <img src="../bathhouse/shrine.jpg" alt="" fetchpriority="high">
+    <canvas class="weather" width="1200" height="675"></canvas>
+    <img class="guest owl" src="../bathhouse/owl-spirit.png" alt=""><img class="guest umbrella" src="../bathhouse/umbrella-spirit.png" alt="">
+  </div></div>
+  <div class="gate">
+    <a href="../case-study.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg> Folio case study</a>
+    <button class="quiet" type="button" aria-label="Quiet mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2 9.2 9.2 0 1 0 20.8 14.3ZM17 2v7m-3.5-3.5h7"/></svg><span>Quiet mode</span></button>
+  </div>
+  <div class="intro-copy">
+    <div class="overline">Medical research search</div>
+    <h1>Reading room</h1>
+    <p>Follow a question through ten research passages. Which ones mention the exact genetic change, and which only mention the gene?</p>
+    <div class="routes"><a href="#case-6">Follow a case <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a><a href="#all-cases-wrap">Browse 40 cases <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+  </div>
+  <button type="button" class="host" data-guide aria-haspopup="dialog"><img src="../bathhouse/fox.png" alt=""><span>Ask the fox</span></button>
+</header>
+<nav class="pathway chapters" id="workspace" aria-label="Sections">
+  <div class="track"><a href="#hero">Overview</a><a href="#case-6">Case 6</a><a href="#case-25">Case 25</a><a href="#all-cases-wrap">All cases</a><a href="#numbers">Findings</a><a href="#limits">Limits</a></div>
+  <button type="button" id="theme" aria-label="Switch light and dark reading mode" title="Switch light and dark reading mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2 9.2 9.2 0 1 0 20.8 14.3ZM17 2v7m-3.5-3.5h7"/></svg></button>
+  <button class="help" data-guide aria-label="Reader’s guide" aria-haspopup="dialog"><img src="../bathhouse/fox.png" alt=""><span>Reader’s guide</span></button>
+</nav>
+<dialog class="guide" aria-labelledby="guide-title">
+  <form method="dialog"><button aria-label="Close guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form>
+  <h2 id="guide-title"><img src="../bathhouse/fox.png" alt="">A reader’s guide</h2>
+  <dl><dt>Gene and variant</dt><dd>A gene is a stretch of DNA. A variant is a particular change in it. In the first case, EGFR is the gene and D770N is the change.</dd><dt>Reading the tally</dt><dd>Every passage goes into one of three groups. It names the exact change, names only the gene, or names neither. Open an abstract to check the wording.</dd><dt>Declined</dt><dd>The passages were too broad to support a claim about the exact change. Folio can still show the broader research it found.</dd><dt>Ranking score (nDCG@10)</dt><dd>A higher score means relevant papers appeared closer to the top of the ten results. Even a perfect ranking can leave the question unanswered.</dd><dt>Held out</dt><dd>These questions stayed separate while Folio was being built. The team used them to test the finished system.</dd></dl>
+  <a href="#case-6">Read the first case ↓</a>
+</dialog>
+<script src="../bathhouse/garden.js"></script>
 
 <main>
 <!--BODY-->
@@ -319,7 +353,7 @@ footer {
   </div>
 </footer>
 
-<button class="theme-toggle" id="theme" type="button">light / dark</button>
+
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
@@ -330,6 +364,48 @@ footer {
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
 
+  var tablets = Array.from(document.querySelectorAll(".rack button"));
+  var explanations = document.querySelectorAll(".lesson-key p");
+  function explain(i) {
+    tablets.forEach(function (button, n) {
+      button.setAttribute("aria-pressed",String(i === n));
+      explanations[n].hidden = i !== n;
+    });
+  }
+  tablets.forEach(function (button,i) { button.addEventListener("click", function(){ explain(i); }); });
+  explain(0);
+
+  var track = document.querySelector(".chapters .track");
+  var links = Array.from(track.querySelectorAll("a"));
+  var jump = document.createElement("select");
+  jump.setAttribute("aria-label","Go to a section");
+  links.forEach(function(link){jump.add(new Option(link.textContent,link.hash));});
+  jump.addEventListener("change",function(){
+    var target = document.querySelector(jump.value);
+    location.hash=jump.value;
+    target.scrollIntoView({behavior:"instant"});
+  });
+  track.before(jump);
+  var sections = links.map(function(a){return document.querySelector(a.hash);});
+  var current = -1;
+  function markChapter(){
+    var next = 0;
+    sections.forEach(function(section,i){
+      if(section.getBoundingClientRect().top <= innerHeight * .32) next=i;
+    });
+    if(scrollY + innerHeight >= document.documentElement.scrollHeight - 3) next=links.length-1;
+    if(next === current) return;
+    current=next;
+    jump.selectedIndex=next;
+    links.forEach(function(a,i){a.setAttribute("aria-current",String(i === next));});
+    var link = links[next];
+    track.scrollLeft = link.offsetLeft - track.offsetLeft - (track.clientWidth-link.offsetWidth)/2;
+  }
+  window.addEventListener("scroll",markChapter,{passive:true});
+  markChapter();
+
+  // The summary is collapsed by default, but remains available on direct links.
+  if (location.hash === "#background") document.querySelector(".background").open=true;
   // ---- theme ----------------------------------------------------------
   var toggle = document.getElementById("theme");
   try {
@@ -356,10 +432,13 @@ footer {
     if (!btn) return;
     var abs = btn.parentElement.querySelector(".abs");
     var open = abs.classList.toggle("clip");
+    btn.setAttribute("aria-expanded",String(!open));
     btn.textContent = open ? "show the whole abstract" : "show less";
+    if (hasGsap) ScrollTrigger.refresh();
   });
 
   // ---- the case picker ------------------------------------------------
+  var restoreCase;
   var all = document.getElementById("all-cases");
   if (all) {
     // ":scope >" matters: every passage is an <article> too, so a descendant
@@ -367,7 +446,20 @@ footer {
     // by accident of document order.
     var articles = Array.prototype.slice.call(all.querySelectorAll(":scope > article"));
     var buttons = Array.prototype.slice.call(document.querySelectorAll(".picker button"));
+    var search = document.getElementById("find");
+    var outcome = document.getElementById("outcome");
+    var selected = document.getElementById("selected-case");
+    var cases = window.FOLIO.cases;
+    var named = document.createElement("select");
+    named.className = "case-names";
+    named.setAttribute("aria-label","Choose a case by name");
+    selected.before(named);
+    named.addEventListener("change",function(){show(named.value);});
     function show(topic) {
+      var item = cases.find(function(c){return c.topic === Number(topic);});
+      selected.hidden = named.hidden = !item;
+      named.value=String(topic);
+      selected.textContent = item ? "View passages for case " + topic + " ↓" : "";
       articles.forEach(function (a) {
         a.classList.toggle("active", a.dataset.topic === String(topic));
       });
@@ -379,8 +471,58 @@ footer {
     buttons.forEach(function (b) {
       b.addEventListener("click", function () { show(b.dataset.topic); });
     });
-    show(articles.length ? articles[0].dataset.topic : null);
+    function filterCases() {
+      var query=search.value.toLowerCase().trim();
+      var found=[];
+      named.replaceChildren();
+      cases.forEach(function(c,i){
+        var group = !c.variant.names_a_variant ? "general" : c.verdict.declined ? "declined" : "exact";
+        var text = (c.disease+" "+c.gene).toLowerCase();
+        var match = /^#?[0-9]+$/.test(query) ? Number(query.replace("#",""))===c.topic : text.includes(query);
+        buttons[i].hidden = !(match && (!outcome.value || group===outcome.value));
+        if(!buttons[i].hidden) {
+          found.push(buttons[i]);
+          named.add(new Option(c.topic+" · "+c.disease+" · "+c.gene,c.topic));
+        }
+      });
+      document.getElementById("matches").textContent=found.length ? found.length+" of "+cases.length+" cases" : "No matches. Try a shorter name or clear the filters.";
+      var choice=found.find(function(b){return b.getAttribute("aria-pressed")==="true";}) || found[0];
+      show(choice ? choice.dataset.topic : null);
+    }
+    search.addEventListener("input",filterCases);
+    outcome.addEventListener("change",filterCases);
+    document.getElementById("clear-picker").addEventListener("click",function(){
+      search.value=outcome.value="";filterCases();search.focus();
+    });
+    restoreCase = function(){
+      var target = document.getElementById(location.hash.slice(1));
+      var parent = target && target.closest("#all-cases > article");
+      if(parent && !parent.classList.contains("active")){
+        search.value=outcome.value="";
+        filterCases();show(parent.dataset.topic);
+        target.scrollIntoView({behavior:"instant"});
+      }
+    };
+    filterCases();
+    window.addEventListener("hashchange",restoreCase);
   }
+
+  // Guided examples can be long. Let readers jump to the conclusion and back.
+  document.querySelectorAll(".stage").forEach(function(stage,i){
+    var answer = stage.parentElement.querySelector(".answer");
+    if (!answer) return;
+    answer.id = "answer-" + i;
+    var link = document.createElement("a");
+    link.href = "#" + answer.id;
+    link.className = "jump-answer";
+    link.textContent = "Jump to Folio’s answer ↓";
+    stage.before(link);
+    var back = document.createElement("a");
+    back.href = i<2 ? "#case-"+(i===0 ? "6" : "25") : "#all-cases-wrap";
+    back.className = "jump-answer";
+    back.textContent = i<2 ? "Back to the question ↑" : "Choose another case ↑";
+    answer.after(back);
+  });
 
   // ---- the tally ------------------------------------------------------
   // Each stage counts its own passages as they arrive. The numbers are read
@@ -400,15 +542,20 @@ footer {
     });
     var slot = stage.querySelector(".verdict-slot");
 
+    var totals = {};
+    Object.keys(counts).forEach(function(k){totals[k]=passages.filter(function(p){return p.dataset.label===k;}).length;});
     function paint() {
+      var quiet = document.documentElement.classList.contains("still");
+      var values = quiet ? totals : counts;
       Object.keys(counts).forEach(function (k) {
-        if (rows[k]) rows[k].textContent = counts[k];
-        if (meters[k]) meters[k].style.width = (total ? counts[k] / total * 100 : 0) + "%";
+        if (rows[k]) rows[k].textContent = values[k];
+        if (meters[k]) meters[k].style.width = (total ? values[k] / total * 100 : 0) + "%";
       });
-      if (slot) slot.style.opacity = (counts["variant-level"] + counts["gene-level"] + counts["neither"]) === total ? 1 : 0.25;
+      if (slot) slot.style.opacity = quiet || (counts["variant-level"] + counts["gene-level"] + counts["neither"]) === total ? 1 : 0.25;
     }
 
-    if (reduced || !hasGsap) {
+    // Only the two guided examples count up on scroll. The library opens with totals.
+    if (reduced || !hasGsap || stage.closest("#all-cases")) {
       passages.forEach(function (p) {
         p.classList.remove("pending");
         counts[p.dataset.label] += 1;
@@ -418,6 +565,7 @@ footer {
       return;
     }
 
+    new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
     passages.forEach(function (p) { p.classList.add("pending"); });
     paint();
     passages.forEach(function (p) {
@@ -431,7 +579,7 @@ footer {
           p.classList.remove("pending");
           counts[p.dataset.label] += 1;
           paint();
-          gsap.fromTo(p, { y: 12, opacity: 0.32 },
+          if (!document.documentElement.classList.contains("still")) gsap.fromTo(p, { y: 12, opacity: 0.32 },
             { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" });
         },
         onLeaveBack: function () {
@@ -451,6 +599,8 @@ footer {
 
   Array.prototype.slice.call(document.querySelectorAll(".stage")).forEach(wireStage);
 
+  if (restoreCase) restoreCase();
+  document.querySelector(".background").addEventListener("toggle",function(){ if(hasGsap) ScrollTrigger.refresh(); });
   // ---- section reveals ------------------------------------------------
   if (hasGsap && !reduced) {
     gsap.utils.toArray(".reveal").forEach(function (el) {
